@@ -11,6 +11,7 @@
         <div class="lab-eyebrow">THE SINGULARITY WORKSHOP / WORLD GENERATION TEST</div>
         <h1>Singularity <em>City Lab</em></h1>
         <p>One city model. Three possible futures. Change the skin; the streets, structures, and their identities stay the same.</p>
+        <p class="model-boundary" role="note"><strong>INTEGRATION STATUS:</strong> This is WebPage's deterministic city-massing prototype. Its building identities and grid convention belong to this local demonstration; it is not yet consuming Singularity City's authoritative place catalog, persistent spatial identities, or coordinate-reference contract. The Renderer → Visualize view proves a rendering path, not City-to-Physics spatial integration.</p>
         <div class="lab-controls" role="group" aria-label="City visual skin">
             <button class="skin-button noir @(_skin == "noir" ? "active" : "")" aria-pressed="@(_skin == "noir")" @onclick="SelectNoirSkin"><span></span><strong>01 / NOIR</strong><small>Neon density · cyberpunk</small></button>
             <button class="skin-button metro @(_skin == "metro" ? "active" : "")" aria-pressed="@(_skin == "metro")" @onclick="SelectMetroSkin"><span></span><strong>02 / METRO</strong><small>Future New York · lived-in</small></button>
