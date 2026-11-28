@@ -52,6 +52,19 @@ public sealed class CityWorldSnapshotTests
     }
 
     [Fact]
+    public void CityLabDisclosesItsHostPrototypeBoundaryUntilCityContractsAreConsumed()
+    {
+        var root = Path.Combine(AppContext.BaseDirectory, "..", "..", "..", "..");
+        var page = File.ReadAllText(Path.Combine(root, "TheSingularityWorkshop", "Pages", "CityLab.razor"));
+
+        Assert.Contains("WebPage's deterministic city-massing prototype", page);
+        Assert.Contains("not yet consuming Singularity City's authoritative place catalog", page);
+        Assert.Contains("persistent spatial identities", page);
+        Assert.Contains("coordinate-reference contract", page);
+        Assert.Contains("not City-to-Physics spatial integration", page);
+    }
+
+    [Fact]
     public void CityLabUsesTheRevisionedSnapshotForSpatialProjectionsAndStableCellIds()
     {
         var root = Path.Combine(AppContext.BaseDirectory, "..", "..", "..", "..");
