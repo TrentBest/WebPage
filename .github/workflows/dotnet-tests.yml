@@ -288,16 +288,15 @@ jobs:
         uses: actions/setup-node@v5
         with:
           node-version: 22
-      - name: Install Playwright Chromium and JSON Schema validator for source integration
+      - name: Install Playwright Chromium for Renderer source smoke
         run: |
-          npm install --no-save --package-lock=false playwright ajv-cli@5
+          npm install --no-save --package-lock=false playwright
           npx playwright install --with-deps chromium
 
-      - name: Validate Singularity City owner contracts for host integration
+      - name: Run Singularity City owner contract checks for host integration
         working-directory: TheSingularityWorkshop.SingularityCity
         run: |
-          npx ajv-cli validate --spec=draft2020 -s schemas/place-catalog.schema.json -d data/places.json
-          npx ajv-cli validate --spec=draft2020 -s schemas/experience-entry.schema.json -d tests/fixtures/underworks.experience-entry.json
+          node tests/validate-catalog.mjs
           node --input-type=module -e '
             import fs from "node:fs";
             const catalog = JSON.parse(fs.readFileSync("data/places.json", "utf8"));
@@ -307,7 +306,7 @@ jobs:
             if (entry.place.cityId !== catalog.city.id) throw new Error("Experience entry references the wrong City identity.");
             if (entry.access.policy !== "host-authorized") throw new Error("Restricted destination must remain host-authorized.");
             if (place.status !== "reference-integration") throw new Error("Underworks fixture status changed; review its evidence classification.");
-            console.log("City place and experience-entry contracts validate and resolve without granting access or claiming a live destination.");
+            console.log("City place and experience-entry contracts resolve without granting access or claiming a live destination.");
           '
       - name: Restore WebPage from checked-out Workshop source
         working-directory: WebPage
