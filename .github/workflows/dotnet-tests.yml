@@ -225,6 +225,12 @@ jobs:
           repository: TrentBest/TheSingularityWorkshop.SingularityLaboratories
           ref: development
           path: TheSingularityWorkshop.SingularityLaboratories
+      - name: Checkout Singularity City development
+        uses: actions/checkout@v5
+        with:
+          repository: TrentBest/TheSingularityWorkshop.SingularityCity
+          ref: development
+          path: TheSingularityWorkshop.SingularityCity
       - name: Checkout FSM_COS development
         uses: actions/checkout@v5
         with:
@@ -282,10 +288,27 @@ jobs:
         uses: actions/setup-node@v5
         with:
           node-version: 22
-      - name: Install Playwright Chromium for Renderer source smoke
+      - name: Install Playwright Chromium and JSON Schema validator for source integration
         run: |
-          npm install --no-save --package-lock=false playwright
+          npm install --no-save --package-lock=false playwright ajv-cli@5
           npx playwright install --with-deps chromium
+
+      - name: Validate Singularity City owner contracts for host integration
+        working-directory: TheSingularityWorkshop.SingularityCity
+        run: |
+          npx ajv-cli validate --spec=draft2020 -s schemas/place-catalog.schema.json -d data/places.json
+          npx ajv-cli validate --spec=draft2020 -s schemas/experience-entry.schema.json -d tests/fixtures/underworks.experience-entry.json
+          node --input-type=module -e '
+            import fs from "node:fs";
+            const catalog = JSON.parse(fs.readFileSync("data/places.json", "utf8"));
+            const entry = JSON.parse(fs.readFileSync("tests/fixtures/underworks.experience-entry.json", "utf8"));
+            const place = catalog.places.find(candidate => candidate.id === entry.place.placeId);
+            if (!place) throw new Error("Experience entry references a missing City place.");
+            if (entry.place.cityId !== catalog.city.id) throw new Error("Experience entry references the wrong City identity.");
+            if (entry.access.policy !== "host-authorized") throw new Error("Restricted destination must remain host-authorized.");
+            if (place.status !== "reference-integration") throw new Error("Underworks fixture status changed; review its evidence classification.");
+            console.log("City place and experience-entry contracts validate and resolve without granting access or claiming a live destination.");
+          '
       - name: Restore WebPage from checked-out Workshop source
         working-directory: WebPage
         run: dotnet restore TheSingularityWorkshop/TheSingularityWorkshop.csproj -p:WorkshopUseRepositorySources=true
