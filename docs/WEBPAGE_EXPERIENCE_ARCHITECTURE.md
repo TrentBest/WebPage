@@ -163,6 +163,43 @@ The Experience is the thing being experienced.
 
 ---
 
+## Applications are hosted here; they are not defined here
+
+The Workshop can expose many independently owned applications through one browser host. The WebPage is the shell and launcher: it discovers applications, explains compatibility and requirements, gathers host-level launch configuration, opens an application, and coordinates return, resume, and next-application transitions.
+
+It does **not** become the canonical home of each application's domain model.
+
+For example:
+
+- **Singularity Laboratories** owns laboratory and facility semantics, apparatus and instruments, experiment definitions/configuration, scientific workflows, results, and provenance.
+- **Singularity City** owns persistent geography, districts, parcels, places, structures, entrances, routes, residents, civic state, and place-to-experience entry points.
+- **WebPage** owns browser discovery, launcher/navigation, host configuration, session and URL integration, browser lifecycle, and adapters that render the owning applications' contracts.
+
+A City-owned place can reference a Laboratory-owned entry point. The browser host can carry the visitor from the place into the laboratory and later return them to City or the launcher. That transition does not transfer ownership of either domain.
+
+The host descriptor should identify the application, its owner, contract/version, host requirements, and launch configuration. Domain catalogs and authoritative records stay with their owners. The host should not grow a parallel City catalog, experiment catalog, facility model, or application-specific workflow simply because it can render them.
+
+```text
+APP REGISTRY / DISCOVERY
+          |
+          v
+     WEBPAGE HOST
+          |
+    +-----+------+
+    |            |
+    v            v
+  CITY         LABORATORY
+    |            |
+    +-- entry -->|
+          |
+          v
+   RETURN / RESUME / NEXT APP
+```
+
+The migration is evidence-led: inventory the existing browser prototypes, classify domain behavior versus host behavior versus adapters and fixtures, establish owner-side contracts, prove the WebPage consumer path, and only then retire duplicated implementations. Existing demonstrations remain useful, but must be labelled as prototypes until they consume the authoritative owner contracts.
+
+See [WebApp Showcase Orchestration](WEBAPP_SHOWCASE_ORCHESTRATION.md) and [WebPage issue #137](https://github.com/TrentBest/WebPage/issues/137) for the implementation contract and cross-repository extraction plan.
+
 ## Current WebPage behavior
 
 The current public proving-ground sequence is deliberately narrower than the larger Workshop vision:
