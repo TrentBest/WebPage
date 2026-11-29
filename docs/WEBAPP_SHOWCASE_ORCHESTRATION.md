@@ -80,6 +80,44 @@ Ownership is intentional:
 
 Do not move a package's behavior into WebPage just because WebPage currently displays it. WebPage should orchestrate the composition and provide browser adapters.
 
+## Application hosting is a host responsibility, not domain ownership
+
+An **application** is an independently owned capability with its own identity, versioned contracts, domain model, validation, workflows, and state. An **Experience** may compose one or more applications and other MicroBundles. The WebPage host is responsible for making those applications discoverable and usable in a browser; it is not their implementation home.
+
+Keep these ownership boundaries explicit:
+
+| Concern | Authoritative owner | WebPage responsibility |
+|---|---|---|
+| Laboratory, facility, apparatus, instrument, experiment, campaign, scientific result, and provenance semantics | [SingularityLaboratories](https://github.com/TrentBest/TheSingularityWorkshop.SingularityLaboratories) | Consume versioned contracts; provide browser presentation and host adapters |
+| City geography, districts, parcels, places, spatial identity, entrances, routes, civic state, and place-to-experience entry points | [SingularityCity](https://github.com/TrentBest/TheSingularityWorkshop.SingularityCity) | Discover City-owned places and coordinate browser navigation/experience transitions |
+| Application identity, domain validation, internal lifecycle, and authoritative application state | The application-owning repository | Never recreate these as page-local domain models |
+| Browser shell, app discovery, launcher, host configuration, URL integration, session lifecycle, activation/deactivation, return/resume/next-app navigation | WebPage | Own and test these host concerns |
+| Shared composition and workflow primitives | FSM_COS, FSM_API, FSM_Execution, and MicroBundle owners | Consume their contracts; do not replace their runtime responsibilities |
+
+A host-facing app descriptor should be deliberately small: application identity and version, owning repository/package, entry contract/version, host requirements, and launch configuration. It may reference an owner-defined place, facility, or capability by stable identity. It must not copy the owner's catalog, experiment definitions, city model, or other domain records into a second WebPage registry.
+
+The host lifecycle is orchestration, not application behavior:
+
+```text
+DISCOVER
+   |
+PRESENT COMPATIBILITY + CONFIGURATION
+   |
+LAUNCH WITH EXPLICIT CONTEXT
+   |
+APPLICATION OWNS ITS DOMAIN LIFECYCLE
+   |
+RETURN / RESUME / LAUNCH NEXT APPLICATION
+```
+
+The host retains only the session and navigation state needed to coordinate that journey. The application remains authoritative for its internal state and reports completion, failure, or a requested transition through an explicit host-facing contract. A City place may point to a Laboratory entry point, but City owns the place/anchor, Laboratory owns the scientific capability, and WebPage owns the browser handoff. Neither application should need WebPage to define its identity.
+
+### Migration rule
+
+Existing WebPage prototypes are valuable evidence and must not be deleted simply because they are in the wrong repository. Inventory each source, test, fixture, route, and document; classify it as owner-domain behavior, host behavior, adapter, fixture/illustration, or transitional duplicate. Establish the owner-side contract, preserve behavior with tests, prove WebPage consumes the owner contract, and only then retire the duplicate. A visual prototype or synthetic fixture must remain labelled as such until a real owner-side capability is connected.
+
+The coordinated extraction work is tracked in [WebPage issue #137](https://github.com/TrentBest/WebPage/issues/137), [Laboratory issue #7](https://github.com/TrentBest/TheSingularityWorkshop.SingularityLaboratories/issues/7), and [City issue #6](https://github.com/TrentBest/TheSingularityWorkshop.SingularityCity/issues/6).
+
 ## Current implementation facts
 
 The current development source has real foundations:
