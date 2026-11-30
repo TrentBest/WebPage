@@ -5,7 +5,7 @@
     <header class="catalog__header">
         <p class="catalog__eyebrow">THE WORKSHOP // SOURCE MAP</p>
         <h1>Repositories</h1>
-        <p>The source of truth for each Workshop capability. Start with the repository that owns the behavior, then follow its package and documentation links.</p>
+        <p>Find the system that owns the problem you want to solve. Each repository has a distinct responsibility; follow its source and documentation for implementation detail, current maturity, tests, and release status. The Workshop connects these tools without collapsing them into one monolith.</p>
     </header>
 
     <div class="catalog__grid">
@@ -72,6 +72,66 @@
             <h2>Experiences</h2>
             <p>Existing MicroBundles and reusable Experiences. Reuse these before inventing another implementation.</p>
             <a href="https://github.com/TrentBest/WebPage/tree/development/Experiences">Experiences source tree ↗</a>
+        </article>
+        <article class="catalog__card">
+            <span class="catalog__kind">EXECUTION MODELS</span>
+            <h2>FSM_Execution</h2>
+            <p>Separates how work is run—synchronous, asynchronous, parallel, nested, or distributed—from the domain that defines what the work means.</p>
+            <a href="https://github.com/TrentBest/TheSingularityWorkshop.FSM_Execution">Source repository ↗</a>
+        </article>
+        <article class="catalog__card">
+            <span class="catalog__kind">PHYSICAL MODELS</span>
+            <h2>Physics</h2>
+            <p>Owns physical models and numerical methods so simulations can be tested independently of a particular scene, game, or renderer.</p>
+            <a href="https://github.com/TrentBest/TheSingularityWorkshop.Physics">Source repository ↗</a>
+        </article>
+        <article class="catalog__card">
+            <span class="catalog__kind">EXPERIMENT DOMAIN</span>
+            <h2>Singularity Laboratories</h2>
+            <p>Owns experiment definitions, campaigns, execution records, results, and provenance—the workflow that turns a question into a repeatable investigation.</p>
+            <a href="https://github.com/TrentBest/TheSingularityWorkshop.SingularityLaboratories">Source repository ↗</a>
+        </article>
+        <article class="catalog__card">
+            <span class="catalog__kind">WORLD DOMAIN</span>
+            <h2>Singularity City</h2>
+            <p>Owns the city model: places, districts, parcels, spatial identity, structures, and civic/world semantics. Hosts consume its contracts; they do not redefine them.</p>
+            <a href="https://github.com/TrentBest/TheSingularityWorkshop.SingularityCity">Source repository ↗</a>
+        </article>
+        <article class="catalog__card">
+            <span class="catalog__kind">GEOMETRY / RENDERING</span>
+            <h2>Renderer</h2>
+            <p>Owns renderer-side representation and manifestation concerns, keeping visual output separate from the semantic world and its domain rules.</p>
+            <a href="https://github.com/TrentBest/TheSingularityWorkshop.Renderer">Source repository ↗</a>
+        </article>
+        <article class="catalog__card">
+            <span class="catalog__kind">VISUALIZATION</span>
+            <h2>Visualize</h2>
+            <p>Provides visualization workflows and tools for turning structured information into inspectable visual evidence.</p>
+            <a href="https://github.com/TrentBest/TheSingularityWorkshop.Visualize">Source repository ↗</a>
+        </article>
+        <article class="catalog__card">
+            <span class="catalog__kind">MOVEMENT / PROCEDURE</span>
+            <h2>Gestures</h2>
+            <p>Models authored movement procedures and pose evaluation as a reusable capability, with explicit rig and renderer integration boundaries.</p>
+            <a href="https://github.com/TrentBest/TheSingularityWorkshop.Gestures">Source repository ↗</a>
+        </article>
+        <article class="catalog__card">
+            <span class="catalog__kind">AI COMMAND BOUNDARY</span>
+            <h2>CommandAi</h2>
+            <p>Turns structured intent into a constrained command boundary; commands are validated rather than treated as unrestricted text execution.</p>
+            <a href="https://github.com/TrentBest/TheSingularityWorkshop.CommandAi">Source repository ↗</a>
+        </article>
+        <article class="catalog__card">
+            <span class="catalog__kind">AUTONOMOUS DEVELOPMENT</span>
+            <h2>CiAi</h2>
+            <p>Coordinates evidence-driven development gates and human authorization boundaries across repositories. Its authority is deliberately fail-closed.</p>
+            <a href="https://github.com/TrentBest/TheSingularityWorkshop.CiAi">Source repository ↗</a>
+        </article>
+        <article class="catalog__card">
+            <span class="catalog__kind">WORLD / APPLICATION TESTBED</span>
+            <h2>raWWar</h2>
+            <p>A demanding world and simulation testbed for bringing movement, physics, interaction, and player-directed systems together under real application pressure.</p>
+            <a href="https://github.com/TrentBest/raWWar">Source repository ↗</a>
         </article>
         <article class="catalog__card">
             <span class="catalog__kind">STARCRAFT II / PLAYABLE SHOWCASE</span>
