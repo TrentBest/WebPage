@@ -5,47 +5,138 @@
     <header class="catalog__header">
         <p class="catalog__eyebrow">THE WORKSHOP // PACKAGE INDEX</p>
         <h1>NuGet packages</h1>
-        <p>Discover reusable .NET capabilities, then follow each package back to its source, documentation, and release evidence. A package is listed here as published only when its NuGet listing is verified.</p>
+        <p>Reusable .NET capabilities, published independently and composed into larger systems. Each entry links to its NuGet listing; prerelease status is shown explicitly so a visitor can distinguish a stable package from an early integration surface.</p>
+        <p><a href="https://www.nuget.org/profiles/TheSingularityWorkshop">View the publisher's complete NuGet profile ↗</a></p>
     </header>
 
+    <h2 class="catalog__section">Stable releases</h2>
     <div class="catalog__grid">
         <article class="catalog__card">
-            <span class="catalog__kind">STATE RUNTIME</span>
+            <span class="catalog__kind">STATE RUNTIME · 1.0.13</span>
             <h2>FSM_API</h2>
-            <p>The published NuGet package remains on the legacy 1.x API surface. The development branch documents the 2.0 API, which is not represented by the current package listing until a separately authorized release.</p>
-            <a href="https://www.nuget.org/packages/TheSingularityWorkshop.FSM_API">Published NuGet 1.x package ↗</a>
-            <a href="https://trentbest.github.io/FSM_API/">Live 2.0 development reference ↗</a>
-            <a href="https://github.com/TrentBest/FSM_API">Development source ↗</a>
+            <p>Engine-agnostic finite-state-machine definitions and execution. The published package is still the legacy 1.x surface; the 2.0 development reference is not yet a published 2.0 package.</p>
+            <a href="https://www.nuget.org/packages/TheSingularityWorkshop.FSM_API">NuGet 1.0.13 ↗</a>
+            <a href="https://trentbest.github.io/FSM_API/">2.0 development reference ↗</a>
+            <a href="https://github.com/TrentBest/FSM_API">Source repository ↗</a>
         </article>
         <article class="catalog__card">
-            <span class="catalog__kind">AI INTEROPERABILITY</span>
-            <h2>ProtocolAi</h2>
-            <p>Integer-backed vocabulary and protocol payload structures. Current development work is pre-release.</p>
-            <a href="https://github.com/TrentBest/TheSingularityWorkshop.ProtocolAi">Source and release status ↗</a>
+            <span class="catalog__kind">COMPOSITION CONTRACT · 1.0.1</span>
+            <h2>MicroBundleDomain</h2>
+            <p>Neutral contracts for MicroBundle identity, dependencies, configuration, loading, and composition arbitration.</p>
+            <a href="https://www.nuget.org/packages/TheSingularityWorkshop.MicroBundleDomain">NuGet 1.0.1 ↗</a>
+            <a href="https://github.com/TrentBest/TheSingularityWorkshop.MicroBundleDomain">Source repository ↗</a>
         </article>
         <article class="catalog__card">
-            <span class="catalog__kind">AI STRUCTURE</span>
-            <h2>GrammarAi</h2>
-            <p>Immutable grammar definitions that reference protocol symbols. Current development work is pre-release.</p>
-            <a href="https://github.com/TrentBest/TheSingularityWorkshop.GrammarAi">Source and release status ↗</a>
+            <span class="catalog__kind">SERIALIZATION · 1.0.0</span>
+            <h2>FSM_Serialization</h2>
+            <p>Binary serialization infrastructure for FSM state, MicroBundle composition, Experience manifests, and lineage.</p>
+            <a href="https://www.nuget.org/packages/TheSingularityWorkshop.FSM_Serialization">NuGet 1.0.0 ↗</a>
+            <a href="https://github.com/TrentBest/TheSingularityWorkshop.FSM_Serialization">Source repository ↗</a>
         </article>
         <article class="catalog__card">
-            <span class="catalog__kind">AI PROVIDER ADAPTERS</span>
-            <h2>HeadlessAi</h2>
-            <p>Headless provider adapters with host-controlled security boundaries. Current development work is pre-release.</p>
-            <a href="https://github.com/TrentBest/TheSingularityWorkshop.HeadlessAi">Source and release status ↗</a>
+            <span class="catalog__kind">LEGACY VISUAL BRIDGE · 0.0.1</span>
+            <h2>FSM_Bridge.Helix</h2>
+            <p>Helix Toolkit WPF bridge for FSM_API. This older adapter targets .NET Framework 4.8.1; it is listed for compatibility discovery, not as a current .NET 10 foundation.</p>
+            <a href="https://www.nuget.org/packages/TheSingularityWorkshop.FSM_Bridge.Helix">NuGet 0.0.1 ↗</a>
         </article>
     </div>
 
-    <p class="catalog__note">This first pass intentionally separates a verified published listing from repositories under release preparation. It is not yet a complete inventory of the Workshop’s 15+ package IDs; the remaining entries should be filled from actual project/package metadata and checked against NuGet before they are labelled published.</p>
+    <h2 class="catalog__section">Prerelease packages</h2>
+    <div class="catalog__grid">
+        <article class="catalog__card">
+            <span class="catalog__kind">COMPUTATION COMPOSITION · ALPHA 6</span>
+            <h2>FSM_COS</h2>
+            <p>Composition kernel for resolving, loading, arbitrating, and assembling MicroBundle-based computation.</p>
+            <a href="https://www.nuget.org/packages/TheSingularityWorkshop.FSM_COS">NuGet 0.1.0-alpha.6 ↗</a>
+            <a href="https://github.com/TrentBest/TheSingularityWorkshop.FSM_COS">Source repository ↗</a>
+        </article>
+        <article class="catalog__card">
+            <span class="catalog__kind">SEMANTIC INTERACTION · ALPHA 1</span>
+            <h2>FSM_UserIO</h2>
+            <p>Platform-neutral interaction boundary for actor capabilities, observations, expression, application meaning, and execution policy.</p>
+            <a href="https://www.nuget.org/packages/TheSingularityWorkshop.FSM_UserIO">NuGet 0.1.0-alpha.1 ↗</a>
+            <a href="https://trentbest.github.io/FSM_UserIO/">Learning site ↗</a>
+            <a href="https://github.com/TrentBest/FSM_UserIO">Source repository ↗</a>
+        </article>
+        <article class="catalog__card">
+            <span class="catalog__kind">AI PROTOCOL VOCABULARY · ALPHA 2</span>
+            <h2>ProtocolAi</h2>
+            <p>Deterministic, integer-backed semantic vocabularies for software that interacts with language models.</p>
+            <a href="https://www.nuget.org/packages/TheSingularityWorkshop.ProtocolAi">NuGet 0.1.0-alpha.2 ↗</a>
+            <a href="https://github.com/TrentBest/TheSingularityWorkshop.ProtocolAi">Source repository ↗</a>
+        </article>
+        <article class="catalog__card">
+            <span class="catalog__kind">AI GRAMMAR · ALPHA 2</span>
+            <h2>GrammarAi</h2>
+            <p>Self-defining grammar structures that connect integer-backed protocol symbols.</p>
+            <a href="https://www.nuget.org/packages/TheSingularityWorkshop.GrammarAi">NuGet 0.1.0-alpha.2 ↗</a>
+            <a href="https://github.com/TrentBest/TheSingularityWorkshop.GrammarAi">Source repository ↗</a>
+        </article>
+        <article class="catalog__card">
+            <span class="catalog__kind">GUI MODEL / CORE · ALPHA 4</span>
+            <h2>GUI.Core</h2>
+            <p>Platform-neutral GUI engineering layer with recursive semantic builders and reflection-driven model projection.</p>
+            <a href="https://www.nuget.org/packages/TheSingularityWorkshop.GUI.Core">NuGet 0.1.0-alpha.4 ↗</a>
+            <a href="https://github.com/TrentBest/TheSingularityWorkshop.GUI">GUI source and live experience ↗</a>
+        </article>
+        <article class="catalog__card">
+            <span class="catalog__kind">GUI / BLAZOR ADAPTER · ALPHA 8</span>
+            <h2>GUI.Blazor</h2>
+            <p>Recursive semantic GUI builders and Blazor manifestation.</p>
+            <a href="https://www.nuget.org/packages/TheSingularityWorkshop.GUI.Blazor">NuGet 0.1.0-alpha.8 ↗</a>
+            <a href="https://github.com/TrentBest/TheSingularityWorkshop.GUI">GUI source and live experience ↗</a>
+        </article>
+        <article class="catalog__card">
+            <span class="catalog__kind">GUI / WPF ADAPTER · ALPHA 6</span>
+            <h2>GUI.WPF</h2>
+            <p>Reusable WPF GUI builders and desktop manifestation infrastructure.</p>
+            <a href="https://www.nuget.org/packages/TheSingularityWorkshop.GUI.WPF">NuGet 0.1.0-alpha.6 ↗</a>
+            <a href="https://github.com/TrentBest/TheSingularityWorkshop.GUI">GUI source and live experience ↗</a>
+        </article>
+        <article class="catalog__card">
+            <span class="catalog__kind">REST TRANSPORT · ALPHA 4</span>
+            <h2>FSM_Rest</h2>
+            <p>Framework-agnostic REST capability descriptors and transport boundary for the FSM ecosystem.</p>
+            <a href="https://www.nuget.org/packages/TheSingularityWorkshop.FSM_Rest">NuGet 0.1.0-alpha.4 ↗</a>
+        </article>
+        <article class="catalog__card">
+            <span class="catalog__kind">RENDERING FOUNDATIONS · ALPHA 2</span>
+            <h2>Renderer</h2>
+            <p>Observer-aware rendering foundations built around Event Horizons and computational detail.</p>
+            <a href="https://www.nuget.org/packages/TheSingularityWorkshop.Renderer">NuGet 0.1.0-alpha.2 ↗</a>
+            <a href="https://github.com/TrentBest/TheSingularityWorkshop.Renderer">Source repository ↗</a>
+        </article>
+        <article class="catalog__card">
+            <span class="catalog__kind">ONTOLOGY · ALPHA 2</span>
+            <h2>Ontology</h2>
+            <p>Independent ontology definitions, semantic addresses, relationships, and interoperable ontology composition.</p>
+            <a href="https://www.nuget.org/packages/TheSingularityWorkshop.Ontology">NuGet 0.1.0-alpha.2 ↗</a>
+        </article>
+        <article class="catalog__card">
+            <span class="catalog__kind">HEADLESS AI ADAPTERS · ALPHA 1</span>
+            <h2>HeadlessAi</h2>
+            <p>Provider-neutral HTTP agent primitives with endpoint-specific request and response adapters.</p>
+            <a href="https://www.nuget.org/packages/TheSingularityWorkshop.HeadlessAi">NuGet 0.1.0-alpha.1 ↗</a>
+            <a href="https://github.com/TrentBest/TheSingularityWorkshop.HeadlessAi">Source repository ↗</a>
+        </article>
+        <article class="catalog__card">
+            <span class="catalog__kind">PROFILE / ENTITY MODEL · ALPHA 2</span>
+            <h2>Profiles</h2>
+            <p>Provider-neutral profile and entity abstractions for identity, relationships, disclosure, representation, assumptions, and data sovereignty.</p>
+            <a href="https://www.nuget.org/packages/TheSingularityWorkshop.Profiles">NuGet 0.1.0-alpha.2 ↗</a>
+        </article>
+    </div>
+
+    <p class="catalog__note">Catalog snapshot checked against the publisher's NuGet profile on 30 November 2026: 16 package IDs are visible there. Stable does not mean recently maintained, production-certified, or aligned with every development-branch API. Prerelease versions are explicitly marked. Always inspect each package's release notes, target frameworks, dependencies, and source before adopting it.</p>
     <nav class="catalog__crosslinks" aria-label="Related catalogs">
         <a href="/repositories">Browse source repositories →</a>
+        <a href="/ecosystem">Explore the Ecosystem Atlas →</a>
         <a href="/">Return to the Workshop →</a>
     </nav>
 </section>
 
 <style>
 .catalog{max-width:1200px;margin:0 auto;padding:clamp(1rem,4vw,3rem);color:#e7f2fb;background:radial-gradient(ellipse at 50% 0,rgba(255,44,255,.07),transparent 45%),#030812;min-height:100%}
-.catalog__header{max-width:780px;margin:0 auto 2rem}.catalog__eyebrow,.catalog__kind{font:700 .7rem Consolas,monospace;letter-spacing:.16em;color:#00eaff}.catalog__header h1{font-size:clamp(2.5rem,7vw,5rem);line-height:1;margin:.5rem 0 1rem;color:white}.catalog__header p:last-child{line-height:1.7;color:#a6bacb}
-.catalog__grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,260px),1fr));gap:1rem}.catalog__card{display:flex;flex-direction:column;align-items:flex-start;gap:.65rem;padding:1.25rem;background:rgba(5,15,29,.92);border:1px solid rgba(0,234,255,.2);min-height:205px}.catalog__card h2{font-size:1.45rem;color:white;margin:0}.catalog__card p{color:#a6bacb;line-height:1.6;margin:0 0 .4rem;flex:1}.catalog a{color:#69dfff;text-underline-offset:.2em}.catalog a:hover{color:#ff8df5}.catalog__note{margin:1.5rem 0;color:#9db0c2;font-size:.9rem;line-height:1.6}.catalog__crosslinks{display:flex;flex-wrap:wrap;gap:1.2rem;border-top:1px solid rgba(0,234,255,.2);padding-top:1.2rem}
+.catalog__header{max-width:780px;margin:0 auto 2rem}.catalog__eyebrow,.catalog__kind{font:700 .7rem Consolas,monospace;letter-spacing:.16em;color:#00eaff}.catalog__header h1{font-size:clamp(2.5rem,7vw,5rem);line-height:1;margin:.5rem 0 1rem;color:white}.catalog__header p{line-height:1.7;color:#a6bacb}.catalog__section{margin:2rem 0 1rem;color:#fff;font-size:1.45rem}
+.catalog__grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,260px),1fr));gap:1rem}.catalog__card{display:flex;flex-direction:column;align-items:flex-start;gap:.65rem;padding:1.25rem;background:rgba(5,15,29,.92);border:1px solid rgba(0,234,255,.2);min-height:225px}.catalog__card h2{font-size:1.45rem;color:white;margin:0}.catalog__card p{color:#a6bacb;line-height:1.6;margin:0 0 .4rem;flex:1}.catalog a{color:#69dfff;text-underline-offset:.2em}.catalog a:hover{color:#ff8df5}.catalog__note{margin:1.5rem 0;color:#9db0c2;font-size:.9rem;line-height:1.6}.catalog__crosslinks{display:flex;flex-wrap:wrap;gap:1.2rem;border-top:1px solid rgba(0,234,255,.2);padding-top:1.2rem}
 </style>
