@@ -83,6 +83,7 @@ That creates several engineering obligations:
 - Separate domain data from rendering and host-specific presentation.
 - Support different execution and hosting models without pretending they have identical constraints.
 - Publish benchmarks with workload, environment, baseline, and methodology. Never turn an isolated benchmark into a universal performance guarantee.
+- The [FSM_API Benchmark Lab](https://github.com/TrentBest/FSM_API_Benchmark) provides a concrete matched-workload example: application logic alone versus integer-backed and string-backed FSM execution, with an [executive performance brief](https://trentbest.github.io/FSM_API_Benchmark/). Its own documentation explains the workload and limits; do not generalize its results beyond that evidence.
 
 Performance claims must link to reproducible measurements. Diversity claims must link to actual supported integrations, not merely a diagram of possible hosts.
 
