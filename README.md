@@ -123,6 +123,7 @@ Open the local URL printed by the ASP.NET Core host. The verified opening journe
 Choose the guide that answers your question; the README stays an orientation and map.
 
 - [**Learning Path**](docs/LEARNING_PATH.md) — a visitor and developer route from witnessing the Experience to inspecting its proof.
+- [**Workshop Ecosystem Story**](docs/WORKSHOP_ECOSYSTEM_STORY.md) — the shared public pitch, visitor entry points, repository roles, proof ladder, and honest claim boundaries.
 - [**Repository Map**](docs/REPOSITORY_MAP.md) — where source responsibilities live and how dependencies should point.
 - [**Ecosystem Showcase Architecture**](docs/ECOSYSTEM_SHOWCASE_ARCHITECTURE.md) — how WebPage consumes Singularity City and Singularity Laboratories while preserving domain ownership.
 - [**Dependency Workflow**](docs/DEPENDENCY_WORKFLOW.md) — the package hierarchy and the planned source-versus-NuGet verification workflow.
