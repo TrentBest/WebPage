@@ -107,12 +107,22 @@ try {
   await page.screenshot({ path: `${outputDir}/03-hub-moniker.png`, fullPage: true });
 
   const initialLinks = (await page.locator(".workshop-nav-links a").allTextContents()).map(label => label.trim());
-  const expectedInitialLinks = ["Welcome", "Repositories", "NuGet Packages", "About Us"];
+  const expectedInitialLinks = ["Welcome", "Repositories", "NuGet Packages", "Ecosystem Atlas", "About Us"];
   if (initialLinks.length !== expectedInitialLinks.length ||
       expectedInitialLinks.some((label, i) => initialLinks[i] !== label)) {
     throw new Error(
-      `Navigation stage zero should expose Welcome and the repository/package/About utilities, not later Experience destinations; found: ${initialLinks.join(", ")}.`);
+      `Navigation stage zero should expose Welcome and the repository/package/ecosystem/About utilities, not later Experience destinations; found: ${initialLinks.join(", ")}.`);
   }
+  const ecosystemLink = page.getByRole("link", { name: "Ecosystem Atlas", exact: true });
+  if (await ecosystemLink.getAttribute("href") !== "/ecosystem") {
+    throw new Error("The Ecosystem Atlas must be directly discoverable from the initial Workshop navigation.");
+  }
+  // Verify the public atlas is a working destination without disturbing the live FSM journey.
+  const atlasPage = await browser.newPage({ viewport: { width: 1280, height: 800 } });
+  await atlasPage.goto(`${baseUrl}/ecosystem`, { waitUntil: "domcontentloaded", timeout: 30_000 });
+  await atlasPage.getByRole("heading", { name: /Explore the living stack/i }).waitFor({ state: "visible", timeout: 15_000 });
+  await atlasPage.getByRole("link", { name: /RETURN TO HUB/i }).waitFor({ state: "visible", timeout: 10_000 });
+  await atlasPage.close();
 
   await page.getByRole("link", { name: "Welcome", exact: true }).click();
   await page.locator(".workshop-nav-shell.collapsed").waitFor({ state: "visible" });
