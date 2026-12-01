@@ -138,6 +138,16 @@ try {
   await supportLink.click();
   await aboutPage.getByRole("heading", { name: "Support & Contact", exact: true })
     .waitFor({ state: "visible", timeout: 15_000 });
+  const consultationLink = aboutPage.getByRole("link", { name: "Request a Consultation", exact: true });
+  await consultationLink.waitFor({ state: "visible", timeout: 10_000 });
+  if (await consultationLink.getAttribute("href") !== "/schedule") {
+    throw new Error("Support & Contact must provide a direct consultation-request path.");
+  }
+  await consultationLink.click();
+  await aboutPage.getByRole("heading", { name: /Let's find the right step\./i })
+    .waitFor({ state: "visible", timeout: 15_000 });
+  await aboutPage.getByText("A request is not a confirmed booking. We confirm the time directly; no calendar slot is reserved by this form.", { exact: true })
+    .waitFor({ state: "visible", timeout: 10_000 });
   await aboutPage.close();
 
   await page.getByRole("link", { name: "Welcome", exact: true }).click();
