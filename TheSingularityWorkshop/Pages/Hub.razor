@@ -28,7 +28,7 @@
         <div class="telemetry-card"><span>MONIKER</span><strong>@(FSM.Context.MonikerReady ? "REVEALED" : "WAITING")</strong><small>@FSM.MonikerPresentationDuration.TotalSeconds.ToString("0.##")s presentation</small></div>
     </section>
 
-    <section class="integration-shortcuts" aria-label="Workshop movement and rendering laboratories">
+    <section class="integration-shortcuts" aria-label="Workshop laboratories and interactive control surfaces">
         <a class="integration-shortcut" href="/movement-lab">
             <span class="shortcut-index">LAB 01</span>
             <strong>Movement Lab</strong>
@@ -46,6 +46,18 @@
             <strong>Singularity Studios</strong>
             <span>Explore the virtual-production vision, reusable soundstage data, SFX, and the boundary between reference audio and physical acoustics.</span>
             <span class="shortcut-action">ENTER THE STUDIO ↗</span>
+        </a>
+        <a class="integration-shortcut" href="/fsmdemo">
+            <span class="shortcut-index">CONTROL 01</span>
+            <strong>State Machine Control Room</strong>
+            <span>Step the WebPage-hosted PageFSM, request entry, and inspect its current state and context. This is a local host service, not a remote simulation.</span>
+            <span class="shortcut-action">OPERATE THE FSM ↗</span>
+        </a>
+        <a class="integration-shortcut" href="/protocolai-terminal">
+            <span class="shortcut-index">WORKFLOW 01</span>
+            <strong>Protocol Exchange Terminal</strong>
+            <span>Prepare a semantic exchange, carry it to an LLM you choose, and return the response for host-side review. No provider is contacted automatically.</span>
+            <span class="shortcut-action">OPEN THE EXCHANGE ↗</span>
         </a>
     </section>
 
