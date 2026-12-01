@@ -136,7 +136,7 @@ try {
     throw new Error("About Us must provide a direct path to the Support & Contact page.");
   }
   await supportLink.click();
-  await aboutPage.getByRole("heading", { name: "Support & Contact", exact: true })
+  await aboutPage.getByRole("heading", { name: "Help keep the Workshop alive.", exact: true })
     .waitFor({ state: "visible", timeout: 15_000 });
   const consultationLink = aboutPage.getByRole("link", { name: "Request a Consultation", exact: true });
   await consultationLink.waitFor({ state: "visible", timeout: 10_000 });
