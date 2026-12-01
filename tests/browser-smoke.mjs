@@ -124,6 +124,22 @@ try {
   await atlasPage.getByRole("link", { name: /RETURN TO HUB/i }).waitFor({ state: "visible", timeout: 10_000 });
   await atlasPage.close();
 
+  // About Us is the initial navigation's human orientation page; keep a clear
+  // path from that page to the actual Support & Contact destination.
+  const aboutPage = await browser.newPage({ viewport: { width: 1280, height: 800 } });
+  await aboutPage.goto(`${baseUrl}/about-us`, { waitUntil: "domcontentloaded", timeout: 30_000 });
+  await aboutPage.getByRole("heading", { name: "We are not building one giant application.", exact: true })
+    .waitFor({ state: "visible", timeout: 15_000 });
+  const supportLink = aboutPage.getByRole("link", { name: "SUPPORT & CONTACT", exact: true });
+  await supportLink.waitFor({ state: "visible", timeout: 10_000 });
+  if (await supportLink.getAttribute("href") !== "/support") {
+    throw new Error("About Us must provide a direct path to the Support & Contact page.");
+  }
+  await supportLink.click();
+  await aboutPage.getByRole("heading", { name: "Support & Contact", exact: true })
+    .waitFor({ state: "visible", timeout: 15_000 });
+  await aboutPage.close();
+
   await page.getByRole("link", { name: "Welcome", exact: true }).click();
   await page.locator(".workshop-nav-shell.collapsed").waitFor({ state: "visible" });
   if (await page.locator(".workshop-nav-links").count() !== 0) {
