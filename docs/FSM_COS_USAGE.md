@@ -42,7 +42,9 @@ RuntimeAssembly
     ↓
 WebPage presentation
     ↓
-FSM_API behavior
+FSM_API state-machine semantics/primitives
+    ↓
+FSM_Execution workflow execution and lifecycle
 ~~~
 
 ## WebPage's package references
@@ -58,9 +60,12 @@ FSM_COS 0.1.0-alpha.6 is published on nuget.org. WebPage CI restores against the
 
 The responsibilities are separate:
 
-- FSM_API — deterministic state-machine behavior.
-- FSM_COS — composition.
-- WebPage — browser presentation and visitor interaction.
+- FSM_API — deterministic state-machine semantics and primitives.
+- FSM_COS — composition and RuntimeAssembly.
+- FSM_Execution — reusable workflow execution, lifecycle, and outcomes.
+- WebPage — browser host, presentation, and visitor interaction.
+
+**Current integration status:** WebPage's active `PageFsmExecutionRuntime` still delegates to the preserved PageFSM. FSM_Execution is the target shared execution authority, but no tested adapter currently proves that its `WorkflowDefinition` contract is interchangeable with Hub `WorkDescriptor` or FSM_COS `RuntimeAssembly`.
 
 ## 1. Supply a catalog
 
@@ -152,7 +157,7 @@ A successful RuntimeAssembly means the requested composition was assembled and r
 
 It does not mean that the browser has rendered the Experience.
 
-After handoff, WebPage performs its own presentation transition and FSM_API-driven execution.
+After handoff, WebPage performs its presentation transition. The current execution adapter still delegates to the preserved PageFSM, which uses FSM_API state-machine behavior. The target shared workflow lifecycle/outcome authority is FSM_Execution; integration must use an explicit tested adapter rather than treating FSM_COS composition or Hub process-group scheduling as the same contract.
 
 This distinction is fundamental:
 
@@ -243,6 +248,7 @@ A developer should be able to answer:
 - which MicroBundle composes it, if any;
 - what FSM_COS does with it;
 - what WebPage does after RuntimeAssembly;
+- whether the active execution path is transitional PageFSM or an FSM_Execution-backed workflow adapter;
 - what test proves the boundary;
 - where the theory explains why the boundary exists.
 
