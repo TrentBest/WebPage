@@ -47,6 +47,12 @@
             <h2>SFX & sound design</h2>
             <p>Audition reference recordings, organize takes, and eventually author mixes. Creative sound is welcome—but it must be distinguished from sound claimed to emerge from a physical simulation.</p>
             <span class="studio-state">REFERENCE AUDIO AVAILABLE BELOW</span>
+            <p>Alongside reference recordings, the longer-term direction is model-first sound design: author an instrument from an explicit mathematical model, then keep its generated signal distinct from the room's physical response and the browser's playback.</p>
+            <div class="studio-model-links">
+                <a href="https://github.com/TrentBest/TheSingularityWorkshop.Experiences/blob/development/experiences/Sound/MATHEMATICAL_INSTRUMENTS.md">READ THE MATHEMATICAL INSTRUMENTS PROPOSAL ↗</a>
+                <a href="https://github.com/TrentBest/TheSingularityWorkshop.Experiences/issues/72">TRACK THE AUDIBLE SOUND VERTICAL SLICE ↗</a>
+            </div>
+            <small class="studio-model-note">Architecture proposal only: no procedural synthesis provider or generated instrument is claimed here. The linked issue tracks the separate implementation and audible-proof gates.</small>
         </article>
         <article class="studio-card">
             <div class="studios-index">04 / PHYSICS</div>
@@ -129,6 +135,10 @@
 </main>
 
 <style>
+    .studio-model-links{display:flex;flex-wrap:wrap;gap:.6rem;margin-top:.8rem}
+    .studio-model-links a{display:inline-flex;padding:.55rem .7rem;border:1px solid rgba(0,234,255,.28);color:#bfefff;text-decoration:none;font:700 .62rem Consolas,'Courier New',monospace;letter-spacing:.07em}
+    .studio-model-links a:hover{border-color:#ff2cff;color:#fff}
+    .studio-model-note{display:block;margin-top:.65rem;color:#8fa7b2;line-height:1.55}
     .studios-shell { min-height:100vh; padding:clamp(1rem,3vw,3rem); background:#030711; color:#e7f8ff; font-family:Inter,Segoe UI,sans-serif; }
     .studios-header,.studios-hero,.studios-grid,.studios-audio,.studios-footer { max-width:1440px; margin:0 auto; }
     .studios-back,.studios-audio-link,.studios-footer a { color:#00eaff; text-decoration:none; font: .72rem Consolas,monospace; letter-spacing:.12em; }
