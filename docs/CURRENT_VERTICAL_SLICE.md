@@ -53,7 +53,7 @@ bind PageFsmExecutionRuntime to the existing PageFSM instance
    ↓
 heartbeat, lifecycle commands, observations, Home, and Living GUI route through the adapter
    ↓
-**Current gap:** the adapter delegates to PageFSM; RuntimeAssembly does not itself execute the package-owned lifecycle
+**Current gap:** the adapter delegates to PageFSM; RuntimeAssembly does not itself execute the package-owned lifecycle, and FSM_Execution is not yet the active adapter target
 ~~~
 
 The critical architectural point is:
@@ -78,14 +78,16 @@ WebPage owns:
 - providing the WebPage composition catalog;
 - consuming the RuntimeAssembly;
 - selecting a unique registered `IExperience` by primary MicroBundle IDs;
-- host scheduling/lifecycle orchestration through `IExperienceExecutionRuntime`;
+- host lifecycle commands and browser orchestration through `IExperienceExecutionRuntime`;
+- eventual FSM_Execution workflow execution/lifecycle integration through an explicit adapter;
 - browser presentation;
 - navigation/chrome;
 - WebPage-only Deep Dive presentation.
 
 WebPage does not own:
 
-- FSM state-machine semantics;
+- FSM state-machine semantics (FSM_API);
+- reusable workflow execution/lifecycle/outcome authority (FSM_Execution);
 - FSM_COS dependency traversal;
 - FSM_COS arbitration;
 - reusable package implementation.
@@ -149,7 +151,7 @@ The active proof for this slice must establish:
 | WORKSHOP_RUNTIME_ARCHITECTURE.md | Runtime boundary |
 | FSM_COS_USAGE.md | Operational composition guide |
 | TheSingularityWorkshop/Services/WorkshopExperienceService.cs | Manifest loading, primary composition, Experience resolution, and adapter binding |
-| TheSingularityWorkshop/Services/ExperienceExecutionRuntime.cs | Host execution seam; currently delegates to preserved PageFSM |
+| TheSingularityWorkshop/Services/ExperienceExecutionRuntime.cs | Transitional host execution seam; currently delegates to preserved PageFSM, not FSM_Execution |
 | TheSingularityWorkshop/Workshop/Composition/WorkshopCompositionCatalog.cs | FSM_COS catalog |
 | TheSingularityWorkshop/Workshop/MicroBundles/LivingGuiExperienceMicroBundle.cs | Primary root + Moniker dependency |
 | TheSingularityWorkshop/Workshop/MicroBundles/MonikerMicroBundle.cs | Canonical startup capability |
