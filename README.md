@@ -48,7 +48,8 @@ The Workshop's repositories explain different responsibilities. This README is t
 
 - **WebPage** explains the browser-host boundary and provides a visible integration proving ground.
 - **FSM_COS** explains composition, dependency closure, arbitration, and the RuntimeAssembly handoff.
-- **FSM_API** explains state-machine behavior and execution.
+- **FSM_API** explains deterministic state-machine semantics and primitives.
+- **FSM_Execution** owns reusable workflow execution, lifecycle, and outcomes; WebPage's integration remains a migration task.
 - **MicroBundleDomain** owns the canonical MicroBundle contract.
 - Other packages document their own domains; WebPage links to their authoritative explanations instead of redefining them.
 
@@ -83,7 +84,8 @@ Think of the manifest as the itinerary, FSM_COS as the assembly crew, and WebPag
 
 | Responsibility | Owner |
 |---|---|
-| State-machine semantics and execution primitives | [FSM_API](https://github.com/TrentBest/FSM_API) |
+| State-machine semantics and primitives | [FSM_API](https://github.com/TrentBest/FSM_API) |
+| Workflow execution, lifecycle, and outcomes | [FSM_Execution](https://github.com/TrentBest/TheSingularityWorkshop.FSM_Execution) |
 | MicroBundle identity and contract | [MicroBundleDomain](https://github.com/TrentBest/TheSingularityWorkshop.MicroBundleDomain) |
 | Dependency closure, loading, arbitration, convergence, RuntimeAssembly | [FSM_COS](https://github.com/TrentBest/TheSingularityWorkshop.FSM_COS) |
 | Artifact discovery or persistence, where configured | Repository/provider boundary |
@@ -146,7 +148,7 @@ Choose the guide that answers your question; the README stays an orientation and
 - [**NuGet Package Catalog**](https://github.com/TrentBest/WebPage/blob/development/TheSingularityWorkshop/Pages/Packages.razor) — package links and explicit release-status boundaries.
 - [**Documentation Standard**](docs/DOCUMENTATION_STANDARD.md) — how WebPage applies the shared Workshop documentation rules.
 
-Canonical external documentation: [FSM_COS](https://github.com/TrentBest/TheSingularityWorkshop.FSM_COS), [FSM_API](https://github.com/TrentBest/FSM_API), and [MicroBundleDomain](https://github.com/TrentBest/TheSingularityWorkshop.MicroBundleDomain).
+Canonical external documentation: [FSM_COS](https://github.com/TrentBest/TheSingularityWorkshop.FSM_COS), [FSM_API](https://github.com/TrentBest/FSM_API), [FSM_Execution](https://github.com/TrentBest/TheSingularityWorkshop.FSM_Execution), and [MicroBundleDomain](https://github.com/TrentBest/TheSingularityWorkshop.MicroBundleDomain).
 
 ---
 
@@ -158,8 +160,9 @@ Canonical external documentation: [FSM_COS](https://github.com/TrentBest/TheSing
 Experience       = what is being composed
 MicroBundle      = a focused capability
 FSM_COS          = composition and RuntimeAssembly
-FSM_API          = state-machine behavior
-WebPage          = browser presentation and proving ground
+FSM_API          = state-machine semantics and primitives
+FSM_Execution    = workflow execution, lifecycle, and outcomes
+WebPage          = browser host and presentation
 ```
 
 When a capability becomes reusable, move its implementation and authoritative documentation to its owning package, prove the integration here, and remove duplication only after equivalent behavior is tested.
