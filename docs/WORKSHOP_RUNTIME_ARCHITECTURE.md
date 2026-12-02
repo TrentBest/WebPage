@@ -11,7 +11,10 @@
 
 ~~~text
 FSM_API
-   └── deterministic state-machine execution
+   └── deterministic state-machine semantics and primitives
+
+FSM_Execution
+   └── workflow execution, lifecycle, and outcomes
 
 MicroBundleDomain
    └── MicroBundle contract and meaning
@@ -99,7 +102,7 @@ primary Experience activation
       ↓
 browser manifestation
 
-**target:** canonical Experience/MicroBundle runtime → FSM_API process groups → browser manifestation
+**target:** canonical Experience/MicroBundle runtime → FSM_Execution workflow lifecycle/outcomes (using FSM_API primitives where appropriate) → browser manifestation
 ~~~
 
 ## Hub ownership
@@ -164,4 +167,4 @@ It may inspect a composed Experience and explain it, but shared runtime packages
 
 ## Important current-state distinction
 
-The RuntimeAssembly is currently a real composition artifact, but it is not yet the sole source of Living GUI execution state. The active WebPage still contains a transitional PageFSM/LivingGuiFsm implementation with extensive behavior tests. That implementation is migration debt and must be replaced only after the behavior contract in [`FUNCTIONALITY_PRESERVATION.md`](FUNCTIONALITY_PRESERVATION.md) is proven under the canonical package boundary.
+The RuntimeAssembly is currently a real composition artifact, but it is not yet the sole source of Living GUI execution state. The active WebPage still contains a transitional PageFSM/LivingGuiFsm implementation with extensive behavior tests. That implementation is migration debt and must be replaced only after the behavior contract in [`FUNCTIONALITY_PRESERVATION.md`](FUNCTIONALITY_PRESERVATION.md) is proven under the canonical package boundary. FSM_Execution is the canonical workflow-execution/lifecycle owner; this repository has not yet proven the adapter from its workflow contracts to WebPage's Hub process-group contracts. Keep `WorkflowDefinition`, `RuntimeAssembly`, and `WorkDescriptor` distinct until a concrete, tested adapter establishes their relationship.
