@@ -124,6 +124,16 @@ try {
   await atlasPage.getByRole("link", { name: /RETURN TO HUB/i }).waitFor({ state: "visible", timeout: 10_000 });
   await atlasPage.close();
 
+  // The Studios sound-design surface must link visitors to the owner-side model
+  // proposal and audible vertical-slice tracker without claiming implementation.
+  const studiosPage = await browser.newPage({ viewport: { width: 1280, height: 800 } });
+  await studiosPage.goto(`${baseUrl}/singularity-studios`, { waitUntil: "domcontentloaded", timeout: 30_000 });
+  await studiosPage.getByRole("heading", { name: "Singularity Studios", exact: false }).waitFor({ state: "visible", timeout: 15_000 });
+  await studiosPage.getByRole("link", { name: /READ THE MATHEMATICAL INSTRUMENTS PROPOSAL/i }).waitFor({ state: "visible", timeout: 10_000 });
+  await studiosPage.getByRole("link", { name: /TRACK THE AUDIBLE SOUND VERTICAL SLICE/i }).waitFor({ state: "visible", timeout: 10_000 });
+  await studiosPage.getByText(/Architecture proposal only: no procedural synthesis provider or generated instrument is claimed here/i).waitFor({ state: "visible", timeout: 10_000 });
+  await studiosPage.close();
+
   // About Us is the initial navigation's human orientation page; keep a clear
   // path from that page to the actual Support & Contact destination.
   const aboutPage = await browser.newPage({ viewport: { width: 1280, height: 800 } });
