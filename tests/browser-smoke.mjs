@@ -144,7 +144,7 @@ try {
     throw new Error("Support & Contact must provide a direct consultation-request path.");
   }
   await consultationLink.click();
-  await aboutPage.getByRole("heading", { name: /Let's find the right step\./i })
+  await aboutPage.getByRole("heading", { name: /Let's find the right next step\./i })
     .waitFor({ state: "visible", timeout: 15_000 });
   await aboutPage.getByText("A request is not a confirmed booking. We confirm the time directly; no calendar slot is reserved by this form.", { exact: true })
     .waitFor({ state: "visible", timeout: 10_000 });
