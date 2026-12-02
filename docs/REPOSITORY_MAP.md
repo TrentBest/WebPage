@@ -49,6 +49,7 @@ WebPage
   |
   +--> FSM_API (NuGet)
   +--> FSM_COS (NuGet)
+  +--> FSM_Execution (NuGet when integrated)
   +--> MicroBundleDomain (NuGet)
   +--> GUI packages (NuGet)
   +--> other Workshop packages as required
@@ -64,7 +65,11 @@ For behavior, the useful mental model is:
 ~~~text
 FSM_API
    ↓
-state execution
+state-machine semantics and primitives
+
+FSM_Execution
+   ↓
+workflow execution / lifecycle / outcomes
 
 MicroBundleDomain
    ↓
@@ -87,7 +92,8 @@ visible manifestation
 
 Before adding a new local implementation, ask:
 
-- Does FSM_API already provide the state-machine behavior?
+- Does FSM_API already provide the state-machine primitives?
+- Does FSM_Execution own the workflow execution/lifecycle behavior being added?
 - Does FSM_COS already provide the composition behavior?
 - Does another Workshop NuGet package own this capability?
 - Is the remaining code genuinely browser-specific?
