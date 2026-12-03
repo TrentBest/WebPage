@@ -29,6 +29,8 @@ public sealed class WorkshopExperienceService : IDisposable
 
     public event Action? StateChanged;
 
+    internal Action<string>? ActivationCheckpoint { get; set; }
+
     public string CurrentState { get; private set; } = "ManifestLoading";
     public bool IsFirstVisit { get; private set; }
     public bool IsInitialized { get; private set; }
@@ -224,7 +226,9 @@ public sealed class WorkshopExperienceService : IDisposable
             try
             {
                 _hubRuntime.ActivateManifestBundle(candidateHubBundle);
+                ActivationCheckpoint?.Invoke("HubActivated");
                 _executionHost.ActivateExecutionRuntime(candidateExecutionRuntime);
+                ActivationCheckpoint?.Invoke("ExecutionRuntimeActivated");
                 Manifest = candidateManifest;
                 Demonstrations = candidateDemonstrations;
                 CurrentManifestExperience = startupExperience;
@@ -237,6 +241,7 @@ public sealed class WorkshopExperienceService : IDisposable
                 IsInitialized = true;
                 IsDeepDive = false;
                 LastManifestError = null;
+                ActivationCheckpoint?.Invoke("ManifestStateAssigned");
                 activated = true;
             }
             catch (Exception activationException)
