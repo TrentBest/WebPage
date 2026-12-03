@@ -380,7 +380,7 @@ public sealed class WorkshopExperienceService : IDisposable
                 .Concat(hubBundles));
     }
 
-    private void DisposeRuntimeObjects(IEnumerable<object> objects)
+    internal void DisposeRuntimeObjects(IEnumerable<object> objects)
     {
         var seen = new HashSet<object>(ReferenceEqualityComparer.Instance);
         foreach (var value in objects)
