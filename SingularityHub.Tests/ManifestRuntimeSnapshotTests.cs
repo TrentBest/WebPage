@@ -8,7 +8,7 @@ public sealed class ManifestRuntimeSnapshotTests
     [Fact]
     public void RestoreManifestRuntimeRestoresManifestRegistriesAndPreservesSessionScheduler()
     {
-        var hub = new SingularityHub.SingularityHub();
+        var hub = new TheSingularityWorkshop.SingularityHub.SingularityHub();
         var bundle = new SnapshotTestBundle(41);
         Assert.True(hub.RegisterBundle(bundle));
         Assert.True(hub.LoadBundle(bundle));
