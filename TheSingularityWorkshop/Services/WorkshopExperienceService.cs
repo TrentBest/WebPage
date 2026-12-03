@@ -204,7 +204,10 @@ public sealed class WorkshopExperienceService : IDisposable
             var oldPrimary = RuntimeAssembly;
             var oldHubAssemblies = _hubRuntimeAssemblies.ToArray();
             var oldCapabilities = _capabilityRuntimeAssemblies.ToArray();
-            var oldHubBundles = _hubRuntime.Hub.LoadedBundles.Cast<object>().ToArray();
+            var oldHubBundles = _hubRuntime.Hub.LoadedBundles.Cast<object>()
+                .Concat(_hubRuntime.Hub.AvailableBundles.Cast<object>())
+                .Distinct(ReferenceEqualityComparer.Instance)
+                .ToArray();
             var oldHubRuntime = _hubRuntime.CaptureManifestRuntime();
             var oldExecutionRuntime = _executionHost.ExecutionRuntime;
             var oldManifest = Manifest;
