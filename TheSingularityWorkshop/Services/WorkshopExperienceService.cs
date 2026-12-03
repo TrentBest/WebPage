@@ -128,6 +128,7 @@ public sealed class WorkshopExperienceService : IDisposable
         var candidateCapabilities = new Dictionary<string, RuntimeAssembly>(StringComparer.OrdinalIgnoreCase);
         HubBundle? candidateHubBundle = null;
         var activated = false;
+        var rollbackSucceeded = true;
 
         try
         {
@@ -201,8 +202,8 @@ public sealed class WorkshopExperienceService : IDisposable
                 hostCapabilities: ["WebPage", "Browser"]);
 
             var oldPrimary = RuntimeAssembly;
-            var oldHubAssemblies = _hubRuntimeAssemblies.Values.ToArray();
-            var oldCapabilities = _capabilityRuntimeAssemblies.Values.ToArray();
+            var oldHubAssemblies = _hubRuntimeAssemblies.ToArray();
+            var oldCapabilities = _capabilityRuntimeAssemblies.ToArray();
             var oldHubBundles = _hubRuntime.Hub.LoadedBundles.Cast<object>().ToArray();
             var oldHubRuntime = _hubRuntime.CaptureManifestRuntime();
             var oldExecutionRuntime = _executionHost.ExecutionRuntime;
@@ -216,7 +217,6 @@ public sealed class WorkshopExperienceService : IDisposable
             var oldIsDeepDive = IsDeepDive;
             var oldLastManifestError = LastManifestError;
             var oldCurrentState = CurrentState;
-            var rollbackSucceeded = true;
 
             try
             {
@@ -249,11 +249,9 @@ public sealed class WorkshopExperienceService : IDisposable
                     SelectedExperience = oldSelectedExperience;
                     RuntimeAssembly = oldPrimary;
                     ReplaceAssemblies(_hubRuntimeAssemblies, oldHubAssemblies.ToDictionary(
-                        assembly => assembly.RuntimeId.ToString(System.Globalization.CultureInfo.InvariantCulture),
-                        assembly => assembly));
+                        pair => pair.Key, pair => pair.Value, StringComparer.OrdinalIgnoreCase));
                     ReplaceAssemblies(_capabilityRuntimeAssemblies, oldCapabilities.ToDictionary(
-                        assembly => assembly.RuntimeId.ToString(System.Globalization.CultureInfo.InvariantCulture),
-                        assembly => assembly));
+                        pair => pair.Key, pair => pair.Value, StringComparer.OrdinalIgnoreCase));
                     ActiveManifestPath = oldActiveManifestPath;
                     IsInitialized = oldIsInitialized;
                     IsDeepDive = oldIsDeepDive;
@@ -274,8 +272,8 @@ public sealed class WorkshopExperienceService : IDisposable
 
             DisposeRuntimeObjects(
                 (oldPrimary?.Bundles ?? Array.Empty<DomainMicroBundle>()).Cast<object>()
-                    .Concat(oldHubAssemblies.SelectMany(assembly => assembly.Bundles).Cast<object>())
-                    .Concat(oldCapabilities.SelectMany(assembly => assembly.Bundles).Cast<object>())
+                    .Concat(oldHubAssemblies.SelectMany(pair => pair.Value.Bundles).Cast<object>())
+                    .Concat(oldCapabilities.SelectMany(pair => pair.Value.Bundles).Cast<object>())
                     .Concat(oldHubBundles));
             SetState("Moniker");
         }
