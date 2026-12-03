@@ -115,7 +115,11 @@ public sealed class WorkshopExperienceService : IDisposable
     }
 
     /// <summary>
-    /// Loads and composes a candidate host manifest, then atomically activates it.
+    /// Loads and composes a candidate host manifest, then serializes its activation.
+    /// Before the commit point, failures restore the prior Hub manifest registries,
+    /// execution adapter, manifest selection, RuntimeAssembly, and named assembly maps.
+    /// The stable Hub and PageFSM instances are preserved. Old runtime bundles are retired
+    /// only after commit, with reference-identity deduplication; StateChanged is post-commit.
     /// Manifest paths are relative and traversal-free. By default they resolve against
     /// the HttpClient base address; an explicitly configured HTTPS artifact base URI can
     /// point at a public static host such as Azure Blob Storage. Executable MicroBundles
