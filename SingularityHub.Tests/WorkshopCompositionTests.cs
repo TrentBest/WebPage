@@ -98,8 +98,12 @@ public sealed class WorkshopCompositionTests
         Assert.Same(priorExecutionRuntime, executionHost.ExecutionRuntime);
         Assert.Equal(priorPath, experience.ActiveManifestPath);
         Assert.Equal(priorHubBundles, hubKernel.LoadedBundles);
-        Assert.Equal(priorCapabilities, experience.CapabilityRuntimeAssemblies);
-        Assert.Equal(priorHubAssemblies, experience.HubRuntimeAssemblies);
+        Assert.Equal(priorCapabilities.Count, experience.CapabilityRuntimeAssemblies.Count);
+        foreach (var pair in priorCapabilities)
+            Assert.Same(pair.Value, experience.CapabilityRuntimeAssemblies[pair.Key]);
+        Assert.Equal(priorHubAssemblies.Count, experience.HubRuntimeAssemblies.Count);
+        foreach (var pair in priorHubAssemblies)
+            Assert.Same(pair.Value, experience.HubRuntimeAssemblies[pair.Key]);
         Assert.Equal("Moniker", experience.CurrentState);
     }
 
