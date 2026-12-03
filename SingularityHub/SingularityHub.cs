@@ -66,6 +66,117 @@ public sealed class SingularityHub : ISingularityHub
             audit.Clear();
     }
 
+    /// <summary>Captures every manifest-owned registry without replacing Hub or scheduler identity.</summary>
+    public ManifestRuntimeSnapshot CaptureManifestRuntime() => new(
+        this,
+        new Dictionary<ulong, WarehouseAddress>(_warehouseIdentities),
+        new Dictionary<ulong, IMicroBundle>(_availableBundles),
+        _loadedBundles.ToArray(),
+        _loadingBundles.ToArray(),
+        _loadAttempts.ToArray(),
+        Routing.Routes.ToArray(),
+        Configuration.Hubs.ToArray(),
+        Audit.Events.ToArray());
+
+    /// <summary>
+    /// Restores a snapshot captured by this Hub. Process-group registrations and lifecycle
+    /// state are deliberately excluded because they belong to the PageFSM/session lifetime.
+    /// </summary>
+    public void RestoreManifestRuntime(ManifestRuntimeSnapshot snapshot)
+    {
+        ArgumentNullException.ThrowIfNull(snapshot);
+        if (!ReferenceEquals(snapshot.Owner, this))
+            throw new ArgumentException("A manifest snapshot can only be restored to the Hub that captured it.", nameof(snapshot));
+
+        _warehouseIdentities.Clear();
+        foreach (var pair in snapshot.WarehouseIdentities)
+            _warehouseIdentities.Add(pair.Key, pair.Value);
+
+        _availableBundles.Clear();
+        foreach (var pair in snapshot.AvailableBundles)
+            _availableBundles.Add(pair.Key, pair.Value);
+
+        _loadedBundles.Clear();
+        _loadedBundles.AddRange(snapshot.LoadedBundles);
+
+        _loadingBundles.Clear();
+        foreach (var id in snapshot.LoadingBundles)
+            _loadingBundles.Add(id);
+
+        _loadAttempts.Clear();
+        foreach (var id in snapshot.LoadAttempts)
+            _loadAttempts.Add(id);
+
+        if (Routing is SingularityRouting routing)
+        {
+            routing.Clear();
+            foreach (var route in snapshot.Routes)
+                routing.Register(route);
+        }
+        else
+        {
+            throw new InvalidOperationException("The Hub routing implementation does not support exact manifest restoration.");
+        }
+
+        if (Configuration is SingularityHubConfiguration configuration)
+        {
+            configuration.Clear();
+            foreach (var definition in snapshot.HubDefinitions)
+                configuration.Register(definition);
+        }
+        else
+        {
+            throw new InvalidOperationException("The Hub configuration implementation does not support exact manifest restoration.");
+        }
+
+        if (Audit is ArbitrationAudit audit)
+        {
+            audit.Clear();
+            foreach (var entry in snapshot.AuditEvents)
+                audit.Record(entry);
+        }
+        else
+        {
+            throw new InvalidOperationException("The Hub audit implementation does not support exact manifest restoration.");
+        }
+    }
+
+    /// <summary>Immutable copy of manifest-owned Hub state; process-group state is intentionally absent.</summary>
+    public sealed class ManifestRuntimeSnapshot
+    {
+        internal ManifestRuntimeSnapshot(
+            SingularityHub owner,
+            Dictionary<ulong, WarehouseAddress> warehouseIdentities,
+            Dictionary<ulong, IMicroBundle> availableBundles,
+            IMicroBundle[] loadedBundles,
+            ulong[] loadingBundles,
+            ulong[] loadAttempts,
+            SingularityRoute[] routes,
+            SingularityHubDefinition[] hubDefinitions,
+            ArbitrationEvent[] auditEvents)
+        {
+            Owner = owner;
+            WarehouseIdentities = warehouseIdentities;
+            AvailableBundles = availableBundles;
+            LoadedBundles = loadedBundles;
+            LoadingBundles = loadingBundles;
+            LoadAttempts = loadAttempts;
+            Routes = routes;
+            HubDefinitions = hubDefinitions;
+            AuditEvents = auditEvents;
+        }
+
+        internal SingularityHub Owner { get; }
+        internal Dictionary<ulong, WarehouseAddress> WarehouseIdentities { get; }
+        internal Dictionary<ulong, IMicroBundle> AvailableBundles { get; }
+        internal IMicroBundle[] LoadedBundles { get; }
+        internal ulong[] LoadingBundles { get; }
+        internal ulong[] LoadAttempts { get; }
+        internal SingularityRoute[] Routes { get; }
+        internal SingularityHubDefinition[] HubDefinitions { get; }
+        internal ArbitrationEvent[] AuditEvents { get; }
+    }
+
     /// <summary>Registers one process group, optionally under an existing parent.</summary>
     public SingularityHub RegisterProcessGroup(string processGroup,string? parentProcessGroup=null)
     {
