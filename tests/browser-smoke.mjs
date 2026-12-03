@@ -147,6 +147,28 @@ try {
     throw new Error("Warehouse Studio must link to its owner-side planned Experience brief.");
   }
 
+  await atlasPage.getByRole("heading", { name: /Choose where to take the question\./i }).waitFor({ state: "visible", timeout: 10_000 });
+  const institutionCards = atlasPage.locator(".institution-grid article");
+  if (await institutionCards.count() !== 8) {
+    throw new Error(`The Ecosystem Atlas should expose eight specialist institution/proving-ground destinations; found ${await institutionCards.count()}.`);
+  }
+  const galleryCard = institutionCards.filter({ has: atlasPage.getByRole("heading", { name: "Demonstration Gallery", exact: true }) });
+  await galleryCard.getByRole("link", { name: /Explore the guided gallery/i }).waitFor({ state: "visible" });
+  const gauntletCard = institutionCards.filter({ has: atlasPage.getByRole("heading", { name: "Gauntlet", exact: true }) });
+  await gauntletCard.getByText("ADVERSARIAL PROVING GROUND / DEPLOYMENT GATED", { exact: true }).waitFor({ state: "visible" });
+  if (await gauntletCard.getByRole("link", { name: /Pages artifact build evidence/i }).getAttribute("href") !== "https://github.com/TrentBest/TheSingularityWorkshop.Gauntlet/actions/runs/46827754141") {
+    throw new Error("Gauntlet must link to the exact Pages artifact build evidence without claiming public deployment.");
+  }
+  const ontologyCard = institutionCards.filter({ has: atlasPage.getByRole("heading", { name: "Ontology Archive", exact: true }) });
+  await ontologyCard.getByText("SEMANTIC ARCHIVE / IN DEVELOPMENT", { exact: true }).waitFor({ state: "visible" });
+  const restCard = institutionCards.filter({ has: atlasPage.getByRole("heading", { name: "FSM_REST Exchange", exact: true }) });
+  if (await restCard.getByRole("link", { name: /Open the live FSM_REST portal/i }).getAttribute("href") !== "https://trentbest.github.io/TheSingularityWorkshop.FSM_REST/") {
+    throw new Error("FSM_REST must link to its verified live Pages destination.");
+  }
+  const soundCard = institutionCards.filter({ has: atlasPage.getByRole("heading", { name: "Sound Studio & Performance Hall", exact: true }) });
+  await soundCard.getByRole("link", { name: /Future ensemble and conducting Experience/i }).waitFor({ state: "visible" });
+  const creatorCard = institutionCards.filter({ has: atlasPage.getByRole("heading", { name: "CreatorNetwork", exact: true }) });
+  await creatorCard.getByRole("link", { name: /Open the CreatorNetwork showcase/i }).waitFor({ state: "visible" });
   await atlasPage.close();
 
   const repositoriesPage = await browser.newPage({ viewport: { width: 1280, height: 800 } });
