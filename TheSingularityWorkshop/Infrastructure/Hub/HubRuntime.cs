@@ -23,9 +23,9 @@ public sealed class HubRuntime
     }
 
     /// <summary>
-    /// Replaces manifest-owned Hub bundle state without replacing the Hub object itself.
+    /// Captures manifest-owned Hub state without replacing the Hub object itself.
     /// PageFSM holds this Hub instance for its lifetime, so preserving object identity is required.
-    /// The previous loaded bundles are restored if activation fails.
+    /// The snapshot excludes process-group scheduler state.
     /// </summary>
     public ManifestRuntimeSnapshot CaptureManifestRuntime() =>
         new(Hub.CaptureManifestRuntime(), ArbitrationMutations);
@@ -43,6 +43,10 @@ public sealed class HubRuntime
         HubKernel.ManifestRuntimeSnapshot HubSnapshot,
         int ArbitrationMutations);
 
+    /// <summary>
+    /// Activates a manifest bundle. Any activation failure restores the complete previous
+    /// manifest-owned Hub state, including registries, routes, configuration, and audit.
+    /// </summary>
     public int ActivateManifestBundle(HubBundle? bundle)
     {
         var previous = CaptureManifestRuntime();
