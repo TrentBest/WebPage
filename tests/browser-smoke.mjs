@@ -149,6 +149,17 @@ try {
 
   await atlasPage.close();
 
+  const repositoriesPage = await browser.newPage({ viewport: { width: 1280, height: 800 } });
+  await repositoriesPage.goto(`${baseUrl}/repositories`, { waitUntil: "domcontentloaded", timeout: 30_000 });
+  const storyBuilderRepository = repositoriesPage.locator(".catalog__card").filter({ has: repositoriesPage.getByRole("heading", { name: "StoryBuilder", exact: true }) });
+  await storyBuilderRepository.getByRole("link", { name: /Live StoryBuilder Archive/i }).waitFor({ state: "visible", timeout: 10_000 });
+  if (await storyBuilderRepository.getByRole("link", { name: /Live StoryBuilder Archive/i }).getAttribute("href") !== "https://trentbest.github.io/StoryBuilder/") {
+    throw new Error("The repository directory must expose StoryBuilder's live Archive destination.");
+  }
+  const dataWarehouseRepository = repositoriesPage.locator(".catalog__card").filter({ has: repositoriesPage.getByRole("heading", { name: "DataWarehouse", exact: true }) });
+  await dataWarehouseRepository.getByRole("link", { name: /Warehouse Studio brief \(planned\)/i }).waitFor({ state: "visible", timeout: 10_000 });
+  await repositoriesPage.close();
+
   // The Studios sound-design surface must link visitors to the owner-side model
   // proposal and audible vertical-slice tracker without claiming implementation.
   const studiosPage = await browser.newPage({ viewport: { width: 1280, height: 800 } });
