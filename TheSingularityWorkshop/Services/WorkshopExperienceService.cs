@@ -24,6 +24,7 @@ public sealed class WorkshopExperienceService : IDisposable
     private readonly FSMManagerService _executionHost;
     private readonly WorkshopExperienceCatalog _experienceCatalog;
     private readonly string _initialManifestPath;
+    private readonly SemaphoreSlim _manifestSwitchGate = new(1, 1);
     private ulong _runtimeGeneration;
     private bool _disposed;
 
@@ -124,7 +125,20 @@ public sealed class WorkshopExperienceService : IDisposable
     {
         ThrowIfDisposed();
         ValidateManifestPath(manifestPath);
+        await _manifestSwitchGate.WaitAsync(cancellationToken);
+        try
+        {
+            ThrowIfDisposed();
+            await SwitchManifestCoreAsync(manifestPath, cancellationToken);
+        }
+        finally
+        {
+            _manifestSwitchGate.Release();
+        }
+    }
 
+    private async Task SwitchManifestCoreAsync(string manifestPath, CancellationToken cancellationToken)
+    {
         RuntimeAssembly? candidatePrimary = null;
         var candidateHubAssemblies = new Dictionary<string, RuntimeAssembly>(StringComparer.OrdinalIgnoreCase);
         var candidateCapabilities = new Dictionary<string, RuntimeAssembly>(StringComparer.OrdinalIgnoreCase);
