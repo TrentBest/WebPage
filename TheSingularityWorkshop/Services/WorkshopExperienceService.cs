@@ -478,7 +478,8 @@ public sealed class WorkshopExperienceService : IDisposable
             RuntimeAssembly,
             _hubRuntimeAssemblies.Values,
             _capabilityRuntimeAssemblies.Values,
-            _hubRuntime.Hub.LoadedBundles.Cast<object>());
+            _hubRuntime.Hub.LoadedBundles.Cast<object>()
+                .Concat(_hubRuntime.Hub.AvailableBundles.Cast<object>()));
         _hubRuntimeAssemblies.Clear();
         _capabilityRuntimeAssemblies.Clear();
         RuntimeAssembly = null;
