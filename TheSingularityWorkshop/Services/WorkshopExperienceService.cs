@@ -204,22 +204,73 @@ public sealed class WorkshopExperienceService : IDisposable
             var oldHubAssemblies = _hubRuntimeAssemblies.Values.ToArray();
             var oldCapabilities = _capabilityRuntimeAssemblies.Values.ToArray();
             var oldHubBundles = _hubRuntime.Hub.LoadedBundles.Cast<object>().ToArray();
+            var oldHubRuntime = _hubRuntime.CaptureManifestRuntime();
+            var oldExecutionRuntime = _executionHost.ExecutionRuntime;
+            var oldManifest = Manifest;
+            var oldDemonstrations = Demonstrations;
+            var oldCurrentManifestExperience = CurrentManifestExperience;
+            var oldPrimaryManifestExperience = PrimaryManifestExperience;
+            var oldSelectedExperience = SelectedExperience;
+            var oldActiveManifestPath = ActiveManifestPath;
+            var oldIsInitialized = IsInitialized;
+            var oldIsDeepDive = IsDeepDive;
+            var oldLastManifestError = LastManifestError;
+            var oldCurrentState = CurrentState;
+            var rollbackSucceeded = true;
 
-            _hubRuntime.ActivateManifestBundle(candidateHubBundle);
-            _executionHost.ActivateExecutionRuntime(candidateExecutionRuntime);
-            Manifest = candidateManifest;
-            Demonstrations = candidateDemonstrations;
-            CurrentManifestExperience = startupExperience;
-            PrimaryManifestExperience = primaryExperience;
-            SelectedExperience = candidateSelectedExperience;
-            RuntimeAssembly = candidatePrimary;
-            ReplaceAssemblies(_hubRuntimeAssemblies, candidateHubAssemblies);
-            ReplaceAssemblies(_capabilityRuntimeAssemblies, candidateCapabilities);
-            ActiveManifestPath = manifestPath;
-            IsInitialized = true;
-            IsDeepDive = false;
-            LastManifestError = null;
-            activated = true;
+            try
+            {
+                _hubRuntime.ActivateManifestBundle(candidateHubBundle);
+                _executionHost.ActivateExecutionRuntime(candidateExecutionRuntime);
+                Manifest = candidateManifest;
+                Demonstrations = candidateDemonstrations;
+                CurrentManifestExperience = startupExperience;
+                PrimaryManifestExperience = primaryExperience;
+                SelectedExperience = candidateSelectedExperience;
+                RuntimeAssembly = candidatePrimary;
+                ReplaceAssemblies(_hubRuntimeAssemblies, candidateHubAssemblies);
+                ReplaceAssemblies(_capabilityRuntimeAssemblies, candidateCapabilities);
+                ActiveManifestPath = manifestPath;
+                IsInitialized = true;
+                IsDeepDive = false;
+                LastManifestError = null;
+                activated = true;
+            }
+            catch (Exception activationException)
+            {
+                try
+                {
+                    _hubRuntime.RestoreManifestRuntime(oldHubRuntime);
+                    _executionHost.RestoreExecutionRuntime(oldExecutionRuntime);
+                    Manifest = oldManifest;
+                    Demonstrations = oldDemonstrations;
+                    CurrentManifestExperience = oldCurrentManifestExperience;
+                    PrimaryManifestExperience = oldPrimaryManifestExperience;
+                    SelectedExperience = oldSelectedExperience;
+                    RuntimeAssembly = oldPrimary;
+                    ReplaceAssemblies(_hubRuntimeAssemblies, oldHubAssemblies.ToDictionary(
+                        assembly => assembly.RuntimeId.ToString(System.Globalization.CultureInfo.InvariantCulture),
+                        assembly => assembly));
+                    ReplaceAssemblies(_capabilityRuntimeAssemblies, oldCapabilities.ToDictionary(
+                        assembly => assembly.RuntimeId.ToString(System.Globalization.CultureInfo.InvariantCulture),
+                        assembly => assembly));
+                    ActiveManifestPath = oldActiveManifestPath;
+                    IsInitialized = oldIsInitialized;
+                    IsDeepDive = oldIsDeepDive;
+                    LastManifestError = oldLastManifestError;
+                    CurrentState = oldCurrentState;
+                }
+                catch (Exception rollbackException)
+                {
+                    rollbackSucceeded = false;
+                    throw new AggregateException(
+                        "Manifest activation failed and the previous runtime could not be fully restored.",
+                        activationException,
+                        rollbackException);
+                }
+
+                throw;
+            }
 
             DisposeRuntimeObjects(
                 (oldPrimary?.Bundles ?? Array.Empty<DomainMicroBundle>()).Cast<object>()
@@ -233,11 +284,14 @@ public sealed class WorkshopExperienceService : IDisposable
             if (!activated)
             {
                 LastManifestError = exception.Message;
-                DisposeCandidateRuntime(
-                    candidatePrimary,
-                    candidateHubAssemblies.Values,
-                    candidateCapabilities.Values,
-                    Array.Empty<object>());
+                if (rollbackSucceeded)
+                {
+                    DisposeCandidateRuntime(
+                        candidatePrimary,
+                        candidateHubAssemblies.Values,
+                        candidateCapabilities.Values,
+                        Array.Empty<object>());
+                }
             }
             throw;
         }
