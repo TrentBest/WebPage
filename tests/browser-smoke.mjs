@@ -145,6 +145,8 @@ try {
   await warehouseCard.getByText(/The owner brief marks the Experience planned/i).waitFor({ state: "visible", timeout: 10_000 });
   await warehouseCard.getByText(/From one dock to a network of worlds/i).waitFor({ state: "visible", timeout: 10_000 });
   await warehouseCard.getByText(/constrained 3×3 facility/i).waitFor({ state: "visible", timeout: 10_000 });
+  await warehouseCard.getByRole("link", { name: /Track Experience contract and fixture/i }).waitFor({ state: "visible", timeout: 10_000 });
+
   if (await warehouseCard.getByRole("link", { name: /Read the Experience brief/i }).getAttribute("href") !== "https://github.com/TrentBest/TheSingularityWorkshop.DataWarehouse/blob/development/docs/Experience/Warehouse-Studio-Interactive-Operations-Experience.md") {
     throw new Error("Warehouse Studio must link to its owner-side planned Experience brief.");
   }
