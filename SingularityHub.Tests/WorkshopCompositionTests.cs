@@ -103,6 +103,45 @@ public sealed class WorkshopCompositionTests
         Assert.Equal("Moniker", experience.CurrentState);
     }
 
+    [Fact]
+    public async Task SuccessfulManifestSwitchCommitsTheNewRuntimeAsOneSet()
+    {
+        var hubKernel = new TheSingularityWorkshop.SingularityHub.SingularityHub();
+        using var executionHost = new FSMManagerService(hubKernel);
+        using var experience = CreateService(executionHost, hubKernel);
+
+        await experience.InitializeAsync();
+
+        var priorManifest = experience.Manifest;
+        var priorAssembly = experience.RuntimeAssembly;
+        var priorExecutionRuntime = executionHost.ExecutionRuntime;
+        var priorHubBundle = hubKernel.LoadedBundles.Single();
+
+        await experience.SwitchManifestAsync("alternate.manifest.json");
+
+        Assert.NotSame(priorManifest, experience.Manifest);
+        Assert.NotSame(priorAssembly, experience.RuntimeAssembly);
+        Assert.NotSame(priorExecutionRuntime, executionHost.ExecutionRuntime);
+        Assert.Same(experience.RuntimeAssembly, executionHost.ExecutionRuntime.RuntimeAssembly);
+        Assert.Same(experience.SelectedExperience, executionHost.ExecutionRuntime.Experience);
+        Assert.Equal("alternate.manifest.json", experience.ActiveManifestPath);
+        Assert.Equal("Moniker", experience.CurrentState);
+        Assert.DoesNotContain(hubKernel.LoadedBundles, bundle => ReferenceEquals(bundle, priorHubBundle));
+    }
+
+    [Fact]
+    public void RuntimeObjectCleanupDisposesRepeatedReferencesExactlyOnce()
+    {
+        var hubKernel = new TheSingularityWorkshop.SingularityHub.SingularityHub();
+        using var executionHost = new FSMManagerService(hubKernel);
+        using var experience = CreateService(executionHost, hubKernel);
+        var disposable = new CountingDisposable();
+
+        experience.DisposeRuntimeObjects([disposable, disposable, new object()]);
+
+        Assert.Equal(1, disposable.DisposeCount);
+    }
+
     [Fact(DisplayName = "FSM_COS composes ProtocolAI and GrammarAI into an extractable exchange")]
     public void ExplicitlyComposesAiExchange()
     {
@@ -186,6 +225,12 @@ public sealed class WorkshopCompositionTests
 
         return new WorkshopExperienceService(
             client, new HubRuntime(hubKernel), executionHost, new WorkshopExperienceCatalog());
+    }
+
+    private sealed class CountingDisposable : IDisposable
+    {
+        public int DisposeCount { get; private set; }
+        public void Dispose() => DisposeCount++;
     }
 
     private sealed class ManifestHandler : HttpMessageHandler
