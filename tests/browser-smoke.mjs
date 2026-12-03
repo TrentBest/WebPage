@@ -107,7 +107,7 @@ try {
   await page.screenshot({ path: `${outputDir}/03-hub-moniker.png`, fullPage: true });
 
   const initialLinks = (await page.locator(".workshop-nav-links a").allTextContents()).map(label => label.trim());
-  const expectedInitialLinks = ["Welcome", "Repositories", "NuGet Packages", "Ecosystem Atlas", "About Us"];
+  const expectedInitialLinks = ["Welcome", "Repositories", "NuGet Packages", "Ecosystem Atlas", "StoryBuilder Archive ↗", "About Us"];
   if (initialLinks.length !== expectedInitialLinks.length ||
       expectedInitialLinks.some((label, i) => initialLinks[i] !== label)) {
     throw new Error(
@@ -117,11 +117,29 @@ try {
   if (await ecosystemLink.getAttribute("href") !== "/ecosystem") {
     throw new Error("The Ecosystem Atlas must be directly discoverable from the initial Workshop navigation.");
   }
+  const storyArchiveLink = page.getByRole("link", { name: "StoryBuilder Archive ↗", exact: true });
+  if (await storyArchiveLink.getAttribute("href") !== "https://trentbest.github.io/StoryBuilder/" ||
+      await storyArchiveLink.getAttribute("target") !== "_blank") {
+    throw new Error("The initial Workshop navigation must expose the live StoryBuilder Archive as a separate narrative destination.");
+  }
+  // The Archive is the narrative context layer, not a runtime dependency or domain authority.
+  const archivePage = await browser.newPage({ viewport: { width: 1280, height: 800 } });
+  await archivePage.goto("https://trentbest.github.io/StoryBuilder/", { waitUntil: "domcontentloaded", timeout: 30_000 });
+  await archivePage.getByRole("heading", { name: /Build the Experience\. Compose its history\./i }).waitFor({ state: "visible", timeout: 20_000 });
+  await archivePage.close();
+
   // Verify the public atlas is a working destination without disturbing the live FSM journey.
   const atlasPage = await browser.newPage({ viewport: { width: 1280, height: 800 } });
   await atlasPage.goto(`${baseUrl}/ecosystem`, { waitUntil: "domcontentloaded", timeout: 30_000 });
   await atlasPage.getByRole("heading", { name: /Explore the living stack/i }).waitFor({ state: "visible", timeout: 15_000 });
   await atlasPage.getByRole("link", { name: /RETURN TO HUB/i }).waitFor({ state: "visible", timeout: 10_000 });
+  await atlasPage.getByRole("heading", { name: /First, understand the world\./i }).waitFor({ state: "visible", timeout: 10_000 });
+  const atlasArchiveLink = atlasPage.getByRole("link", { name: /ENTER THE STORYBUILDER ARCHIVE/i });
+  await atlasArchiveLink.waitFor({ state: "visible", timeout: 10_000 });
+  if (await atlasArchiveLink.getAttribute("href") !== "https://trentbest.github.io/StoryBuilder/") {
+    throw new Error("The Ecosystem Atlas must link directly to the StoryBuilder Archive Pages destination.");
+  }
+  await atlasPage.getByText(/A narrative link is navigation, not a runtime dependency/i).waitFor({ state: "visible", timeout: 10_000 });
   await atlasPage.close();
 
   // The Studios sound-design surface must link visitors to the owner-side model
