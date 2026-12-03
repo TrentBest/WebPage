@@ -140,6 +140,13 @@ try {
     throw new Error("The Ecosystem Atlas must link directly to the StoryBuilder Archive Pages destination.");
   }
   await atlasPage.getByText(/A narrative link is navigation, not a runtime dependency/i).waitFor({ state: "visible", timeout: 10_000 });
+  const warehouseCard = atlasPage.locator(".application-grid article").filter({ has: atlasPage.getByRole("heading", { name: "Warehouse Studio", exact: true }) });
+  await warehouseCard.getByText("LOGISTICS EXPERIENCE / PLANNED", { exact: true }).waitFor({ state: "visible", timeout: 10_000 });
+  await warehouseCard.getByText(/The owner brief marks the Experience planned/i).waitFor({ state: "visible", timeout: 10_000 });
+  if (await warehouseCard.getByRole("link", { name: /Read the Experience brief/i }).getAttribute("href") !== "https://github.com/TrentBest/TheSingularityWorkshop.DataWarehouse/blob/development/docs/Experience/Warehouse-Studio-Interactive-Operations-Experience.md") {
+    throw new Error("Warehouse Studio must link to its owner-side planned Experience brief.");
+  }
+
   await atlasPage.close();
 
   // The Studios sound-design surface must link visitors to the owner-side model
