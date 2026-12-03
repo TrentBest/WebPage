@@ -27,13 +27,29 @@ public sealed class HubRuntime
     /// PageFSM holds this Hub instance for its lifetime, so preserving object identity is required.
     /// The previous loaded bundles are restored if activation fails.
     /// </summary>
+    public ManifestRuntimeSnapshot CaptureManifestRuntime() =>
+        new(Hub.CaptureManifestRuntime(), ArbitrationMutations);
+
+    /// <summary>Restores the manifest-owned Hub state and arbitration result captured by this runtime.</summary>
+    public void RestoreManifestRuntime(ManifestRuntimeSnapshot snapshot)
+    {
+        ArgumentNullException.ThrowIfNull(snapshot);
+        Hub.RestoreManifestRuntime(snapshot.HubSnapshot);
+        ArbitrationMutations = snapshot.ArbitrationMutations;
+    }
+
+    /// <summary>Opaque snapshot of the Hub state owned by this host adapter.</summary>
+    public sealed record ManifestRuntimeSnapshot(
+        HubKernel.ManifestRuntimeSnapshot HubSnapshot,
+        int ArbitrationMutations);
+
     public int ActivateManifestBundle(HubBundle? bundle)
     {
-        var previousBundles = Hub.LoadedBundles.ToArray();
-        Hub.ResetManifestRuntime();
-
+        var previous = CaptureManifestRuntime();
         try
         {
+            Hub.ResetManifestRuntime();
+
             if (bundle is not null && !Hub.LoadBundle(bundle))
                 throw new InvalidOperationException($"The active Hub could not load MicroBundle {bundle.Id}.");
 
@@ -42,10 +58,7 @@ public sealed class HubRuntime
         }
         catch
         {
-            Hub.ResetManifestRuntime();
-            foreach (var previous in previousBundles)
-                Hub.LoadBundle(previous);
-            ArbitrationMutations = Hub.ExecuteArbitrationPipeline();
+            RestoreManifestRuntime(previous);
             throw;
         }
     }
