@@ -20,6 +20,7 @@ public sealed class ManifestRuntimeSnapshotTests
             "Old Hub",
             [new HubTabDefinition(3, "Old", 0, HubTabTargetKind.Experience, "/old", targetId: 9)])));
         hub.Audit.Record(new ArbitrationEvent(0, 41, 4001, MutationType.StructuralMutation, 0));
+        hub.RegisterProcessGroup("PageFSM");
         Assert.True(hub.Register(77));
         Assert.True(hub.Activate(77));
 
@@ -47,6 +48,7 @@ public sealed class ManifestRuntimeSnapshotTests
         Assert.Single(hub.Audit.Events);
         Assert.Equal(41UL, hub.Audit.Events[0].ActorId);
         Assert.Contains(hub.ActiveGroups, group => group.Id == 77);
+        Assert.Contains(hub.ProcessGroups, group => group.Name == "PageFSM");
     }
 
     private sealed class SnapshotTestBundle(ulong id) : IMicroBundle
