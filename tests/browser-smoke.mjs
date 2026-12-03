@@ -149,7 +149,7 @@ try {
 
   await atlasPage.getByRole("heading", { name: /Choose where to take the question\./i }).waitFor({ state: "visible", timeout: 10_000 });
   const institutionCards = atlasPage.locator(".institution-grid article");
-  if (await institutionCards.count() !== 9) {
+  if (await institutionCards.count() !== 13) {
     throw new Error(`The Ecosystem Atlas should expose eight specialist institution/proving-ground destinations; found ${await institutionCards.count()}.`);
   }
   const galleryCard = institutionCards.filter({ has: atlasPage.getByRole("heading", { name: "Demonstration Gallery", exact: true }) });
@@ -167,6 +167,15 @@ try {
   }
   const soundCard = institutionCards.filter({ has: atlasPage.getByRole("heading", { name: "Sound Studio & Performance Hall", exact: true }) });
   await soundCard.getByRole("link", { name: /Future ensemble and conducting Experience/i }).waitFor({ state: "visible" });
+  const universityCard = institutionCards.filter({ has: atlasPage.getByRole("heading", { name: "Singularity University", exact: true }) });
+  await universityCard.getByText("LEARNING CAMPUS / PROTOTYPE", { exact: true }).waitFor({ state: "visible" });
+  await universityCard.getByRole("link", { name: /Enter the University campus/i }).waitFor({ state: "visible" });
+  const assemblyHallCard = institutionCards.filter({ has: atlasPage.getByRole("heading", { name: "Assembly Hall", exact: true }) });
+  await assemblyHallCard.getByRole("link", { name: /Enter the composition portal/i }).waitFor({ state: "visible" });
+  const motionStudioCard = institutionCards.filter({ has: atlasPage.getByRole("heading", { name: "Motion Studio", exact: true }) });
+  await motionStudioCard.getByText("MOVEMENT / CPU REFERENCE / EARLY ALPHA", { exact: true }).waitFor({ state: "visible" });
+  const marketHallCard = institutionCards.filter({ has: atlasPage.getByRole("heading", { name: "Market Hall", exact: true }) });
+  await marketHallCard.getByRole("link", { name: /Pages build and deployment evidence/i }).waitFor({ state: "visible" });
   const creatorCard = institutionCards.filter({ has: atlasPage.getByRole("heading", { name: "CreatorNetwork", exact: true }) });
   await creatorCard.getByRole("link", { name: /Open the CreatorNetwork showcase/i }).waitFor({ state: "visible" });
   const ciAiCard = institutionCards.filter({ has: atlasPage.getByRole("heading", { name: "CiAi Evidence Observatory", exact: true }) });
