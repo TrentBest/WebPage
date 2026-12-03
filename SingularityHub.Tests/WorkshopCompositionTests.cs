@@ -62,6 +62,47 @@ public sealed class WorkshopCompositionTests
         Assert.NotNull(experience.RuntimeAssembly);
     }
 
+    [Theory]
+    [InlineData("HubActivated")]
+    [InlineData("ExecutionRuntimeActivated")]
+    [InlineData("ManifestStateAssigned")]
+    public async Task FailedManifestActivationRestoresThePreviousRuntime(string checkpoint)
+    {
+        var hubKernel = new TheSingularityWorkshop.SingularityHub.SingularityHub();
+        using var executionHost = new FSMManagerService(hubKernel);
+        using var experience = CreateService(executionHost, hubKernel);
+
+        await experience.InitializeAsync();
+
+        var priorManifest = experience.Manifest;
+        var priorAssembly = experience.RuntimeAssembly;
+        var priorExperience = experience.SelectedExperience;
+        var priorExecutionRuntime = executionHost.ExecutionRuntime;
+        var priorHubBundles = hubKernel.LoadedBundles.ToArray();
+        var priorCapabilities = experience.CapabilityRuntimeAssemblies.ToDictionary(pair => pair.Key, pair => pair.Value);
+        var priorHubAssemblies = experience.HubRuntimeAssemblies.ToDictionary(pair => pair.Key, pair => pair.Value);
+        var priorPath = experience.ActiveManifestPath;
+
+        experience.ActivationCheckpoint = stage =>
+        {
+            if (stage == checkpoint)
+                throw new InvalidOperationException($"Injected activation failure at {stage}.");
+        };
+
+        await Assert.ThrowsAsync<InvalidOperationException>(() =>
+            experience.SwitchManifestAsync("alternate.manifest.json"));
+
+        Assert.Same(priorManifest, experience.Manifest);
+        Assert.Same(priorAssembly, experience.RuntimeAssembly);
+        Assert.Same(priorExperience, experience.SelectedExperience);
+        Assert.Same(priorExecutionRuntime, executionHost.ExecutionRuntime);
+        Assert.Equal(priorPath, experience.ActiveManifestPath);
+        Assert.Equal(priorHubBundles, hubKernel.LoadedBundles);
+        Assert.Equal(priorCapabilities, experience.CapabilityRuntimeAssemblies);
+        Assert.Equal(priorHubAssemblies, experience.HubRuntimeAssemblies);
+        Assert.Equal("Moniker", experience.CurrentState);
+    }
+
     [Fact(DisplayName = "FSM_COS composes ProtocolAI and GrammarAI into an extractable exchange")]
     public void ExplicitlyComposesAiExchange()
     {
