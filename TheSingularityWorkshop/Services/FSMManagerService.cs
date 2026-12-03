@@ -77,6 +77,20 @@ namespace TheSingularityWorkshop.Services
             Volatile.Write(ref _executionRuntime, runtime);
         }
 
+        /// <summary>
+        /// Restores a previously active adapter after a failed manifest transaction.
+        /// This rollback-only seam permits the original unbound compatibility adapter,
+        /// but still requires the exact PageFSM instance owned by this service.
+        /// </summary>
+        public void RestoreExecutionRuntime(IExperienceExecutionRuntime runtime)
+        {
+            ArgumentNullException.ThrowIfNull(runtime);
+            if (!ReferenceEquals(runtime.Page, Page))
+                throw new InvalidOperationException("A restored execution adapter must preserve the active PageFSM instance.");
+
+            Volatile.Write(ref _executionRuntime, runtime);
+        }
+
         public void RequestEnter() => ExecutionRuntime.RequestEnter();
         public void SignalLivingGuiPopulated() => ExecutionRuntime.SignalLivingGuiPopulated();
         public void SignalMonikerReady() => ExecutionRuntime.SignalMonikerReady();
