@@ -149,7 +149,7 @@ try {
 
   await atlasPage.getByRole("heading", { name: /Choose where to take the question\./i }).waitFor({ state: "visible", timeout: 10_000 });
   const institutionCards = atlasPage.locator(".institution-grid article");
-  if (await institutionCards.count() !== 8) {
+  if (await institutionCards.count() !== 9) {
     throw new Error(`The Ecosystem Atlas should expose eight specialist institution/proving-ground destinations; found ${await institutionCards.count()}.`);
   }
   const galleryCard = institutionCards.filter({ has: atlasPage.getByRole("heading", { name: "Demonstration Gallery", exact: true }) });
@@ -169,6 +169,9 @@ try {
   await soundCard.getByRole("link", { name: /Future ensemble and conducting Experience/i }).waitFor({ state: "visible" });
   const creatorCard = institutionCards.filter({ has: atlasPage.getByRole("heading", { name: "CreatorNetwork", exact: true }) });
   await creatorCard.getByRole("link", { name: /Open the CreatorNetwork showcase/i }).waitFor({ state: "visible" });
+  const ciAiCard = institutionCards.filter({ has: atlasPage.getByRole("heading", { name: "CiAi Evidence Observatory", exact: true }) });
+  await ciAiCard.getByText("CI EVIDENCE / READ-ONLY PREVIEW", { exact: true }).waitFor({ state: "visible" });
+  await ciAiCard.getByRole("link", { name: /Open the synthetic-data preview/i }).waitFor({ state: "visible" });
   await atlasPage.close();
 
   const repositoriesPage = await browser.newPage({ viewport: { width: 1280, height: 800 } });
