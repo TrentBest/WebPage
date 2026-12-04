@@ -134,6 +134,25 @@ public sealed class WorkshopCompositionTests
     }
 
     [Fact]
+    public async Task SuccessfulManifestSwitchDisposesRetiredHubRuntimeObjectsExactlyOnce()
+    {
+        var hubKernel = new TheSingularityWorkshop.SingularityHub.SingularityHub();
+        using var executionHost = new FSMManagerService(hubKernel);
+        using var experience = CreateService(executionHost, hubKernel);
+
+        await experience.InitializeAsync();
+
+        var retiredBundle = new CountingHubBundle(99001);
+        Assert.True(hubKernel.RegisterBundle(retiredBundle));
+        Assert.True(hubKernel.LoadBundle(retiredBundle));
+
+        await experience.SwitchManifestAsync("alternate.manifest.json");
+
+        Assert.Equal(1, retiredBundle.DisposeCount);
+        Assert.DoesNotContain(hubKernel.LoadedBundles, bundle => ReferenceEquals(bundle, retiredBundle));
+    }
+
+    [Fact]
     public void RuntimeObjectCleanupDisposesRepeatedReferencesExactlyOnce()
     {
         var hubKernel = new TheSingularityWorkshop.SingularityHub.SingularityHub();
@@ -229,6 +248,18 @@ public sealed class WorkshopCompositionTests
 
         return new WorkshopExperienceService(
             client, new HubRuntime(hubKernel), executionHost, new WorkshopExperienceCatalog());
+    }
+
+    private sealed class CountingHubBundle(ulong id) : TheSingularityWorkshop.SingularityHub.IMicroBundle, IDisposable
+    {
+        public ulong Id { get; } = id;
+        public TheSingularityWorkshop.SingularityHub.OntologySignature Ontology { get; } = new(1, 2, 3, 4, 5, 6, 7, 8, 9);
+        public TheSingularityWorkshop.SingularityHub.BundleVersion Version { get; } = new(1, 0, 0);
+        public IReadOnlyList<ulong> Dependencies { get; } = Array.Empty<ulong>();
+        public int DisposeCount { get; private set; }
+        public void LoadBundle(TheSingularityWorkshop.SingularityHub.IArbitrator arbitrator) { }
+        public bool Arbitrate(TheSingularityWorkshop.SingularityHub.IArbitrator arbitrator, int roundIndex) => false;
+        public void Dispose() => DisposeCount++;
     }
 
     private sealed class CountingDisposable : IDisposable
