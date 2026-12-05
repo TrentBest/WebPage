@@ -39,6 +39,8 @@
     </main>
 </div>
 
+<WorkshopAvatarMark />
+
 @code {
     private bool IsWorkshopLanding => string.IsNullOrWhiteSpace(Navigation.ToBaseRelativePath(Navigation.Uri).Split('?')[0]);
     private bool IsCreatePage => Navigation.ToBaseRelativePath(Navigation.Uri).Trim('/').Equals("create", StringComparison.OrdinalIgnoreCase);
