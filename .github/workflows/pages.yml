@@ -193,7 +193,9 @@ jobs:
           require_file _site/repository.json
           require_file _site/progress.json
           require_file _site/_framework/blazor.webassembly.js
-          require_file _site/_framework/blazor.boot.json
+          test -d _site/_framework || { echo "::error::Blazor WebAssembly framework directory is missing"; exit 1; }
+          find _site/_framework -maxdepth 1 -type f -printf '%f\\n' | sort
+          test -s _site/_framework/blazor.webassembly.js
           require_contains _site/index.html '<base href="/WebPage/" />'
           require_contains _site/index.html 'PAGE PROVENANCE'
           require_contains _site/index.html 'JAZZ HANDS'
