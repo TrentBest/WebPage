@@ -59,7 +59,9 @@ jobs:
           WORKFLOW: ${{ github.workflow }}
         run: |
           set -euo pipefail
-          test -s _publish/wwwroot/index.html
+          require_file() { test -s "$1" || { echo "::error::Required Pages artifact file missing: $1"; exit 1; }; echo "Verified artifact file: $1"; }
+          require_contains() { grep -Fq "$2" "$1" || { echo "::error::Expected marker '$2' missing from $1"; exit 1; }; echo "Verified marker '$2' in $1"; }
+          require_file _publish/wwwroot/index.html
           rm -rf _site
           mkdir -p _site
           cp -R _publish/wwwroot/. _site/
@@ -185,18 +187,19 @@ jobs:
           (site / ".nojekyll").touch()
           PY
 
-          test -s _site/index.html
-          test -s _site/404.html
-          test -s _site/build.json
-          test -s _site/repository.json
-          test -s _site/progress.json
-          test -s _site/_framework/blazor.webassembly.js
-          test -s _site/_framework/blazor.boot.json
-          grep -F '<base href="/WebPage/" />' _site/index.html
-          grep -F 'PAGE PROVENANCE' _site/index.html
-          grep -F 'webpage.pages-build.v1' _site/build.json
-          grep -F 'ciai.repository.v2' _site/repository.json
-          grep -F 'ciai.progress.v1' _site/progress.json
+          require_file _site/index.html
+          require_file _site/404.html
+          require_file _site/build.json
+          require_file _site/repository.json
+          require_file _site/progress.json
+          require_file _site/_framework/blazor.webassembly.js
+          require_file _site/_framework/blazor.boot.json
+          require_contains _site/index.html '<base href="/WebPage/" />'
+          require_contains _site/index.html 'PAGE PROVENANCE'
+          require_contains _site/index.html 'JAZZ HANDS'
+          require_contains _site/build.json 'webpage.pages-build.v1'
+          require_contains _site/repository.json 'ciai.repository.v2'
+          require_contains _site/progress.json 'ciai.progress.v1'
 
       - name: Upload validated Pages artifact
         uses: actions/upload-pages-artifact@7b1f4a764d45c48632c6b24a0339c27f5614fb0b
