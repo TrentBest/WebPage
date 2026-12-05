@@ -24,6 +24,22 @@ A Pages link is navigation, not proof of a runtime integration. The site must no
 
 The workflow's successful artifact build proves that the static WebAssembly payload was assembled and validated. It does not prove that GitHub Pages settings are enabled, that the deployment succeeded, or that every host capability works.
 
+## Azure Static Web Apps — legacy publication path
+
+The repository still contains the earlier Azure Static Web Apps workflow. It is separate from the GitHub Pages artifact path and currently has different publication conditions: pushes to `master`, development pushes whose commit message contains `[deploy-public]`, and non-closed pull requests targeting `master` can enter its deployment job.
+
+This is a **known governance inconsistency**, not a second recommended deployment path. The GitHub Pages workflow is the intended, repository-owned, free static-hosting path and is protected by an explicit manual dispatch plus CiAi's pinned reusable deployer. The Azure workflow has not yet been retired or gated, and its existing live endpoint must not be assumed to match the latest `development` source.
+
+### Recommended migration sequence
+
+1. Continue building and validating the actual Blazor WebAssembly host as the GitHub Pages artifact on `development`.
+2. When the owner authorizes publication, dispatch the Pages workflow manually with `deploy=true`; do not treat artifact upload as publication.
+3. Inspect the published `https://trentbest.github.io/WebPage/` route in a real browser: initial gateway, manifest composition, WebAssembly and asset loading, navigation, deep-link refresh/404 behavior, responsive layout, and the core browser demonstrations.
+4. Compare the live route with the currently served Azure experience. Confirm which URL is to become canonical before changing StoryBuilder's destination register.
+5. Only after the Pages route is accepted, separately authorize the Azure workflow/resource retirement or an explicit rollback-only policy. Do not remove credentials, alter Azure resources, or silently leave two automatic publication authorities.
+
+Until that sequence is completed, StoryBuilder should retain the Workshop front-door destination as **partial**, with no verified canonical public route. A successful artifact build is not a live deployment; a live deployment is not proof that every runtime feature works.
+
 ## CiAi declarations
 
 `.ciai/repository.json` records the package dependencies actually declared in the default NuGet build configuration and the pinned CiAi build/deployment relationship. Optional repository-source project references used for local development are not misrepresented as the default package dependency graph.
