@@ -4,7 +4,7 @@
 
 [![.NET 10](https://img.shields.io/badge/.NET-10.0-512BD4?style=flat-square&logo=dotnet&logoColor=white)](https://dotnet.microsoft.com/)
 [![FSM_API](https://img.shields.io/badge/FSM_API-1.0.13-00A98F?style=flat-square)](https://github.com/TrentBest/FSM_API)
-[![Tests](https://img.shields.io/badge/tests-GitHub%20Actions-f39c12?style=flat-square&logo=githubactions&logoColor=white)](https://github.com/TrentBest/WebPage/actions)
+[![Tests](https://img.shields.io/badge/tests-GitHub%20Actions-f39c12?style=flat-square&logo=githubactions&logoColor=white)](https://github.com/TrentBest/WebPage/actions) [![Pages artifact](https://img.shields.io/github/actions/workflow/status/TrentBest/WebPage/pages.yml?branch=development&style=flat-square&logo=githubactions&label=Pages%20artifact)](https://github.com/TrentBest/WebPage/actions/workflows/pages.yml)
 [![Code Coverage](https://codecov.io/gh/TrentBest/WebPage/graph/badge.svg)](https://codecov.io/gh/TrentBest/WebPage)
 
 ![The WebPage opening journey: gateway, moniker, and manifest-driven hub](docs/assets/webpage-opening-journey.svg)
@@ -12,6 +12,8 @@
 ![Living GUI documentation lens: question, model, implementation, visible manifestation, and proof](https://raw.githubusercontent.com/TrentBest/WebPage/development/docs/assets/living-gui-documentation-lens.svg)
 
 [![Sith Policy](assets/sith-policy.svg)](https://github.com/TrentBest/WebPage/actions/workflows/sith-policy.yml)
+
+**GitHub Pages artifact:** the actual Blazor WebAssembly host is built and validated through the [governed Pages workflow](.github/workflows/pages.yml). Pull requests and ordinary development pushes do not publish; publication requires a manual `deploy=true` dispatch on `development`. See the [Pages experience contract](docs/PAGES_EXPERIENCE.md). The public route is not considered verified until a separately authorized deployment succeeds and the live experience is inspected.
 > **Living GUI lens.** Trace this page’s claims to the responsible source, a visible manifestation where one exists, and executable evidence. This animated loop is an orientation illustration—not live runtime telemetry. The page must label implemented, illustrated, proposed, and unverified claims honestly.
 
 
