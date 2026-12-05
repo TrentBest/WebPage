@@ -124,6 +124,7 @@ public sealed class WorkshopCompositionTests
 
         await experience.InitializeAsync();
 
+        var priorExperience = experience.SelectedExperience;
         TheSingularityWorkshop.SingularityHub.IMicroBundle? candidateBundle = null;
         var disposalCount = 0;
         experience.ActivationCheckpoint = stage =>
@@ -147,7 +148,7 @@ public sealed class WorkshopCompositionTests
         Assert.Equal(1, disposalCount);
         Assert.DoesNotContain(hubKernel.LoadedBundles, bundle => ReferenceEquals(bundle, candidateBundle));
         Assert.Equal("Moniker", experience.CurrentState);
-        Assert.Equal("WorkshopMoniker", experience.SelectedExperience?.Name);
+        Assert.Same(priorExperience, experience.SelectedExperience);
     }
 
     [Fact]
