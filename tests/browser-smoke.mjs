@@ -8,6 +8,27 @@ const browserConsoleErrors = [];
 const browser = await chromium.launch({ headless: true });
 try {
   const page = await browser.newPage({ viewport: { width: 1440, height: 900 }, deviceScaleFactor: 1 });
+  const assertWorkshopAvatar = async (targetPage, routeLabel) => {
+    const avatar = targetPage.locator("a.workshop-avatar-mark");
+    await avatar.waitFor({ state: "visible", timeout: 10_000 });
+    const evidence = await avatar.evaluate(el => {
+      const rect = el.getBoundingClientRect();
+      const image = el.querySelector("img");
+      const style = getComputedStyle(el);
+      return {
+        width: rect.width, height: rect.height,
+        left: rect.left, top: rect.top, right: rect.right, bottom: rect.bottom,
+        viewportWidth: window.innerWidth, viewportHeight: window.innerHeight,
+        display: style.display, visibility: style.visibility, opacity: Number(style.opacity),
+        imageLoaded: !!image && image.complete && image.naturalWidth > 0
+      };
+    });
+    if (evidence.width < 32 || evidence.height < 32 || evidence.left < 0 || evidence.top < 0 ||
+        evidence.right > evidence.viewportWidth || evidence.bottom > evidence.viewportHeight ||
+        evidence.display === "none" || evidence.visibility !== "visible" || evidence.opacity <= 0 || !evidence.imageLoaded) {
+      throw new Error(routeLabel + " must visibly render the Workshop avatar within the viewport: " + JSON.stringify(evidence) + ".");
+    }
+  };
   page.on("pageerror", error => browserErrors.push(error.message));
   page.on("console", message => {
     if (message.type() === "error") browserConsoleErrors.push(message.text());
@@ -40,6 +61,7 @@ try {
 
   const hub = page.locator(".manifest-hub");
   await hub.waitFor({ state: "visible", timeout: 240_000 });
+  await assertWorkshopAvatar(page, "Workshop hub");
   // Exercise the opt-in runtime observation surface against the running Blazor host.
   // This proves the real UI exposes the snapshot fields and refreshes on demand without
   // subscribing the whole page to every 33 ms heartbeat.
@@ -132,6 +154,7 @@ try {
   const atlasPage = await browser.newPage({ viewport: { width: 1280, height: 800 } });
   await atlasPage.goto(`${baseUrl}/ecosystem`, { waitUntil: "domcontentloaded", timeout: 30_000 });
   await atlasPage.getByRole("heading", { name: /Explore the living stack/i }).waitFor({ state: "visible", timeout: 15_000 });
+  await assertWorkshopAvatar(atlasPage, "Ecosystem Atlas");
   await atlasPage.getByRole("link", { name: /RETURN TO HUB/i }).waitFor({ state: "visible", timeout: 10_000 });
   await atlasPage.getByRole("heading", { name: /First, understand the world\./i }).waitFor({ state: "visible", timeout: 10_000 });
   const atlasArchiveLink = atlasPage.getByRole("link", { name: /ENTER THE STORYBUILDER ARCHIVE/i });
@@ -189,6 +212,7 @@ try {
 
   const repositoriesPage = await browser.newPage({ viewport: { width: 1280, height: 800 } });
   await repositoriesPage.goto(`${baseUrl}/repositories`, { waitUntil: "domcontentloaded", timeout: 30_000 });
+  await assertWorkshopAvatar(repositoriesPage, "Repository directory");
   const storyBuilderRepository = repositoriesPage.locator(".catalog__card").filter({ has: repositoriesPage.getByRole("heading", { name: "StoryBuilder", exact: true }) });
   await storyBuilderRepository.getByRole("link", { name: /Live StoryBuilder Archive/i }).waitFor({ state: "visible", timeout: 10_000 });
   if (await storyBuilderRepository.getByRole("link", { name: /Live StoryBuilder Archive/i }).getAttribute("href") !== "https://trentbest.github.io/StoryBuilder/") {
@@ -203,6 +227,7 @@ try {
   const studiosPage = await browser.newPage({ viewport: { width: 1280, height: 800 } });
   await studiosPage.goto(`${baseUrl}/singularity-studios`, { waitUntil: "domcontentloaded", timeout: 30_000 });
   await studiosPage.getByRole("heading", { name: "Singularity Studios", exact: false }).waitFor({ state: "visible", timeout: 15_000 });
+  await assertWorkshopAvatar(studiosPage, "Singularity Studios");
   await studiosPage.getByRole("link", { name: /READ THE MATHEMATICAL INSTRUMENTS PROPOSAL/i }).waitFor({ state: "visible", timeout: 10_000 });
   await studiosPage.getByRole("link", { name: /TRACK THE AUDIBLE SOUND VERTICAL SLICE/i }).waitFor({ state: "visible", timeout: 10_000 });
   await studiosPage.getByText(/Architecture proposal only: no procedural synthesis provider or generated instrument is claimed here/i).waitFor({ state: "visible", timeout: 10_000 });
@@ -214,6 +239,7 @@ try {
   await aboutPage.goto(`${baseUrl}/about-us`, { waitUntil: "domcontentloaded", timeout: 30_000 });
   await aboutPage.getByRole("heading", { name: "We are not building one giant application.", exact: true })
     .waitFor({ state: "visible", timeout: 15_000 });
+  await assertWorkshopAvatar(aboutPage, "About Us");
   const supportLink = aboutPage.getByRole("link", { name: "SUPPORT & CONTACT", exact: true });
   await supportLink.waitFor({ state: "visible", timeout: 10_000 });
   if (await supportLink.getAttribute("href") !== "/support") {
