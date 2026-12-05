@@ -75,10 +75,14 @@ public sealed class WorkshopCompositionTests
         await experience.InitializeAsync();
 
         var priorManifest = experience.Manifest;
+        var priorDemonstrations = experience.Demonstrations;
+        var priorManifestExperience = experience.CurrentManifestExperience;
+        var priorPrimaryManifestExperience = experience.PrimaryManifestExperience;
         var priorAssembly = experience.RuntimeAssembly;
         var priorExperience = experience.SelectedExperience;
         var priorExecutionRuntime = executionHost.ExecutionRuntime;
         var priorHubBundles = hubKernel.LoadedBundles.ToArray();
+        var priorAvailableHubBundles = hubKernel.AvailableBundles.ToArray();
         var priorCapabilities = experience.CapabilityRuntimeAssemblies.ToDictionary(pair => pair.Key, pair => pair.Value);
         var priorHubAssemblies = experience.HubRuntimeAssemblies.ToDictionary(pair => pair.Key, pair => pair.Value);
         var priorPath = experience.ActiveManifestPath;
@@ -93,11 +97,15 @@ public sealed class WorkshopCompositionTests
             experience.SwitchManifestAsync("alternate.manifest.json"));
 
         Assert.Same(priorManifest, experience.Manifest);
+        Assert.Same(priorDemonstrations, experience.Demonstrations);
+        Assert.Same(priorManifestExperience, experience.CurrentManifestExperience);
+        Assert.Same(priorPrimaryManifestExperience, experience.PrimaryManifestExperience);
         Assert.Same(priorAssembly, experience.RuntimeAssembly);
         Assert.Same(priorExperience, experience.SelectedExperience);
         Assert.Same(priorExecutionRuntime, executionHost.ExecutionRuntime);
         Assert.Equal(priorPath, experience.ActiveManifestPath);
         Assert.Equal(priorHubBundles, hubKernel.LoadedBundles);
+        Assert.Equal(priorAvailableHubBundles, hubKernel.AvailableBundles);
         Assert.Equal(priorCapabilities.Count, experience.CapabilityRuntimeAssemblies.Count);
         foreach (var pair in priorCapabilities)
             Assert.Same(pair.Value, experience.CapabilityRuntimeAssemblies[pair.Key]);
