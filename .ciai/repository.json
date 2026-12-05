@@ -38,6 +38,10 @@
     {
       "repository": "TrentBest/TheSingularityWorkshop.GrammarAi",
       "capability": "grammar definitions and structural validation"
+    },
+    {
+      "repository": "TrentBest/TheSingularityWorkshop.CiAi",
+      "capability": "pinned Pages deployer and repository validator"
     }
   ],
   "extensions": [],
