@@ -20,32 +20,41 @@
       "capability": "authoritative finite-state semantics and lifecycle behavior"
     },
     {
+      "repository": "TrentBest/TheSingularityWorkshop.CiAi",
+      "capability": "pinned Pages deployer and repository validator"
+    },
+    {
       "repository": "TrentBest/TheSingularityWorkshop.FSM_COS",
       "capability": "FSM_COS dependency resolution and RuntimeAssembly composition"
-    },
-    {
-      "repository": "TrentBest/TheSingularityWorkshop.MicroBundleDomain",
-      "capability": "canonical MicroBundle identity and capability contracts"
-    },
-    {
-      "repository": "TrentBest/TheSingularityWorkshop.GUI",
-      "capability": "GUI.Blazor semantic presentation components"
-    },
-    {
-      "repository": "TrentBest/TheSingularityWorkshop.ProtocolAi",
-      "capability": "protocol-qualified vocabulary identity and address contracts"
     },
     {
       "repository": "TrentBest/TheSingularityWorkshop.GrammarAi",
       "capability": "grammar definitions and structural validation"
     },
     {
-      "repository": "TrentBest/TheSingularityWorkshop.CiAi",
-      "capability": "pinned Pages deployer and repository validator"
+      "repository": "TrentBest/TheSingularityWorkshop.GUI",
+      "capability": "GUI.Blazor semantic presentation components"
+    },
+    {
+      "repository": "TrentBest/TheSingularityWorkshop.MicroBundleDomain",
+      "capability": "canonical MicroBundle identity and capability contracts"
+    },
+    {
+      "repository": "TrentBest/TheSingularityWorkshop.ProtocolAi",
+      "capability": "protocol-qualified vocabulary identity and address contracts"
     }
   ],
   "extensions": [],
   "relationships": [
+    {
+      "relationshipId": "webpage-ciai-pages",
+      "contractVersion": 1,
+      "kind": "BuildDependency",
+      "sourceRepository": "TrentBest/WebPage",
+      "targetRepository": "TrentBest/TheSingularityWorkshop.CiAi",
+      "artifactKind": "pinned-pages-artifact-deployer-and-repository-validator",
+      "authorityRepository": "TrentBest/TheSingularityWorkshop.CiAi"
+    },
     {
       "relationshipId": "webpage-fsm-api-runtime",
       "contractVersion": 1,
@@ -65,13 +74,13 @@
       "authorityRepository": "TrentBest/TheSingularityWorkshop.FSM_COS"
     },
     {
-      "relationshipId": "webpage-microbundle-contract",
+      "relationshipId": "webpage-grammarai",
       "contractVersion": 1,
       "kind": "BuildDependency",
       "sourceRepository": "TrentBest/WebPage",
-      "targetRepository": "TrentBest/TheSingularityWorkshop.MicroBundleDomain",
-      "artifactKind": "microbundle-domain-nuget-package",
-      "authorityRepository": "TrentBest/TheSingularityWorkshop.MicroBundleDomain"
+      "targetRepository": "TrentBest/TheSingularityWorkshop.GrammarAi",
+      "artifactKind": "grammarai-nuget-package",
+      "authorityRepository": "TrentBest/TheSingularityWorkshop.GrammarAi"
     },
     {
       "relationshipId": "webpage-gui-blazor",
@@ -83,6 +92,15 @@
       "authorityRepository": "TrentBest/TheSingularityWorkshop.GUI"
     },
     {
+      "relationshipId": "webpage-microbundle-contract",
+      "contractVersion": 1,
+      "kind": "BuildDependency",
+      "sourceRepository": "TrentBest/WebPage",
+      "targetRepository": "TrentBest/TheSingularityWorkshop.MicroBundleDomain",
+      "artifactKind": "microbundle-domain-nuget-package",
+      "authorityRepository": "TrentBest/TheSingularityWorkshop.MicroBundleDomain"
+    },
+    {
       "relationshipId": "webpage-protocolai",
       "contractVersion": 1,
       "kind": "BuildDependency",
@@ -90,24 +108,6 @@
       "targetRepository": "TrentBest/TheSingularityWorkshop.ProtocolAi",
       "artifactKind": "protocolai-nuget-package",
       "authorityRepository": "TrentBest/TheSingularityWorkshop.ProtocolAi"
-    },
-    {
-      "relationshipId": "webpage-grammarai",
-      "contractVersion": 1,
-      "kind": "BuildDependency",
-      "sourceRepository": "TrentBest/WebPage",
-      "targetRepository": "TrentBest/TheSingularityWorkshop.GrammarAi",
-      "artifactKind": "grammarai-nuget-package",
-      "authorityRepository": "TrentBest/TheSingularityWorkshop.GrammarAi"
-    },
-    {
-      "relationshipId": "webpage-ciai-pages",
-      "contractVersion": 1,
-      "kind": "BuildDependency",
-      "sourceRepository": "TrentBest/WebPage",
-      "targetRepository": "TrentBest/TheSingularityWorkshop.CiAi",
-      "artifactKind": "pinned-pages-artifact-deployer-and-repository-validator",
-      "authorityRepository": "TrentBest/TheSingularityWorkshop.CiAi"
     }
   ],
   "adp": null
