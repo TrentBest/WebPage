@@ -26,7 +26,7 @@ The workflow's successful artifact build proves that the static WebAssembly payl
 
 ## Azure Static Web Apps — legacy publication path
 
-The repository still contains the earlier Azure Static Web Apps workflow. It is separate from the GitHub Pages artifact path and currently has different publication conditions: pushes to `master`, development pushes whose commit message contains `[deploy-public]`, and non-closed pull requests targeting `master` can enter its deployment job.
+The repository still contains the earlier Azure Static Web Apps workflow. It is separate from the GitHub Pages artifact path and currently has different publication conditions: pushes to `master` deploy the production site; development pushes whose commit message contains `[deploy-public]` publish through Azure's branch environment; and non-closed pull requests targeting `master` create or update Azure pull-request preview environments (the closed event removes that preview).
 
 This is a **known governance inconsistency**, not a second recommended deployment path. The GitHub Pages workflow is the intended, repository-owned, free static-hosting path and is protected by an explicit manual dispatch plus CiAi's pinned reusable deployer. The Azure workflow has not yet been retired or gated, and its existing live endpoint must not be assumed to match the latest `development` source.
 
@@ -36,7 +36,7 @@ This is a **known governance inconsistency**, not a second recommended deploymen
 2. When the owner authorizes publication, dispatch the Pages workflow manually with `deploy=true`; do not treat artifact upload as publication.
 3. Inspect the published `https://trentbest.github.io/WebPage/` route in a real browser: initial gateway, manifest composition, WebAssembly and asset loading, navigation, deep-link refresh/404 behavior, responsive layout, and the core browser demonstrations.
 4. Compare the live route with the currently served Azure experience. Confirm which URL is to become canonical before changing StoryBuilder's destination register.
-5. Only after the Pages route is accepted, separately authorize the Azure workflow/resource retirement or an explicit rollback-only policy. Do not remove credentials, alter Azure resources, or silently leave two automatic publication authorities.
+5. Only after the Pages route is accepted, separately authorize the Azure workflow/resource retirement or an explicit rollback/preview-only policy. Do not remove credentials, alter Azure resources, or silently leave two automatic publication paths.
 
 Until that sequence is completed, StoryBuilder should retain the Workshop front-door destination as **partial**, with no verified canonical public route. A successful artifact build is not a live deployment; a live deployment is not proof that every runtime feature works.
 
