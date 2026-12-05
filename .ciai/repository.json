@@ -1,0 +1,110 @@
+{
+  "schema": "ciai.repository.v2",
+  "repository": "TrentBest/WebPage",
+  "observerProfile": null,
+  "badges": [
+    {
+      "id": "pages",
+      "label": "GitHub Pages",
+      "workflowFile": "pages.yml"
+    },
+    {
+      "id": "sith-policy",
+      "label": "Sith Policy",
+      "workflowFile": "sith-policy.yml"
+    }
+  ],
+  "dependencies": [
+    {
+      "repository": "TrentBest/FSM_API",
+      "capability": "authoritative finite-state semantics and lifecycle behavior"
+    },
+    {
+      "repository": "TrentBest/TheSingularityWorkshop.FSM_COS",
+      "capability": "host-side MicroBundle dependency resolution, arbitration, and RuntimeAssembly composition"
+    },
+    {
+      "repository": "TrentBest/TheSingularityWorkshop.MicroBundleDomain",
+      "capability": "canonical MicroBundle identity and capability contracts"
+    },
+    {
+      "repository": "TrentBest/TheSingularityWorkshop.GUI",
+      "capability": "GUI.Blazor semantic presentation components"
+    },
+    {
+      "repository": "TrentBest/TheSingularityWorkshop.ProtocolAi",
+      "capability": "protocol-qualified vocabulary identity and address contracts"
+    },
+    {
+      "repository": "TrentBest/TheSingularityWorkshop.GrammarAi",
+      "capability": "grammar definitions and structural validation"
+    }
+  ],
+  "extensions": [],
+  "relationships": [
+    {
+      "relationshipId": "webpage-fsm-api-runtime",
+      "contractVersion": 1,
+      "kind": "BuildDependency",
+      "sourceRepository": "TrentBest/WebPage",
+      "targetRepository": "TrentBest/FSM_API",
+      "artifactKind": "fsm-api-nuget-package",
+      "authorityRepository": "TrentBest/FSM_API"
+    },
+    {
+      "relationshipId": "webpage-fsm-cos-composition",
+      "contractVersion": 1,
+      "kind": "BuildDependency",
+      "sourceRepository": "TrentBest/WebPage",
+      "targetRepository": "TrentBest/TheSingularityWorkshop.FSM_COS",
+      "artifactKind": "fsm-cos-nuget-package",
+      "authorityRepository": "TrentBest/TheSingularityWorkshop.FSM_COS"
+    },
+    {
+      "relationshipId": "webpage-microbundle-contract",
+      "contractVersion": 1,
+      "kind": "BuildDependency",
+      "sourceRepository": "TrentBest/WebPage",
+      "targetRepository": "TrentBest/TheSingularityWorkshop.MicroBundleDomain",
+      "artifactKind": "microbundle-domain-nuget-package",
+      "authorityRepository": "TrentBest/TheSingularityWorkshop.MicroBundleDomain"
+    },
+    {
+      "relationshipId": "webpage-gui-blazor",
+      "contractVersion": 1,
+      "kind": "BuildDependency",
+      "sourceRepository": "TrentBest/WebPage",
+      "targetRepository": "TrentBest/TheSingularityWorkshop.GUI",
+      "artifactKind": "gui-blazor-nuget-package",
+      "authorityRepository": "TrentBest/TheSingularityWorkshop.GUI"
+    },
+    {
+      "relationshipId": "webpage-protocolai",
+      "contractVersion": 1,
+      "kind": "BuildDependency",
+      "sourceRepository": "TrentBest/WebPage",
+      "targetRepository": "TrentBest/TheSingularityWorkshop.ProtocolAi",
+      "artifactKind": "protocolai-nuget-package",
+      "authorityRepository": "TrentBest/TheSingularityWorkshop.ProtocolAi"
+    },
+    {
+      "relationshipId": "webpage-grammarai",
+      "contractVersion": 1,
+      "kind": "BuildDependency",
+      "sourceRepository": "TrentBest/WebPage",
+      "targetRepository": "TrentBest/TheSingularityWorkshop.GrammarAi",
+      "artifactKind": "grammarai-nuget-package",
+      "authorityRepository": "TrentBest/TheSingularityWorkshop.GrammarAi"
+    },
+    {
+      "relationshipId": "webpage-ciai-pages",
+      "contractVersion": 1,
+      "kind": "BuildDependency",
+      "sourceRepository": "TrentBest/WebPage",
+      "targetRepository": "TrentBest/TheSingularityWorkshop.CiAi",
+      "artifactKind": "pinned-pages-artifact-deployer-and-repository-validator",
+      "authorityRepository": "TrentBest/TheSingularityWorkshop.CiAi"
+    }
+  ],
+  "adp": null
+}
