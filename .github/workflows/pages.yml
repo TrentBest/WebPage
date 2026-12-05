@@ -1,0 +1,224 @@
+name: WebPage GitHub Pages
+
+on:
+  push:
+    branches: [development]
+  pull_request:
+    branches: [development]
+  workflow_dispatch:
+    inputs:
+      deploy:
+        description: "Authorize publication of the validated Pages artifact"
+        required: true
+        default: false
+        type: boolean
+
+permissions:
+  contents: read
+
+concurrency:
+  group: webpage-pages
+  cancel-in-progress: false
+
+jobs:
+  build:
+    name: Build and validate the WebAssembly Experience
+    runs-on: ubuntu-24.04
+    timeout-minutes: 25
+    permissions:
+      contents: read
+    steps:
+      - name: Check out the exact source revision
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          persist-credentials: false
+
+      - name: Set up .NET 10
+        uses: actions/setup-dotnet@a98b56852c35b8e3190ac28c8c2271da59106c68
+        with:
+          dotnet-version: 10.0.x
+
+      - name: Test the WebPage solution
+        run: dotnet test WebPage.sln --configuration Release
+
+      - name: Publish the actual Blazor WebAssembly host
+        run: dotnet publish TheSingularityWorkshop/TheSingularityWorkshop.csproj --configuration Release --output _publish
+
+      - name: Assemble GitHub Pages artifact and embed source provenance
+        shell: bash
+        env:
+          SOURCE_SHA: ${{ github.sha }}
+          SOURCE_REF: ${{ github.ref }}
+          RUN_ID: ${{ github.run_id }}
+          RUN_ATTEMPT: ${{ github.run_attempt }}
+          SERVER_URL: ${{ github.server_url }}
+          REPOSITORY: ${{ github.repository }}
+          WORKFLOW: ${{ github.workflow }}
+        run: |
+          set -euo pipefail
+          test -s _publish/wwwroot/index.html
+          rm -rf _site
+          mkdir -p _site
+          cp -R _publish/wwwroot/. _site/
+          cp .ciai/repository.json _site/repository.json
+          cp .ciai/progress.json _site/progress.json
+
+          python3 - <<'PY'
+          import json
+          import os
+          from pathlib import Path
+
+          site = Path("_site")
+          index = site / "index.html"
+          html = index.read_text(encoding="utf-8")
+
+          old_base = '<base href="/" />'
+          new_base = '<base href="/WebPage/" />'
+          if old_base not in html:
+              raise SystemExit("Expected the WebPage Blazor base href was not found.")
+          html = html.replace(old_base, new_base, 1)
+
+          old_landing = 'const workshopLanding = window.location.pathname === "/" || window.location.pathname === "";'
+          new_landing = """const workshopBasePath = new URL(document.querySelector('base').href, window.location.href).pathname.replace(/\\/+$/, '');
+          const workshopCurrentPath = window.location.pathname.replace(/\\/+$/, '');
+          const workshopLanding = workshopCurrentPath === workshopBasePath;"""
+          if old_landing not in html:
+              raise SystemExit("Expected the Workshop landing-path check was not found.")
+          html = html.replace(old_landing, new_landing, 1)
+
+          evidence = r"""
+          <style>
+            #workshop-pages-provenance {
+              position: fixed; right: 12px; bottom: 12px; z-index: 2147483000;
+              max-width: min(340px, calc(100vw - 24px));
+              color: #dceaf3; background: rgba(3, 10, 18, .94);
+              border: 1px solid rgba(0, 210, 230, .48); border-radius: 8px;
+              box-shadow: 0 8px 30px rgba(0,0,0,.38);
+              font: 11px/1.5 Consolas, "Courier New", monospace;
+            }
+            #workshop-pages-provenance summary {
+              cursor: pointer; padding: 8px 11px; color: #76e5ee;
+              letter-spacing: .12em; font-weight: 800;
+            }
+            #workshop-pages-provenance .provenance-body { padding: 0 11px 10px; }
+            #workshop-pages-provenance code { color: #fff; overflow-wrap: anywhere; }
+            #workshop-pages-provenance a { color: #76e5ee; }
+            #workshop-pages-provenance p { margin: 5px 0; }
+            @media (max-width: 520px) {
+              #workshop-pages-provenance { right: 7px; bottom: 7px; max-width: calc(100vw - 14px); }
+            }
+            @media (prefers-reduced-motion: reduce) {
+              #workshop-pages-provenance { scroll-behavior: auto; }
+            }
+          </style>
+          <details id="workshop-pages-provenance">
+            <summary>PAGE PROVENANCE</summary>
+            <div class="provenance-body">
+              <p>Static WebAssembly artifact source:</p>
+              <p><code id="workshop-pages-source">Loading exact source identity…</code></p>
+              <p id="workshop-pages-attempt">Build record loading…</p>
+              <p><a id="workshop-pages-run" href="./build.json">Inspect Pages build run</a></p>
+              <p><a href="./repository.json">CiAi repository contract</a> · <a href="./progress.json">Workstream declaration</a></p>
+              <p>Pages artifact provenance is not a claim that every domain feature or external integration is verified.</p>
+            </div>
+          </details>
+          <script>
+            (async function () {
+              const source = document.getElementById("workshop-pages-source");
+              const attempt = document.getElementById("workshop-pages-attempt");
+              const run = document.getElementById("workshop-pages-run");
+              try {
+                const response = await fetch("./build.json", { cache: "no-store" });
+                if (!response.ok) throw new Error("Build record unavailable");
+                const record = await response.json();
+                source.textContent = record.sourceSha;
+                attempt.textContent = "Run " + record.runId + " · attempt " + record.runAttempt;
+                run.href = record.runUrl;
+                run.target = "_blank";
+                run.rel = "noopener noreferrer";
+              } catch {
+                source.textContent = "UNAVAILABLE";
+                attempt.textContent = "The artifact build record could not be loaded.";
+              }
+            })();
+          </script>
+          """
+          if "</body>" not in html:
+              raise SystemExit("The published WebPage document has no closing body tag.")
+          html = html.replace("</body>", evidence + "\n</body>", 1)
+          index.write_text(html, encoding="utf-8")
+          (site / "404.html").write_text(html, encoding="utf-8")
+
+          record = {
+              "schema": "webpage.pages-build.v1",
+              "repository": os.environ["REPOSITORY"],
+              "sourceRef": os.environ["SOURCE_REF"],
+              "sourceSha": os.environ["SOURCE_SHA"],
+              "workflow": os.environ["WORKFLOW"],
+              "runId": os.environ["RUN_ID"],
+              "runAttempt": int(os.environ["RUN_ATTEMPT"]),
+              "runUrl": f'{os.environ["SERVER_URL"]}/{os.environ["REPOSITORY"]}/actions/runs/{os.environ["RUN_ID"]}',
+              "artifactKind": "blazor-webassembly-static-host",
+              "domainEvidenceClaim": False
+          }
+          (site / "build.json").write_text(json.dumps(record, indent=2) + "\n", encoding="utf-8")
+          (site / ".nojekyll").touch()
+          PY
+
+          test -s _site/index.html
+          test -s _site/404.html
+          test -s _site/build.json
+          test -s _site/repository.json
+          test -s _site/progress.json
+          test -s _site/_framework/blazor.webassembly.js
+          test -s _site/_framework/blazor.boot.json
+          grep -F '<base href="/WebPage/" />' _site/index.html
+          grep -F 'PAGE PROVENANCE' _site/index.html
+          grep -F 'webpage.pages-build.v1' _site/build.json
+          grep -F 'ciai.repository.v2' _site/repository.json
+          grep -F 'ciai.progress.v1' _site/progress.json
+
+      - name: Upload validated Pages artifact
+        uses: actions/upload-pages-artifact@7b1f4a764d45c48632c6b24a0339c27f5614fb0b
+        with:
+          path: _site
+
+  ciai-repository-contract:
+    name: Validate CiAi repository manifest
+    uses: TrentBest/TheSingularityWorkshop.CiAi/.github/workflows/ciai-repository.yml@1f47f5b2a3e806ba0ab70fcc2d5ca53e48bdabdf
+    with:
+      ciai-ref: 1f47f5b2a3e806ba0ab70fcc2d5ca53e48bdabdf
+
+  ciai-progress-contract:
+    name: Validate CiAi progress declaration
+    runs-on: ubuntu-24.04
+    permissions:
+      contents: read
+    steps:
+      - name: Check out WebPage source
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          ref: ${{ github.sha }}
+          persist-credentials: false
+      - name: Check out pinned CiAi validator
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          repository: TrentBest/TheSingularityWorkshop.CiAi
+          ref: 1f47f5b2a3e806ba0ab70fcc2d5ca53e48bdabdf
+          path: .ciai-tool
+          submodules: recursive
+          persist-credentials: false
+      - name: Set up .NET 10
+        uses: actions/setup-dotnet@a98b56852c35b8e3190ac28c8c2271da59106c68
+        with:
+          dotnet-version: 10.0.x
+      - name: Validate declared workstream weights and assessment states
+        run: dotnet run --project .ciai-tool/tools/CiAi.Repository -- --check-progress
+
+  deploy:
+    if: github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/development' && inputs.deploy == true
+    needs: [build, ciai-repository-contract, ciai-progress-contract]
+    permissions:
+      pages: write
+      id-token: write
+    uses: TrentBest/TheSingularityWorkshop.CiAi/.github/workflows/deploy-pages.yml@1f47f5b2a3e806ba0ab70fcc2d5ca53e48bdabdf
