@@ -38,8 +38,11 @@ jobs:
         with:
           dotnet-version: 10.0.x
 
-      - name: Test the WebPage solution
-        run: dotnet test WebPage.sln --configuration Release
+      - name: Test the WebPage host and bundled Experiences
+        run: |
+          dotnet test SingularityHub.Tests/SingularityHub.Tests.csproj --configuration Release
+          dotnet test Experiences/LivingGuiExperience.Tests/LivingGuiExperience.Tests.csproj --configuration Release
+          dotnet test Experiences/PongExperience.Tests/PongExperience.Tests.csproj --configuration Release
 
       - name: Publish the actual Blazor WebAssembly host
         run: dotnet publish TheSingularityWorkshop/TheSingularityWorkshop.csproj --configuration Release --output _publish
