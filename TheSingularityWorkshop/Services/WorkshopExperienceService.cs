@@ -31,6 +31,7 @@ public sealed class WorkshopExperienceService : IDisposable
     public event Action? StateChanged;
 
     internal Action<string>? ActivationCheckpoint { get; set; }
+    internal Action<object>? RuntimeObjectDisposed { get; set; }
 
     public string CurrentState { get; private set; } = "ManifestLoading";
     public bool IsFirstVisit { get; private set; }
@@ -394,6 +395,7 @@ public sealed class WorkshopExperienceService : IDisposable
             try
             {
                 disposable.Dispose();
+                RuntimeObjectDisposed?.Invoke(value);
             }
             catch (Exception exception)
             {
