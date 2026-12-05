@@ -115,6 +115,41 @@ public sealed class WorkshopCompositionTests
         Assert.Equal("Moniker", experience.CurrentState);
     }
 
+    [Fact(DisplayName = "Failed manifest activation disposes the candidate Hub bundle exactly once")]
+    public async Task FailedManifestActivationDisposesCandidateHubBundleExactlyOnce()
+    {
+        var hubKernel = new TheSingularityWorkshop.SingularityHub.SingularityHub();
+        using var executionHost = new FSMManagerService(hubKernel);
+        using var experience = CreateService(executionHost, hubKernel);
+
+        await experience.InitializeAsync();
+
+        TheSingularityWorkshop.SingularityHub.IMicroBundle? candidateBundle = null;
+        var disposalCount = 0;
+        experience.ActivationCheckpoint = stage =>
+        {
+            if (stage != "HubActivated")
+                return;
+
+            candidateBundle = Assert.Single(hubKernel.LoadedBundles);
+            experience.RuntimeObjectDisposed = disposed =>
+            {
+                if (ReferenceEquals(disposed, candidateBundle))
+                    disposalCount++;
+            };
+            throw new InvalidOperationException("Injected activation failure after candidate Hub activation.");
+        };
+
+        await Assert.ThrowsAsync<InvalidOperationException>(() =>
+            experience.SwitchManifestAsync("alternate.manifest.json"));
+
+        Assert.NotNull(candidateBundle);
+        Assert.Equal(1, disposalCount);
+        Assert.DoesNotContain(hubKernel.LoadedBundles, bundle => ReferenceEquals(bundle, candidateBundle));
+        Assert.Equal("Moniker", experience.CurrentState);
+        Assert.Equal("WorkshopMoniker", experience.SelectedExperience?.Name);
+    }
+
     [Fact]
     public async Task SuccessfulManifestSwitchCommitsTheNewRuntimeAsOneSet()
     {
