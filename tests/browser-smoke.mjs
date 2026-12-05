@@ -465,6 +465,7 @@ try {
   // present on that route. Verify its own return link instead of expecting the rail
   // to survive a layout boundary.
   await page.getByRole("heading", { name: "Singularity City Lab", exact: false }).waitFor({ state: "visible", timeout: 15_000 });
+  await assertWorkshopAvatar(page, "Singularity City Lab (BareLayout)");
   await page.getByRole("link", { name: /digitens/i }).click();
   await page.getByRole("heading", { name: "DIGITENS", exact: true }).waitFor({ state: "visible", timeout: 15_000 });
 
