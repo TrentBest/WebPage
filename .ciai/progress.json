@@ -1,0 +1,57 @@
+{
+  "schema": "ciai.progress.v1",
+  "repository": "TrentBest/WebPage",
+  "title": "WebPage host and Workshop front door",
+  "updatedUtc": "2026-12-04T00:00:00.000Z",
+  "method": "weighted-workstreams-v1",
+  "workstreams": [
+    {
+      "id": "host-composition",
+      "label": "Manifest loading, dependency closure, and host composition",
+      "weight": 25,
+      "completionPercent": null,
+      "assessmentStatus": "not-assessed",
+      "evidence": []
+    },
+    {
+      "id": "runtime-execution",
+      "label": "Canonical FSM execution ownership and migration from transitional host orchestration",
+      "weight": 20,
+      "completionPercent": null,
+      "assessmentStatus": "not-assessed",
+      "evidence": []
+    },
+    {
+      "id": "browser-experience",
+      "label": "Responsive Workshop arrival, navigation, and Experience manifestation",
+      "weight": 20,
+      "completionPercent": null,
+      "assessmentStatus": "not-assessed",
+      "evidence": []
+    },
+    {
+      "id": "experience-catalog",
+      "label": "Discoverability, launch modes, and domain-owned Experience boundaries",
+      "weight": 15,
+      "completionPercent": null,
+      "assessmentStatus": "not-assessed",
+      "evidence": []
+    },
+    {
+      "id": "evidence-observability",
+      "label": "Exact-source build, test, composition, and browser evidence",
+      "weight": 15,
+      "completionPercent": null,
+      "assessmentStatus": "not-assessed",
+      "evidence": []
+    },
+    {
+      "id": "docs-accessibility",
+      "label": "Documentation, accessibility, and responsive verification",
+      "weight": 5,
+      "completionPercent": null,
+      "assessmentStatus": "not-assessed",
+      "evidence": []
+    }
+  ]
+}
