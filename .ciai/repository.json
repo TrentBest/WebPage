@@ -28,12 +28,12 @@
       "capability": "FSM_COS dependency resolution and RuntimeAssembly composition"
     },
     {
-      "repository": "TrentBest/TheSingularityWorkshop.GrammarAi",
-      "capability": "grammar definitions and structural validation"
-    },
-    {
       "repository": "TrentBest/TheSingularityWorkshop.GUI",
       "capability": "GUI.Blazor semantic presentation components"
+    },
+    {
+      "repository": "TrentBest/TheSingularityWorkshop.GrammarAi",
+      "capability": "grammar definitions and structural validation"
     },
     {
       "repository": "TrentBest/TheSingularityWorkshop.MicroBundleDomain",
