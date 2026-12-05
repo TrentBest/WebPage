@@ -21,7 +21,7 @@
     },
     {
       "repository": "TrentBest/TheSingularityWorkshop.FSM_COS",
-      "capability": "host-side MicroBundle dependency resolution, arbitration, and RuntimeAssembly composition"
+      "capability": "FSM_COS dependency resolution and RuntimeAssembly composition"
     },
     {
       "repository": "TrentBest/TheSingularityWorkshop.MicroBundleDomain",
