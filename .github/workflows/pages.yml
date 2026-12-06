@@ -130,7 +130,7 @@ jobs:
               #workshop-pages-provenance { scroll-behavior: auto; }
             }
           </style>
-          <a id="workshop-jazz-hands" href="https://github.com/TrentBest/StoryBuilder" aria-label="Jazz hands: explore the connected repository story">
+          <a id="workshop-jazz-hands" href="https://trentbest.github.io/StoryBuilder/" aria-label="Jazz hands: explore the connected repository story">
             <span class="hands" aria-hidden="true">👐</span><span>JAZZ HANDS</span>
           </a>
           <details id="workshop-pages-provenance">
@@ -199,6 +199,7 @@ jobs:
           require_contains _site/index.html '<base href="/WebPage/" />'
           require_contains _site/index.html 'PAGE PROVENANCE'
           require_contains _site/index.html 'JAZZ HANDS'
+          require_contains _site/index.html 'https://trentbest.github.io/StoryBuilder/'
           require_contains _site/build.json 'webpage.pages-build.v1'
           require_contains _site/repository.json 'ciai.repository.v2'
           require_contains _site/progress.json 'ciai.progress.v1'
