@@ -183,8 +183,10 @@ These commands are the local build/test path; use [GitHub Actions](https://githu
 
 ## Development and release discipline
 
-- `development` is the active integration branch; `master` is the stable promotion target.
-- Keep the persistent branch model to those two branches; short-lived work should be merged or discarded and then removed.
+- Exactly two long-lived branches are maintained: `development` and `master`.
+- `development` is the active integration branch for current source, dependency integration, builds, tests, and documentation.
+- `master` is the release-aligned branch and preserves the last published/released state; it is not the place for ongoing development work.
+- Keep routine changes on `development`. Promotion to `master`, package publication, and external releases require separate governed actions.
 - Do not publish NuGet packages or deploy a release without explicit approval.
 - Architecture claims require tests or observable behavior. Visual claims require visual evidence; performance claims require measurements.
 - Keep documentation aligned with the code, and distinguish current behavior from migration direction and future intent.
