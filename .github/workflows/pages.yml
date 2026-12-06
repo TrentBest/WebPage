@@ -221,3 +221,74 @@ jobs:
       pages: write
       id-token: write
     uses: TrentBest/TheSingularityWorkshop.CiAi/.github/workflows/deploy-pages.yml@1f47f5b2a3e806ba0ab70fcc2d5ca53e48bdabdf
+
+  launch-control:
+    name: Publish the Launch Control report
+    if: always()
+    needs: [build, ciai-repository-contract, deploy]
+    runs-on: ubuntu-24.04
+    permissions:
+      contents: read
+    steps:
+      - name: Publish the evidence-led run summary
+        shell: bash
+        env:
+          SERVER_URL: ${{ github.server_url }}
+          REPOSITORY: ${{ github.repository }}
+          SOURCE_SHA: ${{ github.sha }}
+          SOURCE_REF: ${{ github.ref }}
+          RUN_ID: ${{ github.run_id }}
+          EVENT_NAME: ${{ github.event_name }}
+          BUILD_RESULT: ${{ needs.build.result }}
+          CONTRACT_RESULT: ${{ needs.ciai-repository-contract.result }}
+          DEPLOY_RESULT: ${{ needs.deploy.result }}
+          DEPLOY_AUTHORIZED: ${{ github.event_name == 'workflow_dispatch' && inputs.deploy == true }}
+        run: |
+          set -euo pipefail
+          source_url="${SERVER_URL}/${REPOSITORY}/commit/${SOURCE_SHA}"
+          run_url="${SERVER_URL}/${REPOSITORY}/actions/runs/${RUN_ID}"
+          artifact_url="${run_url}#artifacts"
+          case "${DEPLOY_RESULT}" in
+            success) publication_state="Deployment action succeeded; live-route inspection is still a separate proof." ;;
+            skipped) publication_state="Not published by this run. The explicit deploy authorization gate was not satisfied." ;;
+            failure) publication_state="Deployment action failed. The artifact must not be described as published." ;;
+            *) publication_state="Deployment state: ${DEPLOY_RESULT}. Inspect the run before making a publication claim." ;;
+          esac
+          {
+            echo "# 🚀 Workshop Pages — Launch Control"
+            echo
+            echo "> This report separates source validation, artifact production, publication authorization, deployment, and live observation. A green artifact build is not a public deployment."
+            echo
+            echo "## Mission identity"
+            echo
+            echo "| Signal | Exact value |"
+            echo "|---|---|"
+            echo "| Repository | `${REPOSITORY}` |"
+            echo "| Source revision | [`${SOURCE_SHA:0:12}`](${source_url}) |"
+            echo "| Source ref | `${SOURCE_REF}` |"
+            echo "| Trigger | `${EVENT_NAME}` |"
+            echo "| Workflow run | [#${RUN_ID}](${run_url}) |"
+            echo "| Artifact inspection | [Open this run's artifacts](${artifact_url}) |"
+            echo
+            echo "## Evidence gates"
+            echo
+            echo "| Stage | Result | Meaning |"
+            echo "|---|---|---|"
+            echo "| Host build, tests and artifact assembly | **${BUILD_RESULT}** | The actual Blazor WebAssembly host is tested and packaged. |"
+            echo "| CiAi repository/progress contract | **${CONTRACT_RESULT}** | The pinned CiAi contract validates the repository declarations. |"
+            echo "| Explicit deploy authorization | **${DEPLOY_AUTHORIZED}** | Only workflow_dispatch on development with deploy=true can authorize the deploy job. |"
+            echo "| Pages deployment action | **${DEPLOY_RESULT}** | ${publication_state} |"
+            echo "| Live-route/runtime observation | **NOT OBSERVED BY THIS WORKFLOW** | A person must inspect the published route and verify the actual experience. |"
+            echo
+            echo "## What happens next"
+            echo
+            if [[ "${DEPLOY_RESULT}" == "success" ]]; then
+              echo "The deployment action completed. Verify the public route in a browser before marking the destination live."
+            elif [[ "${BUILD_RESULT}" == "success" && "${CONTRACT_RESULT}" == "success" ]]; then
+              echo "The candidate artifact and CiAi contract checks passed. Publication remains a separate owner-authorized action."
+            else
+              echo "At least one prerequisite did not pass. Inspect the failed or skipped gate before considering publication."
+            fi
+            echo
+            echo "This report is evidence about this exact run and source revision. It does not claim domain-wide feature completeness, runtime correctness, or a live public route."
+          } >> "$GITHUB_STEP_SUMMARY"
