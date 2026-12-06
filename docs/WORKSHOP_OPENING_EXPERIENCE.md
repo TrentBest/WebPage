@@ -45,6 +45,20 @@ When the hub arrives, the Moniker remains the selected primary-panel experience.
 
 The model permits multiple startup Experiences. They are presentation surfaces. The primary running Experience remains a separate manifest concern.
 
+## Current implementation and shared cinematic alignment
+
+The sequence above is implemented as two distinct visitor decisions, not one automatic animation:
+
+1. **Arrival gate:** `Home.razor` initially renders the Workshop monolith and its explicit entry button. This is a presentation gate; it does not itself advance PageFSM.
+2. **First contact:** after that button is selected, PageFSM presents the statement/question transition and then the gateway.
+3. **Authoritative entry:** the gateway's `ENTER THE WORKSHOP` action calls `FSM.RequestEnter()`. The best-effort browser visit marker is written afterward and cannot block entry.
+4. **Living reveal:** PageFSM advances through gateway exit, Living GUI ignition/population, Moniker reveal, gravity, navigation arrival, and the running Hub.
+5. **Visitor agency:** the Moniker remains the selected primary panel until the visitor selects a manifest destination.
+
+The entry and Moniker presentation have responsive styling and targeted `prefers-reduced-motion` overrides. The current opening does not require audio. **Skip and Replay controls are not yet implemented** in this opening path; StoryBuilder's shared [Repository Cinematic and Navigation Contract](https://github.com/TrentBest/StoryBuilder/blob/development/docs/REPOSITORY_CINEMATIC_AND_NAVIGATION_CONTRACT.md) calls for both. Treat those controls as an explicit remaining experience task, not an existing capability.
+
+Source of truth: `TheSingularityWorkshop/Pages/Home.razor`, `TheSingularityWorkshop/Components/FirstContactView.razor`, and `TheSingularityWorkshop/Services/PageFSM.cs`. The manifest declares the startup and primary roots; PageFSM still owns the transitional browser presentation lifecycle.
+
 ## Why this matters
 
 The Moniker is visible first, but WebPage does not manually compose the Moniker as an unrelated root.
