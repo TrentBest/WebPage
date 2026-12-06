@@ -161,20 +161,42 @@ public sealed class WorkshopCompositionTests
         await experience.InitializeAsync();
 
         var priorManifest = experience.Manifest;
+        var priorDemonstrations = experience.Demonstrations;
+        var priorStartupExperience = experience.CurrentManifestExperience;
+        var priorPrimaryManifestExperience = experience.PrimaryManifestExperience;
         var priorAssembly = experience.RuntimeAssembly;
         var priorExecutionRuntime = executionHost.ExecutionRuntime;
+        var priorCapabilities = experience.CapabilityRuntimeAssemblies.ToDictionary(
+            pair => pair.Key, pair => pair.Value);
+        var priorHubAssemblies = experience.HubRuntimeAssemblies.ToDictionary(
+            pair => pair.Key, pair => pair.Value);
         var priorHubBundle = hubKernel.LoadedBundles.Single();
 
         await experience.SwitchManifestAsync("alternate.manifest.json");
 
         Assert.NotSame(priorManifest, experience.Manifest);
+        Assert.NotSame(priorDemonstrations, experience.Demonstrations);
+        Assert.NotSame(priorStartupExperience, experience.CurrentManifestExperience);
+        Assert.NotSame(priorPrimaryManifestExperience, experience.PrimaryManifestExperience);
         Assert.NotSame(priorAssembly, experience.RuntimeAssembly);
         Assert.NotSame(priorExecutionRuntime, executionHost.ExecutionRuntime);
         Assert.Same(experience.RuntimeAssembly, executionHost.ExecutionRuntime.RuntimeAssembly);
         Assert.Same(experience.SelectedExperience, executionHost.ExecutionRuntime.Experience);
+        Assert.Equal(priorCapabilities.Keys.Order(), experience.CapabilityRuntimeAssemblies.Keys.Order());
+        foreach (var pair in priorCapabilities)
+            Assert.NotSame(pair.Value, experience.CapabilityRuntimeAssemblies[pair.Key]);
+        Assert.True(experience.CapabilityRuntimeAssemblies.TryGetValue("Rendering", out var renderingAssembly));
+        Assert.True(renderingAssembly!.TryGetBundle<RenderingMicroBundle>(
+            RenderingMicroBundle.BundleId, out var renderingBundle));
+        Assert.NotNull(renderingBundle?.Protocol);
+        Assert.Equal(priorHubAssemblies.Keys.Order(), experience.HubRuntimeAssemblies.Keys.Order());
         Assert.Equal("alternate.manifest.json", experience.ActiveManifestPath);
         Assert.Equal("Moniker", experience.CurrentState);
         Assert.DoesNotContain(hubKernel.LoadedBundles, bundle => ReferenceEquals(bundle, priorHubBundle));
+        Assert.Single(hubKernel.LoadedBundles);
+        Assert.True(experience.RuntimeAssembly!.TryGetBundle<MonikerMicroBundle>(
+            (ulong)MonikerMicroBundle.BundleId, out var activeMoniker));
+        Assert.Same(activeMoniker, hubKernel.LoadedBundles.Single());
     }
 
     [Fact]
