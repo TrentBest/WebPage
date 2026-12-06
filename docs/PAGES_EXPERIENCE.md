@@ -42,6 +42,12 @@ The existing Azure Static Web Apps endpoint is [lemon-ground-09f542010.1.azurest
 
 Until that sequence is completed, StoryBuilder should retain the Workshop front-door destination as **partial**, with no verified canonical public route. A successful artifact build is not a live deployment; a live deployment is not proof that every runtime feature works.
 
+## Shared Jazz Hands signature
+
+The assembled Blazor host carries the Workshop-wide **👐 JAZZ HANDS** signature. Its destination is the [StoryBuilder Pages experience](https://trentbest.github.io/StoryBuilder/), the narrative coordination front door—not the StoryBuilder source repository. This follows StoryBuilder's shared [Jazz Hands visual contract](https://github.com/TrentBest/StoryBuilder/blob/development/docs/JAZZ_HANDS_VISUAL_CONTRACT.md).
+
+The Pages artifact validator checks both the visible signature and its exact destination. The marker is a navigation/identity convention, not evidence that the linked StoryBuilder experience or any cross-repository runtime integration is live on this WebPage revision.
+
 ## CiAi declarations
 
 `.ciai/repository.json` records the package dependencies actually declared in the default NuGet build configuration and the pinned CiAi build/deployment relationship. Optional repository-source project references used for local development are not misrepresented as the default package dependency graph.
