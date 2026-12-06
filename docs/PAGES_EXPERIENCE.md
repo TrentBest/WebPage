@@ -30,6 +30,8 @@ The repository still contains the earlier Azure Static Web Apps workflow. It is 
 
 This is a **known governance inconsistency**, not a second recommended deployment path. The GitHub Pages workflow is the intended, repository-owned, free static-hosting path and is protected by an explicit manual dispatch plus CiAi's pinned reusable deployer. The Azure workflow has not yet been retired or gated, and its existing live endpoint must not be assumed to match the latest `development` source.
 
+The existing Azure Static Web Apps endpoint is [lemon-ground-09f542010.1.azurestaticapps.net](https://lemon-ground-09f542010.1.azurestaticapps.net/). Treat this as the current hosted exhibit / legacy manifestation until the owner completes a live comparison. Identifying the URL is not a fresh runtime verification, and it does not make Azure the canonical route for future publication.
+
 ### Recommended migration sequence
 
 1. Continue building and validating the actual Blazor WebAssembly host as the GitHub Pages artifact on `development`.
