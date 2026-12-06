@@ -44,9 +44,9 @@ Until that sequence is completed, StoryBuilder should retain the Workshop front-
 
 ## Shared Jazz Hands signature
 
-The assembled Blazor host carries the Workshop-wide **👐 JAZZ HANDS** signature. Its destination is the [StoryBuilder Pages experience](https://trentbest.github.io/StoryBuilder/), the narrative coordination front door—not the StoryBuilder source repository. This follows StoryBuilder's shared [Jazz Hands visual contract](https://github.com/TrentBest/StoryBuilder/blob/development/docs/JAZZ_HANDS_VISUAL_CONTRACT.md).
+The assembled Blazor host carries the Workshop-wide **👐 JAZZ HANDS** signature. Its destination is StoryBuilder's declared [Pages URL](https://trentbest.github.io/StoryBuilder/), the narrative coordination front door—not the StoryBuilder source repository. This follows StoryBuilder's shared [Jazz Hands visual contract](https://github.com/TrentBest/StoryBuilder/blob/development/docs/JAZZ_HANDS_VISUAL_CONTRACT.md).
 
-The Pages artifact validator checks both the visible signature and its exact destination. The marker is a navigation/identity convention, not evidence that the linked StoryBuilder experience or any cross-repository runtime integration is live on this WebPage revision.
+The Pages artifact validator checks both the visible signature and its exact destination. The marker is a navigation/identity convention, not evidence that the linked route is currently published or available, nor that any cross-repository runtime integration is live on this WebPage revision. Verify the destination independently before describing it as a live public route.
 
 ## CiAi declarations
 
