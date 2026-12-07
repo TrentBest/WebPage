@@ -1,4 +1,4 @@
-# Experience Catalog — Events, Markets, and VR Spellcraft
+# Experience Catalog — Playable Experiences and Candidate Environments
 
 ![Living GUI documentation lens: question, model, implementation, visible manifestation, and proof](https://raw.githubusercontent.com/TrentBest/WebPage/development/docs/assets/living-gui-documentation-lens.svg)
 
