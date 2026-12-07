@@ -12,7 +12,10 @@
             <div class="contact-label question" style="@QuestionStyle(QuestionOpacity)" aria-hidden="@(QuestionOpacity <= 0d ? "true" : "false")">HOW MANY WORDS IS A LIVING IMAGE WORTH?</div>
         </div>
         <div class="first-contact-actions">
-            <button type="button" class="first-contact-control" @onclick="SkipFirstContact" aria-label="Skip the opening statements and continue to the Workshop gateway">SKIP TO GATEWAY</button>
+            @if (CanSkip)
+            {
+                <button type="button" class="first-contact-control" @onclick="SkipFirstContact" aria-label="Skip the opening statements and continue to the Workshop gateway">SKIP TO GATEWAY</button>
+            }
         </div>
     }
     else if (State == "Gateway")
@@ -257,6 +260,7 @@
 
     [Parameter] public EventCallback OnEntryRequested { get; set; }
     [Parameter] public EventCallback OnSkipRequested { get; set; }
+    [Parameter] public bool CanSkip { get; set; } = true;
     [Parameter] public EventCallback OnReplayRequested { get; set; }
 
     private Task SkipFirstContact() => OnSkipRequested.InvokeAsync();
