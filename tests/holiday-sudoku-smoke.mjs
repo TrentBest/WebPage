@@ -36,7 +36,7 @@ try {
     throw new Error("The nine-symbol keypad did not render.");
   }
 
-  if (await page.locator("#singularity-jazz-hands").count() !== 1) {
+  if (await page.locator("#workshop-jazz-hands").count() !== 1) {
     throw new Error("The shared Jazz Hands signature was not stamped into the hosted Experience.");
   }
 
