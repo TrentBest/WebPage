@@ -118,6 +118,8 @@ Use consistent language across repositories, but do not force identical marketin
 
 WebPage is the public front door and browser proving ground. It should help a visitor choose a path, witness a demonstration, understand the technology behind it, and follow the path to the authoritative source.
 
+The first featured playable Experience is **Holiday Sudoku**. Its puzzle domain and authored browser manifestation belong to Experiences; WebPage stages the Experiences Observatory as part of its own Pages artifact, launches the puzzle from the Workshop demo deck, and records the exact external source revision in artifact provenance. The browser puzzle is currently a playable presentation prototype; the separate C# domain and FSM_API adapter are not represented as an end-to-end browser bridge.
+
 It is not the owner of every domain shown here. Singularity City owns City semantics; Singularity Laboratories owns laboratory semantics; Physics owns physical models; the runtime and GUI repositories own their respective reusable contracts. WebPage owns the browser host, visitor navigation, browser adapters, and the public learning journey.
 
 The public path should feel like one connected Workshop:
