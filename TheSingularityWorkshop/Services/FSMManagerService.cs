@@ -91,6 +91,9 @@ namespace TheSingularityWorkshop.Services
             Volatile.Write(ref _executionRuntime, runtime);
         }
 
+        public bool SkipFirstContact() => Page.SkipFirstContact();
+        public bool ReplayFirstContact() => Page.ReplayFirstContact();
+
         public void RequestEnter() => ExecutionRuntime.RequestEnter();
         public void SignalLivingGuiPopulated() => ExecutionRuntime.SignalLivingGuiPopulated();
         public void SignalMonikerReady() => ExecutionRuntime.SignalMonikerReady();
