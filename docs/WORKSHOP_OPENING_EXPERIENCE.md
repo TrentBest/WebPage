@@ -57,7 +57,18 @@ The sequence above is implemented as two distinct visitor decisions, not one aut
 
 The entry and Moniker presentation have responsive styling and targeted `prefers-reduced-motion` overrides. The current opening does not require audio. **Skip and Replay controls are not yet implemented** in this opening path; StoryBuilder's shared [Repository Cinematic and Navigation Contract](https://github.com/TrentBest/StoryBuilder/blob/development/docs/REPOSITORY_CINEMATIC_AND_NAVIGATION_CONTRACT.md) calls for both. Treat those controls as an explicit remaining experience task, not an existing capability.
 
-Source of truth: `TheSingularityWorkshop/Pages/Home.razor`, `TheSingularityWorkshop/Components/FirstContactView.razor`, and `TheSingularityWorkshop/Services/PageFSM.cs`. The manifest declares the startup and primary roots; PageFSM still owns the transitional browser presentation lifecycle.
+### Planned Skip/Replay behavior — not yet implemented
+
+The controls must preserve the two visitor decisions above:
+
+- **Skip** is intended only for the statement/question first-contact presentation. It advances the authoritative lifecycle to the gateway; it does not call `RequestEnter`, start Living GUI population, or bypass the visitor's gateway choice.
+- **Replay** is intended only at the gateway while entry has not been requested. It replays the statement/question presentation without replacing or resetting PageFSM, PageStateContext, Hub, the active execution adapter, manifest selection, or RuntimeAssembly.
+- Both actions must be state-gated and idempotent. Stale/repeated clicks are harmless; after gateway entry is requested, neither action is available.
+- Controls must be native keyboard-operable buttons with accessible names and visible focus. The opening remains silent and works with reduced motion.
+
+These are acceptance semantics, not claims about current controls. The implementation must put lifecycle transitions in the authoritative FSM boundary; Razor must not simulate Skip/Replay with a visibility flag or presentation timer.
+
+Source of truth: `TheSingularityWorkshop/Pages/Home.razor`, `TheSingularityWorkshop/Components/FirstContactView.razor`, and `TheSingularityWorkshop/Services/PageFSM.cs`. The manifest declares the startup and primary roots; PageFSM still owns the transitional browser presentation lifecycle. Repository instructions classify PageFSM, PageStateContext, and FSMManagerService as migration debt; do not extend them into a permanent WebPage-owned runtime or add another heartbeat while FSM_Execution ownership is being reconciled (#123/#124).
 
 ## Why this matters
 
