@@ -245,7 +245,7 @@ jobs:
           require_contains _site/progress.json 'ciai.progress.v1'
           require_contains _site/experiences/observatory/sudoku/index.html 'Holiday Sudoku'
           require_contains _site/experiences/observatory/sudoku/index.html 'holiday-overture'
-          require_contains _site/experiences/observatory/sudoku/index.html 'id="singularity-jazz-hands"'
+          require_contains _site/experiences/observatory/sudoku/index.html 'id="workshop-jazz-hands"'
           require_contains _site/experiences/observatory/sudoku/index.html 'id="webpage-experience-provenance"'
           require_contains _site/build.json 'TheSingularityWorkshop.Experiences'
 
