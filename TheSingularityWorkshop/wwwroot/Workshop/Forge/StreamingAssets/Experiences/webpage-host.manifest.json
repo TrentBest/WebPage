@@ -28,7 +28,7 @@
     {
       "name": "Singularity Laboratory",
       "kind": "ExperienceGallery",
-      "description": "Discover demonstrations as stations, inspect evidence and maturity, and experiment with existing Workshop capabilities where a real runnable model is available.",
+      "description": "Discover demonstrations as stations, inspect evidence and maturity, and experiment with existing Workshop capabilities where a real runnable model is available. Holiday Sudoku is the first featured playable exhibit.",
       "deploymentUrl": null,
       "aboutUrl": "/about-us",
       "bridgeEndpoint": null,
@@ -125,6 +125,22 @@
     }
   ],
   "demonstrations": [
+    {
+      "id": "holiday-sudoku",
+      "title": "Holiday Sudoku",
+      "summary": "A playable 9×9 symbol puzzle with nine stable identities, seasonal holiday skins, and a silent, skippable winter overture. The browser manifestation is owned by Experiences and hosted here by WebPage.",
+      "whyItMatters": "A familiar puzzle gives visitors an immediate hands-on way to see the Workshop separate domain rules from browser presentation, while seasonal artwork changes the experience without changing puzzle identity.",
+      "status": "Playable browser Experience — source-backed prototype; host integration in development",
+      "whatItProves": "The browser page includes an 81-cell Sudoku board, symbol keypad, Sudoku-preserving variants, seasonal skin selection, browser-local holiday dates, player entry, and synchronized semantic-group presentation.",
+      "whatItDoesNotProve": "The browser client is not yet connected end-to-end to the C# LogicPuzzles domain or FSM_API adapter. It does not provide solver-powered hints or difficulty metadata, and the public route is not live until an explicitly authorized Pages deployment succeeds.",
+      "launchMode": "Open experience",
+      "runInstructions": "Choose Holiday Sudoku from Workshop navigation or open it as the first Singularity Laboratory exhibit. The WebPage Pages build stages the Experiences Observatory from the Experiences development branch and records the exact source SHA. For a local checkout, stage the Observatory with `bash scripts/stage-experiences-site.sh` after checking out Experiences into `ExperiencesSource`.",
+      "sourceUrl": "https://github.com/TrentBest/TheSingularityWorkshop.Experiences/tree/development/docs/site/sudoku",
+      "requirements": "No special browser capability is required. The overture is silent and skippable, reduced-motion is respected, and holiday recommendations use the visitor's browser-local calendar. Emoji artwork is prototype presentation.",
+      "requiredHostCapabilities": [],
+      "diagramKind": null,
+      "embeddedExperienceUrl": "experiences/observatory/sudoku/"
+    },
     {
       "id": "gpu-instancing-webgpu",
       "title": "GPU Instancing — Browser WebGPU Proof",
