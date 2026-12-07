@@ -10,6 +10,7 @@
 - [WEBAPP_SHOWCASE_ORCHESTRATION.md](WEBAPP_SHOWCASE_ORCHESTRATION.md) — runtime manifest loading, FSM_COS composition, Experience-owned showcase artifacts, and GUI.SVG living-proof requirements.
 - [EXPERIENCE_EXTRACTION_MAP.md](EXPERIENCE_EXTRACTION_MAP.md) — source-backed ownership map for moving showcase content, visitor journeys, and destination behavior out of WebPage without breaking current journeys.
 - [WebPageLLM.md](WebPageLLM.md) — active runtime-host refactor handoff, Experience repository boundary, reset/switch/reload acceptance gates, and remaining implementation debt.
+- [WEBPAGE_CINEMATIC_EXPERIENCE.md](WEBPAGE_CINEMATIC_EXPERIENCE.md) — WebPage's Gateway/Hypervisor identity, five-beat cinematic opening, visitor controls, evidence semantics, StoryBuilder coordination, and Pages publication gates.
 - [integrations/GESTURES_RENDERER_WEBPAGELLM_HANDOFF.md](integrations/GESTURES_RENDERER_WEBPAGELLM_HANDOFF.md) — truthful host integration plan for Gesture evaluation, Renderer constraints, and evidence boundaries.
 
 ## Cross-repository coordination
@@ -22,14 +23,11 @@
 ## Start here
 
 - [Workshop Ecosystem Story](WORKSHOP_ECOSYSTEM_STORY.md) — shared public pitch, visitor entry points, repository responsibilities, proof ladder, and claim boundaries.
-
 - [Diegetic WYSIWYG and Living Documentation](DIEGETIC_WYSIWYG_AND_LIVING_DOCUMENTATION.md) — how source-backed visuals, GUI.SVG, authoring, preview, provenance, and evidence fit together.
-
 - [Singularity Studios Production Model](SINGULARITY_STUDIOS_PRODUCTION_MODEL.md) — reusable studio, giant indoor stages, set/prop libraries, camera and rig data, shot/take workflow, and proof obligations.
 - [Singularity Studios / Sound & Acoustics handoff](integrations/SINGULARITY_STUDIOS_SFX_WEBPAGELLM.md) — physical sound causality, audio provenance, and the first bounded acoustic experience.
 - [Workshop Welcome Floorplan](WORKSHOP_FLOORPLAN_EXPERIENCE.md) — interactive blueprint, room discovery, optional voice, future MicroBundle facilities, and SFX/Physics boundaries.
 - [Singularity Laboratory Stations](SINGULARITY_LABORATORY_STATIONS.md) — station catalogue, evidence/maturity rules, MicroBundle experiment prescription, sandbox workflow, and the Laboratory-versus-Forge boundary.
-
 - [Brave1 Public Demonstration](BRAVE1_PUBLIC_DEMONSTRATION.md) — the public-facing MVP story, claim boundaries, and pre-submission deployment checklist.
 - [Singularity City Experience](SINGULARITY_CITY_EXPERIENCE.md) — spatial-world source foundations, Digitens, MicroBundle/provider boundaries, multiple renderers, and the editable city direction with explicit current/future claim boundaries.
 - [Singularity City Living World](SINGULARITY_CITY_LIVING_WORLD.md) — the current Digitens and City Lab slice, its honest limits, and the next integration seams.
@@ -37,7 +35,6 @@
 - [Experience Catalog](EXPERIENCE_CATALOG.md) — the host’s available experiences and their current maturity boundaries.
 - [GUI.SVG connected-points sample](../TheSingularityWorkshop/wwwroot/Visualize/07-gui-svg-connected-points.svg) — animated SVG evidence of a connected point route manifested through GUI.SVG.
 - [Demonstrations](DEMONSTRATIONS.md) — manifest-backed proofs, launch modes, evidence, and limitations.
-- [Singularity Laboratory Stations](SINGULARITY_LABORATORY_STATIONS.md) — how those proofs become discoverable stations without overstating execution or maturity.
 - [Gestures & Movement Lab](../TheSingularityWorkshop/Pages/Gestures.razor) — browser learning surface for the engine-neutral CPU reference, its current maturity, and the unimplemented rig/Renderer handoff.
 
 | Order | Document | Purpose |
@@ -105,12 +102,9 @@ If two documents disagree, reconcile them. Do not preserve contradictory archite
 
 *The documentation should let the machine explain itself.*
 
-
 ## Living GUI coverage
 
 - [Living GUI Coverage](LIVING_GUI_COVERAGE.md) — per-document rollout ledger showing which guides have the shared lens and which still need subject-specific visual/evidence review.
-
-
 - [Living GUI documentation lens](assets/living-gui-documentation-lens.svg) — shared visual grammar for tracing a claim from question through theory and implementation to visible manifestation and proof. This is an animated architecture illustration, not runtime telemetry.
 - [Diegetic WYSIWYG and Living Documentation](DIEGETIC_WYSIWYG_AND_LIVING_DOCUMENTATION.md) — subject-specific standard for GUI.SVG, source-backed views, provenance, authoring, preview, and evidence.
 - [GUI.SVG connected-points sample](../TheSingularityWorkshop/wwwroot/Visualize/07-gui-svg-connected-points.svg) — a real GUI.SVG sample to compare with the illustrative lens.
