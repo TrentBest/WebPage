@@ -5,7 +5,15 @@
 > **Evidence class:** architecture illustration, not live runtime telemetry. Follow the subject-specific source, view, fixture, or test below; if none exists, record that gap rather than implying it is implemented.
 
 
-**Status: composition direction, not a claim that each Experience is implemented.** This document extends the Experience theory with concrete candidate environments. The Experience remains an environment comprised of MicroBundles; it is not synonymous with a route, Blazor page, scene, or hard-coded page component.
+**Status:** Holiday Sudoku is the first browser-playable Experience staged into WebPage's Pages artifact from the Experiences repository. The other environments below remain candidate scenarios and composition direction, not claims that each Experience is implemented. An Experience remains an environment comprised of capabilities; it is not synonymous with a route, Blazor page, scene, or hard-coded page component.
+
+## Current browser Experience — Holiday Sudoku
+
+[Holiday Sudoku](https://github.com/TrentBest/TheSingularityWorkshop.Experiences/tree/development/docs/site/sudoku) is the first featured playable puzzle. The Experiences repository owns the Sudoku domain and browser manifestation; WebPage stages the complete Experiences Observatory under `/experiences/observatory/` and launches the puzzle at `/experiences/observatory/sudoku/`.
+
+The exhibit demonstrates a 9×9 Sudoku board, stable symbol identities, seasonal skins selected from the visitor's local calendar, a silent skippable winter overture, and synchronized semantic-group emphasis. The separate C# domain and FSM_API adapter are tested independently; the browser presentation cycle is not yet an end-to-end bridge to those C# implementations.
+
+The WebPage artifact records the exact Experiences source SHA. The static host integration does not, by itself, prove manifest-backed FSM_COS composition. The public route remains pending an explicitly authorized WebPage Pages deployment.
 
 ## The organizing rule
 
