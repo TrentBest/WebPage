@@ -8,6 +8,7 @@ const browserConsoleErrors = [];
 const browser = await chromium.launch({ headless: true });
 try {
   const page = await browser.newPage({ viewport: { width: 1440, height: 900 }, deviceScaleFactor: 1 });
+  await page.emulateMedia({ reducedMotion: "reduce" });
   const assertWorkshopAvatar = async (targetPage, routeLabel) => {
     const avatar = targetPage.locator("a.workshop-avatar-mark");
     await avatar.waitFor({ state: "visible", timeout: 10_000 });
