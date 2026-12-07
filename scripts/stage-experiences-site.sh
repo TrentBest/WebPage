@@ -30,18 +30,18 @@ pages = sorted(root.rglob("*.html"))
 if not pages:
     raise SystemExit("Experiences Observatory staging found no HTML pages.")
 
-style = """<style id="singularity-jazz-hands-style">
-#singularity-jazz-hands{position:fixed;left:12px;bottom:12px;z-index:2147483000;display:flex;align-items:center;gap:8px;padding:7px 11px;border:1px solid #f4cf78;border-radius:999px;background:rgba(10,14,25,.94);color:#ffe6a3;text-decoration:none;box-shadow:0 0 22px #f4cf7833;font:800 10px/1.2 ui-monospace,Consolas,monospace;letter-spacing:.14em}
-#singularity-jazz-hands .hands{display:inline-block;font:normal 22px/1 system-ui,sans-serif;transform-origin:50% 70%;animation:singularity-jazz 1.8s ease-in-out infinite}
-@keyframes singularity-jazz{0%,100%{transform:rotate(-9deg) scale(1)}50%{transform:rotate(9deg) scale(1.12)}}
-@media(prefers-reduced-motion:reduce){#singularity-jazz-hands .hands{animation:none}}
-@media(max-width:520px){#singularity-jazz-hands{left:7px;bottom:7px}}
+style = """<style id="workshop-jazz-hands-style">
+#workshop-jazz-hands{position:fixed;left:12px;bottom:12px;z-index:2147483000;display:flex;align-items:center;gap:8px;padding:7px 11px;border:1px solid rgba(255, 207, 92, .72);border-radius:999px;background:rgba(14, 10, 24, .92);color:#ffe7a6;text-decoration:none;box-shadow:0 0 22px rgba(255, 190, 70, .24);font:800 10px/1.2 ui-monospace,Consolas,monospace;letter-spacing:.14em}
+#workshop-jazz-hands .hands{display:inline-block;font:normal 22px/1 system-ui,sans-serif;transform-origin:50% 70%;animation:workshop-jazz 1.8s ease-in-out infinite}
+@keyframes workshop-jazz{0%,100%{transform:rotate(-9deg) scale(1)}50%{transform:rotate(9deg) scale(1.12)}}
+@media(prefers-reduced-motion:reduce){#workshop-jazz-hands .hands{animation:none}}
+@media(max-width:520px){#workshop-jazz-hands{left:7px;bottom:7px}}
 </style>"""
-mark = '<a id="singularity-jazz-hands" href="https://trentbest.github.io/StoryBuilder/" aria-label="Jazz hands: explore the connected repository story"><span class="hands" aria-hidden="true">👐</span><span>JAZZ HANDS</span></a>'
+mark = '<a id="workshop-jazz-hands" href="https://trentbest.github.io/StoryBuilder/" aria-label="Jazz hands: explore the connected repository story"><span class="hands" aria-hidden="true">👐</span><span>JAZZ HANDS</span></a>'
 
 for page in pages:
     html = page.read_text(encoding="utf-8")
-    if 'id="singularity-jazz-hands"' not in html:
+    if 'id="workshop-jazz-hands"' not in html:
         if "</head>" not in html or "</body>" not in html:
             raise SystemExit(f"Cannot stamp Jazz Hands into malformed page: {page}")
         html = html.replace("</head>", style + "\n</head>", 1)
@@ -64,7 +64,7 @@ if 'id="webpage-experience-provenance"' not in html:
 
 for page in pages:
     html = page.read_text(encoding="utf-8")
-    if html.count('id="singularity-jazz-hands"') != 1 or html.count('id="singularity-jazz-hands-style"') != 1:
+    if html.count('id="workshop-jazz-hands"') != 1 or html.count('id="workshop-jazz-hands-style"') != 1:
         raise SystemExit(f"Jazz Hands signature missing or duplicated: {page}")
 
 if 'id="webpage-experience-provenance"' not in sudoku.read_text(encoding="utf-8"):
