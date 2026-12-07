@@ -55,7 +55,13 @@ if 'id="webpage-experience-provenance"' not in html:
 #webpage-experience-provenance{display:block;margin-top:10px;padding:8px 10px;border:1px solid #8de5bd55;border-radius:8px;color:#aab8d0;font:10px/1.5 ui-monospace,Consolas,monospace}
 #webpage-experience-provenance a{color:#8de5bd;overflow-wrap:anywhere}
 </style>"""
-    provenance = f'<span id="webpage-experience-provenance">HOSTED BY WEBPAGE · EXPERIENCES SOURCE <a href="https://github.com/TrentBest/TheSingularityWorkshop.Experiences/tree/{source_sha}/docs/site/sudoku" target="_blank" rel="noopener noreferrer">{source_sha[:12]}</a></span>'
+    provenance = (
+        '<span id="webpage-experience-provenance">HOSTED BY WEBPAGE · '
+        '<a id="webpage-return-to-workshop" href="../../../index.html">RETURN TO WORKSHOP</a> · '
+        'EXPERIENCES SOURCE '
+        f'<a id="webpage-experience-source-link" href="https://github.com/TrentBest/TheSingularityWorkshop.Experiences/tree/{source_sha}/docs/site/sudoku" target="_blank" rel="noopener noreferrer">{source_sha[:12]}</a>'
+        '</span>'
+    )
     if "</head>" not in html or "</footer>" not in html:
         raise SystemExit("Holiday Sudoku is missing its expected head/footer host insertion points.")
     html = html.replace("</head>", provenance_style + "\n</head>", 1)
