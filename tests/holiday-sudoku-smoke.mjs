@@ -2,7 +2,9 @@ import { chromium } from "playwright";
 
 const baseUrl = process.env.WORKSHOP_BASE_URL ?? "http://127.0.0.1:5260";
 const root = baseUrl.endsWith("/") ? baseUrl : `${baseUrl}/`;
-const target = new URL("experiences/observatory/sudoku/", root).toString();
+// The WebAssembly development host does not apply directory-default-file middleware to nested static folders.
+// Request the staged index explicitly; GitHub Pages serves this same index at the clean directory URL.
+const target = new URL("experiences/observatory/sudoku/index.html", root).toString();
 const browser = await chromium.launch({ headless: true });
 
 try {
