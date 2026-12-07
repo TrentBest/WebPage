@@ -33,6 +33,24 @@ jobs:
         with:
           persist-credentials: false
 
+      - name: Check out Experiences Observatory source
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          repository: TrentBest/TheSingularityWorkshop.Experiences
+          ref: development
+          path: ExperiencesSource
+          persist-credentials: false
+
+      - name: Stage Experiences Observatory and record source revision
+        id: experiences_source
+        shell: bash
+        run: |
+          set -euo pipefail
+          test -s ExperiencesSource/docs/site/sudoku/index.html
+          mkdir -p TheSingularityWorkshop/wwwroot/experiences
+          cp -R ExperiencesSource/docs/site/. TheSingularityWorkshop/wwwroot/experiences/
+          echo "sha=$(git -C ExperiencesSource rev-parse HEAD)" >> "$GITHUB_OUTPUT"
+
       - name: Set up .NET 10
         uses: actions/setup-dotnet@a98b56852c35b8e3190ac28c8c2271da59106c68
         with:
@@ -57,6 +75,8 @@ jobs:
           SERVER_URL: ${{ github.server_url }}
           REPOSITORY: ${{ github.repository }}
           WORKFLOW: ${{ github.workflow }}
+          EXPERIENCES_SOURCE_SHA: ${{ steps.experiences_source.outputs.sha }}
+          EXPERIENCES_SOURCE_REF: development
         run: |
           set -euo pipefail
           require_file() { test -s "$1" || { echo "::error::Required Pages artifact file missing: $1"; exit 1; }; echo "Verified artifact file: $1"; }
@@ -138,6 +158,8 @@ jobs:
             <div class="provenance-body">
               <p>Static WebAssembly artifact source:</p>
               <p><code id="workshop-pages-source">Loading exact source identity…</code></p>
+              <p>Holiday Sudoku source:</p>
+              <p><a id="workshop-experiences-source-link" href="https://github.com/TrentBest/TheSingularityWorkshop.Experiences"><code id="workshop-experiences-source">Loading Experiences source identity…</code></a></p>
               <p id="workshop-pages-attempt">Build record loading…</p>
               <p><a id="workshop-pages-run" href="./build.json">Inspect Pages build run</a></p>
               <p><a href="./repository.json">CiAi repository contract</a> · <a href="./progress.json">Workstream declaration</a></p>
@@ -149,17 +171,27 @@ jobs:
               const source = document.getElementById("workshop-pages-source");
               const attempt = document.getElementById("workshop-pages-attempt");
               const run = document.getElementById("workshop-pages-run");
+              const experiencesSource = document.getElementById("workshop-experiences-source");
+              const experiencesSourceLink = document.getElementById("workshop-experiences-source-link");
               try {
                 const response = await fetch("./build.json", { cache: "no-store" });
                 if (!response.ok) throw new Error("Build record unavailable");
                 const record = await response.json();
                 source.textContent = record.sourceSha;
+                const experience = (record.externalExperienceSources || []).find(item => item.repository === "TrentBest/TheSingularityWorkshop.Experiences");
+                experiencesSource.textContent = experience ? experience.sha : "NOT INCLUDED";
+                if (experience) {
+                  experiencesSourceLink.href = "https://github.com/TrentBest/TheSingularityWorkshop.Experiences/tree/" + experience.sha + "/docs/site";
+                  experiencesSourceLink.target = "_blank";
+                  experiencesSourceLink.rel = "noopener noreferrer";
+                }
                 attempt.textContent = "Run " + record.runId + " · attempt " + record.runAttempt;
                 run.href = record.runUrl;
                 run.target = "_blank";
                 run.rel = "noopener noreferrer";
               } catch {
                 source.textContent = "UNAVAILABLE";
+                experiencesSource.textContent = "UNAVAILABLE";
                 attempt.textContent = "The artifact build record could not be loaded.";
               }
             })();
@@ -181,6 +213,12 @@ jobs:
               "runAttempt": int(os.environ["RUN_ATTEMPT"]),
               "runUrl": f'{os.environ["SERVER_URL"]}/{os.environ["REPOSITORY"]}/actions/runs/{os.environ["RUN_ID"]}',
               "artifactKind": "blazor-webassembly-static-host",
+              "externalExperienceSources": [{
+                  "repository": "TrentBest/TheSingularityWorkshop.Experiences",
+                  "ref": os.environ["EXPERIENCES_SOURCE_REF"],
+                  "sha": os.environ["EXPERIENCES_SOURCE_SHA"],
+                  "path": "docs/site"
+              }],
               "domainEvidenceClaim": False
           }
           (site / "build.json").write_text(json.dumps(record, indent=2) + "\n", encoding="utf-8")
@@ -192,6 +230,9 @@ jobs:
           require_file _site/build.json
           require_file _site/repository.json
           require_file _site/progress.json
+          require_file _site/experiences/index.html
+          require_file _site/experiences/sudoku/index.html
+          require_file _site/experiences/sudoku/seasonal-calendar.mjs
           require_file _site/_framework/blazor.webassembly.js
           test -d _site/_framework || { echo "::error::Blazor WebAssembly framework directory is missing"; exit 1; }
           find _site/_framework -maxdepth 1 -type f -printf '%f\\n' | sort
@@ -203,6 +244,9 @@ jobs:
           require_contains _site/build.json 'webpage.pages-build.v1'
           require_contains _site/repository.json 'ciai.repository.v2'
           require_contains _site/progress.json 'ciai.progress.v1'
+          require_contains _site/experiences/sudoku/index.html 'Holiday Sudoku'
+          require_contains _site/experiences/sudoku/index.html 'holiday-overture'
+          require_contains _site/build.json 'TheSingularityWorkshop.Experiences'
 
       - name: Upload validated Pages artifact
         uses: actions/upload-pages-artifact@7b1f4a764d45c48632c6b24a0339c27f5614fb0b
