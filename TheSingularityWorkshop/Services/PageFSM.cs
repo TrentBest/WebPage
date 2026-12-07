@@ -36,6 +36,7 @@ namespace TheSingularityWorkshop.Services
         private readonly HubKernel _hub;
         private readonly string _processingGroup;
         private readonly string _gravityProcessingGroup;
+        private readonly object _lifecycleGate = new();
         private bool _disposed;
 
         public PageStateContext Context { get; }
@@ -243,10 +244,56 @@ namespace TheSingularityWorkshop.Services
             StateChanged?.Invoke(stateBeforeTick);
         }
 
+        /// <summary>Whether the visitor can skip only the first-contact presentation and proceed to the Gateway.</summary>
+        public bool CanSkipFirstContact => CurrentState is FirstContactFirstLabel or FirstContactTransition or FirstContactSecondLabel;
+
+        /// <summary>Whether the visitor can replay first contact without restarting the active runtime.</summary>
+        public bool CanReplayFirstContact => CurrentState == Gateway && !Context.EnterRequested;
+
+        /// <summary>
+        /// Skips the statement/question presentation and enters the existing Gateway state.
+        /// This does not request Workshop entry or initialize the Living GUI.
+        /// </summary>
+        public bool SkipFirstContact()
+        {
+            lock (_lifecycleGate)
+            {
+                if (_disposed || !CanSkipFirstContact)
+                    return false;
+
+                _handle.TransitionTo(Gateway);
+                Update();
+                return CurrentState == Gateway;
+            }
+        }
+
+        /// <summary>
+        /// Replays the statement/question presentation from the Gateway before entry is requested.
+        /// The PageFSM, context, Hub, and active execution runtime retain their identities.
+        /// </summary>
+        public bool ReplayFirstContact()
+        {
+            lock (_lifecycleGate)
+            {
+                if (_disposed || !CanReplayFirstContact)
+                    return false;
+
+                _handle.TransitionTo(FirstContactFirstLabel);
+                Update();
+                return CurrentState == FirstContactFirstLabel;
+            }
+        }
+
         public void RequestEnter()
         {
-            Context.EnterRequested = true;
-            Update();
+            lock (_lifecycleGate)
+            {
+                if (_disposed || CurrentState != Gateway || Context.EnterRequested)
+                    return;
+
+                Context.EnterRequested = true;
+                Update();
+            }
         }
 
         public void SignalLivingGuiPopulated() => Context.LivingGuiPopulated = true;
@@ -264,22 +311,28 @@ namespace TheSingularityWorkshop.Services
 
         public void Update()
         {
-            if (_disposed)
-                return;
+            lock (_lifecycleGate)
+            {
+                if (_disposed)
+                    return;
 
-            _hub.Update();
-            StateChanged?.Invoke(CurrentState);
+                _hub.Update();
+                StateChanged?.Invoke(CurrentState);
+            }
         }
 
         public void Dispose()
         {
-            if (_disposed) return;
+            lock (_lifecycleGate)
+            {
+                if (_disposed) return;
 
-            _livingGuiRuntime.PopulationChanged -= HandleLivingGuiChanged;
-            _livingGuiRuntime.Dispose();
-            FsmApiCompat.Interaction.DestroyFiniteStateMachine("PageFSM", _processingGroup);
-            FsmApiCompat.Interaction.DestroyFiniteStateMachine("GravityFSM", _gravityProcessingGroup);
-            _disposed = true;
+                _livingGuiRuntime.PopulationChanged -= HandleLivingGuiChanged;
+                _livingGuiRuntime.Dispose();
+                FsmApiCompat.Interaction.DestroyFiniteStateMachine("PageFSM", _processingGroup);
+                FsmApiCompat.Interaction.DestroyFiniteStateMachine("GravityFSM", _gravityProcessingGroup);
+                _disposed = true;
+            }
         }
     }
 }
