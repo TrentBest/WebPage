@@ -229,6 +229,7 @@
             builder.AddAttribute(2, "StatementOpacity", state == PageFSM.FirstContactFirstLabel ? 1d : 0d);
             builder.AddAttribute(3, "QuestionOpacity", state == PageFSM.FirstContactSecondLabel ? 1d : state == PageFSM.FirstContactTransition ? 1d : 0d);
             builder.AddAttribute(4, "OnSkipRequested", EventCallback.Factory.Create(this, SkipFirstContact));
+            builder.AddAttribute(5, "CanSkip", FSM.Page.CanSkipFirstContact);
             builder.CloseComponent();
             return;
         }
