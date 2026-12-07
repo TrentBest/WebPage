@@ -1,0 +1,80 @@
+# Holiday Sudoku — WebPage's first featured Experience
+
+## Purpose
+
+Holiday Sudoku is the first featured, directly playable Experience in WebPage's public Workshop journey. It is deliberately familiar at first glance, but the implementation exposes several layers of the Workshop: domain-owned rules, stable semantic identities, seasonal presentation, state-machine-driven group progression, accessible browser interaction, and evidence tied to source.
+
+The visitor path is:
+
+**Workshop front door → Holiday Sudoku → puzzle behavior → Experiences source/domain → tests and contracts → wider Workshop**
+
+## Ownership
+
+| Concern | Owner | Current boundary |
+|---|---|---|
+| Sudoku rules, variants, uniqueness, player entries, candidates, pencil marks, deductions | [Experiences / LogicPuzzles](https://github.com/TrentBest/TheSingularityWorkshop.Experiences/tree/development/experiences/LogicPuzzles) | Host-independent C# domain |
+| Seasonal skins and browser manifestation | Experiences | Authored in `docs/site/sudoku` |
+| Semantic symbol-group update adapter | Experiences + FSM_API | Integer-backed FSM_API adapter; host owns elapsed time and processing-group ticks |
+| Story canon, clue authorship, chronology, provenance | StoryBuilder | No StoryBuilder runtime dependency for Sudoku |
+| Browser hosting, launchpad, visitor navigation, Pages artifact | WebPage | Stages the Experiences-owned Observatory as static host content |
+
+WebPage does not implement Sudoku rules and does not claim ownership of the game. It consumes the Experience's static Observatory site at build time.
+
+## Host integration
+
+The WebPage Pages workflow checks out `TrentBest/TheSingularityWorkshop.Experiences` on `development`, then copies the complete `docs/site` tree into:
+
+```text
+TheSingularityWorkshop/wwwroot/experiences/
+```
+
+The WebPage artifact therefore serves:
+
+- Observatory home: `/experiences/`
+- Holiday Sudoku: `/experiences/sudoku/`
+- Other Observatory destinations and their relative assets under the same host path
+
+The WebPage Ecosystem launchpad places Holiday Sudoku first in its working-demo sequence. The card links to the hosted static Experience; it does not iframe a separately deployed site or depend on the Experiences repository's Pages deployment.
+
+The Pages workflow records the exact Experiences source revision in `build.json` under `externalExperienceSources`. The visible Page Provenance panel links to that exact source tree. This prevents a WebPage artifact from silently claiming to represent whatever happens to be on the Experiences branch later.
+
+The ordinary test workflow stages the same Experiences `development` source and runs a Playwright smoke test against the local WebPage host. The smoke test verifies the route, the 81-cell board, seasonal and evergreen skins, and a player symbol entry.
+
+## What the Experience currently demonstrates
+
+- A playable 9×9 Sudoku board with immutable givens, generated variants, cell selection, symbol entry, erase, reset, new puzzle, conflict feedback, progress, and completion checks.
+- Nine stable symbol identities mapped to seasonal artwork. Seasonal skins change presentation, not puzzle rules.
+- A nearest-upcoming-holiday recommendation using the visitor's browser-local calendar, with visible next-occurrence dates and a manual skin override.
+- A silent winter overture using the same nine Christmas identities as the puzzle. Enter, Skip, Escape, Replay, focus containment, and reduced-motion behavior keep the scene optional.
+- A deterministic semantic-group cycle that emphasizes all visible instances of one symbol identity together. This is a visual grouping cue, not a solver hint and not a mutation of puzzle state.
+
+## Domain and integration evidence boundaries
+
+The C# domain in `src/LogicPuzzles` is independent of the browser host. It includes validated puzzle definitions, deterministic Sudoku-preserving variants, bounded solution counting/uniqueness checks, player-entry rules, candidate calculation, pencil marks, and an initial explainable deduction capability for naked and hidden singles.
+
+The optional adapter in `src/LogicPuzzles.FsmApi` maps semantic symbol-group progression to FSM_API's integer-backed nine-state cycle. The host supplies elapsed time and owns processing-group ticks; the adapter creates no timer or scheduler.
+
+The browser page currently runs its own presentation cycle. **It is not yet an end-to-end browser-to-.NET domain or FSM_API execution bridge.** The page says this explicitly. The C# domain and adapter have their own tests; a passing test does not imply the browser is calling those implementations.
+
+Known gaps remain visible in the Experiences owner documentation: complete solver/search, hint policy, elimination history, difficulty metadata, and persistent browser notes are not complete. The emoji artwork is prototype presentation, not commissioned art or audio.
+
+## StoryBuilder coordination
+
+StoryBuilder owns narrative canon, authored facts, clue wording, chronology, and provenance. Experiences owns puzzle dimensions, constraints, solver, uniqueness proof, player state, and manifestation.
+
+- [StoryBuilder #26](https://github.com/TrentBest/StoryBuilder/issues/26) coordinates the shared diegetic Pages grammar and cross-repository visitor journey.
+- [StoryBuilder #16](https://github.com/TrentBest/StoryBuilder/issues/16) remains the later story-to-logic-puzzle export contract. It is not a Sudoku runtime dependency.
+
+The winter overture is a game-specific invitation beneath the shared Observatory/Workshop arrival. It must not replace the repository-wide opening or introduce a second competing root modal.
+
+## Verification and publication
+
+The WebPage artifact must pass:
+1. WebPage build and host tests.
+2. Playwright Holiday Sudoku smoke verification against the locally hosted static route.
+3. Artifact checks for the Observatory home, Sudoku page, seasonal calendar module, and source-provenance record.
+4. CiAi repository/progress contract validation.
+
+Build and artifact validation are not deployment. The WebPage Pages workflow retains its separate manual authorization gate; no deployment is implied by a green build.
+
+When reporting status, always identify the exact WebPage SHA and the exact Experiences source SHA embedded in the artifact. If either workflow is still queued or failing, report that plainly.
