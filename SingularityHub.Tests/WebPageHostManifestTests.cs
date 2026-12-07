@@ -158,6 +158,7 @@ public sealed class WebPageHostManifestTests
         Assert.Empty(welcome.MicroBundles!);
 
         var demonstrations = Assert.Single(manifest.Hub, item => item.Name == "Singularity Laboratory");
+        Assert.Contains("Holiday Sudoku is the first featured playable exhibit.", demonstrations.Description);
         Assert.Equal("ExperienceGallery", demonstrations.Kind);
         Assert.Equal("/?tab=demonstrations", demonstrations.Route);
         Assert.Empty(demonstrations.MicroBundles!);
@@ -187,6 +188,7 @@ public sealed class WebPageHostManifestTests
         Assert.Equal("/singularity-studios", studios.Route);
         Assert.Empty(studios.MicroBundles!);
 
+        Assert.Equal("holiday-sudoku", manifest.Demonstrations![0].Id);
         var holidaySudoku = Assert.Single(manifest.Demonstrations!, item => item.Id == "holiday-sudoku");
         Assert.Equal("Holiday Sudoku", holidaySudoku.Title);
         Assert.Equal("Open experience", holidaySudoku.LaunchMode);
