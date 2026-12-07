@@ -187,6 +187,11 @@ public sealed class WebPageHostManifestTests
         Assert.Equal("/singularity-studios", studios.Route);
         Assert.Empty(studios.MicroBundles!);
 
+        var holidaySudoku = Assert.Single(manifest.Demonstrations!, item => item.Id == "holiday-sudoku");
+        Assert.Equal("Holiday Sudoku", holidaySudoku.Title);
+        Assert.Equal("Open experience", holidaySudoku.LaunchMode);
+        Assert.Equal("experiences/observatory/sudoku/", holidaySudoku.EmbeddedExperienceUrl);
+
         var soldierField = Assert.Single(manifest.Demonstrations!, item => item.Id == "soldier-field-webgpu");
         Assert.Equal("/experiences/soldier-field/index.html", soldierField.EmbeddedExperienceUrl);
 
