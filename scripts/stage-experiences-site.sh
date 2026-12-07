@@ -5,6 +5,14 @@ source_dir="${EXPERIENCES_SOURCE_DIR:-ExperiencesSource}"
 destination="${WEBPAGE_EXPERIENCES_DESTINATION:-TheSingularityWorkshop/wwwroot/experiences/observatory}"
 site_source="$source_dir/docs/site"
 source_sha="$(git -C "$source_dir" rev-parse HEAD)"
+expected_destination="TheSingularityWorkshop/wwwroot/experiences/observatory"
+if [[ "$destination" != "$expected_destination" ]]; then
+  echo "Refusing to replace an unexpected Experiences destination: $destination" >&2
+  exit 1
+fi
+soldier_field_index="TheSingularityWorkshop/wwwroot/experiences/soldier-field/index.html"
+test -s "$soldier_field_index"
+soldier_field_sha_before="$(sha256sum "$soldier_field_index" | cut -d ' ' -f1)"
 
 test -s "$site_source/index.html"
 test -s "$site_source/sudoku/index.html"
@@ -64,5 +72,12 @@ if 'id="webpage-experience-provenance"' not in sudoku.read_text(encoding="utf-8"
 
 print(f"Staged {len(pages)} Experiences Observatory HTML pages from {source_sha}.", file=sys.stderr)
 PY
+
+soldier_field_sha_after="$(sha256sum "$soldier_field_index" | cut -d ' ' -f1)"
+if [[ "$soldier_field_sha_before" != "$soldier_field_sha_after" ]]; then
+  echo "Staging modified the pre-existing Soldier Field Experience." >&2
+  exit 1
+fi
+echo "Preserved Soldier Field Experience ($soldier_field_sha_after)." >&2
 
 printf '%s\n' "$source_sha"
