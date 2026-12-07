@@ -55,18 +55,18 @@ The sequence above is implemented as two distinct visitor decisions, not one aut
 4. **Living reveal:** PageFSM advances through gateway exit, Living GUI ignition/population, Moniker reveal, gravity, navigation arrival, and the running Hub.
 5. **Visitor agency:** the Moniker remains the selected primary panel until the visitor selects a manifest destination.
 
-The entry and Moniker presentation have responsive styling and targeted `prefers-reduced-motion` overrides. The opening does not require audio. Visitor-controlled **Skip and Replay** are now implemented as explicit PageFSM operations and exposed as native, keyboard-operable buttons. The exact-head browser and .NET workflows must still pass before this implementation is called verified.
+The entry and Moniker presentation have responsive styling and `prefers-reduced-motion` overrides across first-contact transitions and the later hub-arrival animations. The opening does not require audio. Visitor-controlled **Skip and Replay** are implemented as explicit PageFSM operations and exposed as native, keyboard-operable buttons. The exact-head .NET and Pages artifact workflows are the verification gate for this implementation.
 
 ### Implemented Skip/Replay behavior
 
 The controls preserve the two visitor decisions above:
 
-- **Skip** is available only during the statement/question first-contact states. It transitions the authoritative PageFSM to Gateway; it does not call `RequestEnter`, start Living GUI population, or bypass the visitor's gateway choice.
+- **Skip** is available only during the statement/question first-contact states and only while no entry request has been latched. It transitions the authoritative PageFSM to Gateway; it does not call `RequestEnter`, start Living GUI population, or bypass the visitor's gateway choice. If entry intent was requested early, the Skip control is hidden and the operation is rejected.
 - **Replay** is available only at Gateway while entry has not been requested. It returns PageFSM to the first statement state without replacing or resetting PageFSM, PageStateContext, Hub, the active execution adapter, manifest selection, or RuntimeAssembly.
 - Both operations are state-gated and idempotent. Repeated/stale requests return false without changing state; after gateway entry is requested, neither operation is available.
 - Controls are native buttons with accessible names and visible focus styling. The opening remains silent and retains its reduced-motion path.
 
-The transitions live in PageFSM and are exposed through FSMManagerService. Home.razor only routes the visitor's action and requests a render; it does not simulate lifecycle progression with a visibility flag or presentation timer. Focused lifecycle tests are in `SingularityHub.Tests/FirstContactNavigationTests.cs`. Browser verification remains part of the exact-head workflow.
+The transitions live in PageFSM and are exposed through FSMManagerService. Home.razor only routes the visitor's action and requests a render; it does not simulate lifecycle progression with a visibility flag or presentation timer. Focused lifecycle tests in `SingularityHub.Tests/FirstContactNavigationTests.cs` cover Skip from all three first-contact states, concurrent Skip requests, replay identity preservation, idempotence, and rejection after entry intent. Browser verification remains part of the exact-head Pages workflow.
 
 Source of truth: `TheSingularityWorkshop/Pages/Home.razor`, `TheSingularityWorkshop/Components/FirstContactView.razor`, and `TheSingularityWorkshop/Services/PageFSM.cs`. The manifest declares the startup and primary roots; PageFSM still owns the transitional browser presentation lifecycle. Repository instructions classify PageFSM, PageStateContext, and FSMManagerService as migration debt; do not extend them into a permanent WebPage-owned runtime or add another heartbeat while FSM_Execution ownership is being reconciled (#123/#124).
 
