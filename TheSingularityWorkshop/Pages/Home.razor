@@ -228,6 +228,7 @@
             });
             builder.AddAttribute(2, "StatementOpacity", state == PageFSM.FirstContactFirstLabel ? 1d : 0d);
             builder.AddAttribute(3, "QuestionOpacity", state == PageFSM.FirstContactSecondLabel ? 1d : state == PageFSM.FirstContactTransition ? 1d : 0d);
+            builder.AddAttribute(4, "OnSkipRequested", EventCallback.Factory.Create(this, SkipFirstContact));
             builder.CloseComponent();
             return;
         }
@@ -237,6 +238,7 @@
             builder.OpenComponent<TheSingularityWorkshop.Components.FirstContactView>(0);
             builder.AddAttribute(1, "State", "Gateway");
             builder.AddAttribute(2, "OnEntryRequested", EventCallback.Factory.Create(this, EnterWorkshop));
+            builder.AddAttribute(3, "OnReplayRequested", EventCallback.Factory.Create(this, ReplayFirstContact));
             builder.CloseComponent();
             return;
         }
@@ -287,6 +289,18 @@
         // existing first-contact and gateway interaction after the visitor enters.
         _entryRequested = true;
         await InvokeAsync(StateHasChanged);
+    }
+
+    private void SkipFirstContact()
+    {
+        if (FSM.SkipFirstContact())
+            _ = InvokeAsync(StateHasChanged);
+    }
+
+    private void ReplayFirstContact()
+    {
+        if (FSM.ReplayFirstContact())
+            _ = InvokeAsync(StateHasChanged);
     }
 
     private async Task EnterWorkshop()
