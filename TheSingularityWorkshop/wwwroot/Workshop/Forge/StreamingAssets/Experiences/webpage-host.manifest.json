@@ -130,7 +130,7 @@
       "title": "Holiday Sudoku",
       "summary": "A playable 9×9 symbol puzzle with nine stable identities, seasonal holiday skins, and a silent, skippable winter overture. The browser manifestation is owned by Experiences and hosted here by WebPage.",
       "whyItMatters": "A familiar puzzle gives visitors an immediate hands-on way to see the Workshop separate domain rules from browser presentation, while seasonal artwork changes the experience without changing puzzle identity.",
-      "status": "Playable browser Experience — source-backed prototype; host integration in development",
+      "status": "Playable browser Experience — source-backed prototype",
       "whatItProves": "The browser page includes an 81-cell Sudoku board, symbol keypad, Sudoku-preserving variants, seasonal skin selection, browser-local holiday dates, player entry, and synchronized semantic-group presentation.",
       "whatItDoesNotProve": "The browser client is not yet connected end-to-end to the C# LogicPuzzles domain or FSM_API adapter. It does not provide solver-powered hints or difficulty metadata, and the public route is not live until an explicitly authorized Pages deployment succeeds.",
       "launchMode": "Open experience",
