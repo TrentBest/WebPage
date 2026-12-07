@@ -45,10 +45,54 @@ try {
   await page.locator(".entry-monolith-btn").waitFor({ state: "visible", timeout: 30_000 });
   await page.screenshot({ path: `${outputDir}/00-entry.png`, fullPage: true });
   await page.getByRole("button", { name: /enter the singularity workshop/i }).click();
+
+  // Exercise the visitor's Skip/Replay contract through the actual browser UI.
+  // The test runs with reduced motion enabled, then checks keyboard focus and mobile fit.
   await page.getByText("IF AN IMAGE IS WORTH A THOUSAND WORDS...", { exact: true }).waitFor({ state: "visible", timeout: 30_000 });
+  const skipButton = page.getByRole("button", { name: /skip the opening statements and continue to the workshop gateway/i });
+  await skipButton.waitFor({ state: "visible", timeout: 10_000 });
+  const reducedMotionTransition = await page.locator(".contact-label").first().evaluate(el => getComputedStyle(el).transitionDuration);
+  if (reducedMotionTransition !== "0s") {
+    throw new Error(`First-contact text must not transition when reduced motion is requested; got ${reducedMotionTransition}.`);
+  }
+  await page.setViewportSize({ width: 390, height: 844 });
+  const skipBounds = await skipButton.evaluate(el => {
+    const rect = el.getBoundingClientRect();
+    return { left: rect.left, right: rect.right, top: rect.top, bottom: rect.bottom, width: rect.width, height: rect.height };
+  });
+  if (skipBounds.left < 0 || skipBounds.right > 390 || skipBounds.bottom > 844 || skipBounds.width < 44 || skipBounds.height < 44) {
+    throw new Error("Skip must remain a visible 44px-or-larger target on a narrow viewport: " + JSON.stringify(skipBounds));
+  }
+  await page.keyboard.press("Tab");
+  if (!(await skipButton.evaluate(el => el === document.activeElement))) {
+    throw new Error("Skip must be reachable through keyboard tab navigation.");
+  }
+  const focusStyle = await skipButton.evaluate(el => ({
+    outlineStyle: getComputedStyle(el).outlineStyle,
+    outlineWidth: getComputedStyle(el).outlineWidth
+  }));
+  if (focusStyle.outlineStyle === "none" || focusStyle.outlineWidth === "0px") {
+    throw new Error("Skip must expose a visible keyboard focus indicator.");
+  }
+  await page.keyboard.press("Enter");
+  await page.locator(".enter-workshop").waitFor({ state: "visible", timeout: 15_000 });
+  if (await page.locator(".workshop-running-hub").count() !== 0) {
+    throw new Error("Skip must stop at the gateway without starting the Living GUI.");
+  }
+  await page.screenshot({ path: `${outputDir}/01-gateway-after-skip.png`, fullPage: true });
+
+  const replayButton = page.getByRole("button", { name: /replay the workshop opening statements/i });
+  await replayButton.waitFor({ state: "visible", timeout: 10_000 });
+  await replayButton.focus();
+  await page.keyboard.press("Space");
+  await page.getByText("IF AN IMAGE IS WORTH A THOUSAND WORDS...", { exact: true }).waitFor({ state: "visible", timeout: 10_000 });
+  if (await page.locator(".workshop-running-hub").count() !== 0) {
+    throw new Error("Replay must return to first contact without starting the Living GUI.");
+  }
   await page.getByText("HOW MANY WORDS IS A LIVING IMAGE WORTH?", { exact: true }).waitFor({ state: "visible", timeout: 30_000 });
   await page.locator(".enter-workshop").waitFor({ state: "visible", timeout: 45_000 });
-  await page.screenshot({ path: `${outputDir}/01-gateway.png`, fullPage: true });
+  await page.screenshot({ path: `${outputDir}/01-gateway-after-replay.png`, fullPage: true });
+  await page.setViewportSize({ width: 1440, height: 900 });
 
   await page.getByRole("button", { name: /enter the singularity workshop/i }).click();
   const moniker = page.locator(".workshop-running-hub .living-experience-panel .hello-moniker");
