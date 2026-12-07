@@ -2,7 +2,7 @@
 set -euo pipefail
 
 source_dir="${EXPERIENCES_SOURCE_DIR:-ExperiencesSource}"
-destination="${WEBPAGE_EXPERIENCES_DESTINATION:-TheSingularityWorkshop/wwwroot/experiences}"
+destination="${WEBPAGE_EXPERIENCES_DESTINATION:-TheSingularityWorkshop/wwwroot/experiences/observatory}"
 site_source="$source_dir/docs/site"
 source_sha="$(git -C "$source_dir" rev-parse HEAD)"
 
