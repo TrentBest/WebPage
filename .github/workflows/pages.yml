@@ -228,9 +228,9 @@ jobs:
           require_file _site/build.json
           require_file _site/repository.json
           require_file _site/progress.json
-          require_file _site/experiences/index.html
-          require_file _site/experiences/sudoku/index.html
-          require_file _site/experiences/sudoku/seasonal-calendar.mjs
+          require_file _site/experiences/observatory/index.html
+          require_file _site/experiences/observatory/sudoku/index.html
+          require_file _site/experiences/observatory/sudoku/seasonal-calendar.mjs
           require_file _site/_framework/blazor.webassembly.js
           test -d _site/_framework || { echo "::error::Blazor WebAssembly framework directory is missing"; exit 1; }
           find _site/_framework -maxdepth 1 -type f -printf '%f\\n' | sort
@@ -242,10 +242,10 @@ jobs:
           require_contains _site/build.json 'webpage.pages-build.v1'
           require_contains _site/repository.json 'ciai.repository.v2'
           require_contains _site/progress.json 'ciai.progress.v1'
-          require_contains _site/experiences/sudoku/index.html 'Holiday Sudoku'
-          require_contains _site/experiences/sudoku/index.html 'holiday-overture'
-          require_contains _site/experiences/sudoku/index.html 'id="singularity-jazz-hands"'
-          require_contains _site/experiences/sudoku/index.html 'id="webpage-experience-provenance"'
+          require_contains _site/experiences/observatory/sudoku/index.html 'Holiday Sudoku'
+          require_contains _site/experiences/observatory/sudoku/index.html 'holiday-overture'
+          require_contains _site/experiences/observatory/sudoku/index.html 'id="singularity-jazz-hands"'
+          require_contains _site/experiences/observatory/sudoku/index.html 'id="webpage-experience-provenance"'
           require_contains _site/build.json 'TheSingularityWorkshop.Experiences'
 
       - name: Upload validated Pages artifact
