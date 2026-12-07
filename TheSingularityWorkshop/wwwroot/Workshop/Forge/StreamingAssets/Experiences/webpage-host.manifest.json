@@ -139,7 +139,7 @@
       "requirements": "No special browser capability is required. The overture is silent and skippable, reduced-motion is respected, and holiday recommendations use the visitor's browser-local calendar. Emoji artwork is prototype presentation.",
       "requiredHostCapabilities": [],
       "diagramKind": null,
-      "embeddedExperienceUrl": "experiences/observatory/sudoku/"
+      "embeddedExperienceUrl": "/experiences/observatory/sudoku/"
     },
     {
       "id": "gpu-instancing-webgpu",
