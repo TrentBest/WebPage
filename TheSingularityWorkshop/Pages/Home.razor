@@ -528,7 +528,7 @@
                 builder.AddContent(sequence++, embeddedDescription);
                 builder.CloseElement();
                 builder.OpenElement(sequence++, "iframe");
-                builder.AddAttribute(sequence++, "src", new Uri(Navigation.BaseUri, selected.EmbeddedExperienceUrl.TrimStart('/')).ToString());
+                builder.AddAttribute(sequence++, "src", Navigation.ToAbsoluteUri(selected.EmbeddedExperienceUrl.TrimStart('/')).ToString());
                 builder.AddAttribute(sequence++, "title", selected.Title);
                 builder.AddAttribute(sequence++, "loading", "lazy");
                 builder.AddAttribute(sequence++, "allow", "webgpu; fullscreen");
