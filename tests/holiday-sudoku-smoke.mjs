@@ -40,10 +40,14 @@ try {
     throw new Error("The shared Jazz Hands signature was not stamped into the hosted Experience.");
   }
 
-  const sourceLink = page.locator("#webpage-experience-provenance a");
+  const sourceLink = page.locator("#webpage-experience-source-link");
   if (await sourceLink.count() !== 1 ||
-      !/\/tree\/[0-9a-f]{40}\/docs\/site\/sudoku$/.test(await sourceLink.getAttribute("href"))) {
+      !/\\/tree\\/[0-9a-f]{40}\\/docs\\/site\\/sudoku$/.test(await sourceLink.getAttribute("href"))) {
     throw new Error("The hosted Experience does not expose its exact source revision.");
+  }
+  const returnLink = page.locator("#webpage-return-to-workshop");
+  if (await returnLink.count() !== 1 || await returnLink.getAttribute("href") !== "../../../index.html") {
+    throw new Error("The hosted Experience does not provide its Workshop return handoff.");
   }
 
   const holidayOptions = await page.locator("#skin option").evaluateAll(options =>
