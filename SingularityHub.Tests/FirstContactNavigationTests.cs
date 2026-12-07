@@ -1,3 +1,5 @@
+using System.Linq;
+using System.Threading.Tasks;
 using TheSingularityWorkshop.Services;
 using Xunit;
 
@@ -66,4 +68,37 @@ public sealed class FirstContactNavigationTests
         Assert.False(fsm.SkipFirstContact());
         Assert.Equal(PageFSM.GatewayExit, fsm.CurrentState);
     }
+
+    [Theory]
+    [InlineData(PageFSM.FirstContactFirstLabel, 0)]
+    [InlineData(PageFSM.FirstContactTransition, 45)]
+    [InlineData(PageFSM.FirstContactSecondLabel, 90)]
+    public void SkipIsAvailableThroughoutTheFirstContactSequence(string expectedState, int ticks)
+    {
+        using var fsm = new PageFSM();
+        for (var i = 0; i < ticks; i++)
+            fsm.Update();
+
+        Assert.Equal(expectedState, fsm.CurrentState);
+        Assert.True(fsm.CanSkipFirstContact);
+        Assert.True(fsm.SkipFirstContact());
+        Assert.Equal(PageFSM.Gateway, fsm.CurrentState);
+        Assert.False(fsm.Context.EnterRequested);
+        Assert.Empty(fsm.Context.LivingNodes);
+    }
+
+    [Fact]
+    public async Task ConcurrentSkipRequestsProduceOneAuthoritativeTransition()
+    {
+        using var fsm = new PageFSM();
+
+        var results = await Task.WhenAll(
+            Enumerable.Range(0, 32).Select(_ => Task.Run(fsm.SkipFirstContact)));
+
+        Assert.Single(results.Where(result => result));
+        Assert.Equal(PageFSM.Gateway, fsm.CurrentState);
+        Assert.False(fsm.Context.EnterRequested);
+        Assert.Empty(fsm.Context.LivingNodes);
+    }
+
 }
