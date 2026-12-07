@@ -21,6 +21,11 @@ try {
     throw new Error("The hosted route did not serve the Experiences-owned Holiday Sudoku page.");
   }
 
+  const soldierFieldResponse = await page.request.get(new URL("experiences/soldier-field/index.html", root).toString());
+  if (!soldierFieldResponse.ok()) {
+    throw new Error("Staging the Observatory removed or broke the existing Soldier Field Experience.");
+  }
+
   const cells = page.locator("#board .cell");
   await cells.first().waitFor();
   if (await cells.count() !== 81) {
