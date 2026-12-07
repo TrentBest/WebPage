@@ -46,10 +46,8 @@ jobs:
         shell: bash
         run: |
           set -euo pipefail
-          test -s ExperiencesSource/docs/site/sudoku/index.html
-          mkdir -p TheSingularityWorkshop/wwwroot/experiences
-          cp -R ExperiencesSource/docs/site/. TheSingularityWorkshop/wwwroot/experiences/
-          echo "sha=$(git -C ExperiencesSource rev-parse HEAD)" >> "$GITHUB_OUTPUT"
+          source_sha="$(bash scripts/stage-experiences-site.sh)"
+          echo "sha=$source_sha" >> "$GITHUB_OUTPUT"
 
       - name: Set up .NET 10
         uses: actions/setup-dotnet@a98b56852c35b8e3190ac28c8c2271da59106c68
@@ -246,6 +244,8 @@ jobs:
           require_contains _site/progress.json 'ciai.progress.v1'
           require_contains _site/experiences/sudoku/index.html 'Holiday Sudoku'
           require_contains _site/experiences/sudoku/index.html 'holiday-overture'
+          require_contains _site/experiences/sudoku/index.html 'id="singularity-jazz-hands"'
+          require_contains _site/experiences/sudoku/index.html 'id="webpage-experience-provenance"'
           require_contains _site/build.json 'TheSingularityWorkshop.Experiences'
 
       - name: Upload validated Pages artifact
