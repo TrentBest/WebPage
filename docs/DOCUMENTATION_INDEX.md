@@ -23,6 +23,7 @@
 ## Start here
 
 - [Workshop Ecosystem Story](WORKSHOP_ECOSYSTEM_STORY.md) — shared public pitch, visitor entry points, repository responsibilities, proof ladder, and claim boundaries.
+- [Holiday Sudoku Showcase](WEBPAGE_HOLIDAY_SUDOKU_SHOWCASE.md) — first featured Experience, Experiences/WebPage ownership, static host integration, exact-source provenance, and browser verification.
 - [Diegetic WYSIWYG and Living Documentation](DIEGETIC_WYSIWYG_AND_LIVING_DOCUMENTATION.md) — how source-backed visuals, GUI.SVG, authoring, preview, provenance, and evidence fit together.
 - [Singularity Studios Production Model](SINGULARITY_STUDIOS_PRODUCTION_MODEL.md) — reusable studio, giant indoor stages, set/prop libraries, camera and rig data, shot/take workflow, and proof obligations.
 - [Singularity Studios / Sound & Acoustics handoff](integrations/SINGULARITY_STUDIOS_SFX_WEBPAGELLM.md) — physical sound causality, audio provenance, and the first bounded acoustic experience.
