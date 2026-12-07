@@ -95,7 +95,7 @@ public sealed class FirstContactNavigationTests
         var results = await Task.WhenAll(
             Enumerable.Range(0, 32).Select(_ => Task.Run(fsm.SkipFirstContact)));
 
-        Assert.Single(results.Where(result => result));
+        Assert.Single(results, result => result);
         Assert.Equal(PageFSM.Gateway, fsm.CurrentState);
         Assert.False(fsm.Context.EnterRequested);
         Assert.Empty(fsm.Context.LivingNodes);
