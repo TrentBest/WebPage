@@ -44,6 +44,8 @@ WebPage is meant to prove the Workshop's reusable technology—not absorb it. Th
 
 **The guiding rule: manifest and configuration describe the request; FSM_COS composes; WebPage manifests the result.**
 
+The first featured playable Experience is [Holiday Sudoku](https://github.com/TrentBest/TheSingularityWorkshop.Experiences/tree/development/docs/site/sudoku). WebPage stages the Experiences Observatory into its own Pages artifact at `/experiences/observatory/`, with the puzzle at `/experiences/observatory/sudoku/`. Experiences owns the puzzle domain; WebPage owns the browser host and visitor path. The artifact records the exact Experiences source revision. The public route remains unpublished until a separately authorized Pages deployment.
+
 ## 🟣 02 — How to read this repository
 
 The Workshop's repositories explain different responsibilities. This README is the front door—not a compressed copy of every manual.
