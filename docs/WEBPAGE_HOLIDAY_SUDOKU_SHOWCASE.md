@@ -38,6 +38,8 @@ Holiday Sudoku is discoverable from the persistent Workshop navigation, appears 
 
 The staging script applies the shared Jazz Hands signature to every copied HTML page and adds a compact host-provenance link to the Sudoku footer. That link names the exact Experiences source revision used for the copy. The WebPage root's Page Provenance panel also records that revision in `build.json` under `externalExperienceSources`. This prevents a WebPage artifact from silently claiming to represent whatever happens to be on the Experiences branch later.
 
+The staging destination is isolated at `wwwroot/experiences/observatory`. The script verifies that the pre-existing Soldier Field `index.html` has the same SHA-256 before and after staging, and the Pages artifact must still contain `experiences/soldier-field/index.html`.
+
 The ordinary test workflow stages the same Experiences `development` source and runs a Playwright smoke test against the local WebPage host. The smoke test verifies the route, the 81-cell board, seasonal and evergreen skins, and a player symbol entry.
 
 ## What the Experience currently demonstrates
