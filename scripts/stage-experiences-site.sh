@@ -1,0 +1,68 @@
+#!/usr/bin/env bash
+set -euo pipefail
+
+source_dir="${EXPERIENCES_SOURCE_DIR:-ExperiencesSource}"
+destination="${WEBPAGE_EXPERIENCES_DESTINATION:-TheSingularityWorkshop/wwwroot/experiences}"
+site_source="$source_dir/docs/site"
+source_sha="$(git -C "$source_dir" rev-parse HEAD)"
+
+test -s "$site_source/index.html"
+test -s "$site_source/sudoku/index.html"
+rm -rf "$destination"
+mkdir -p "$destination"
+cp -R "$site_source/." "$destination/"
+
+python3 - "$destination" "$source_sha" <<'PY'
+from pathlib import Path
+import sys
+
+root = Path(sys.argv[1])
+source_sha = sys.argv[2]
+pages = sorted(root.rglob("*.html"))
+if not pages:
+    raise SystemExit("Experiences Observatory staging found no HTML pages.")
+
+style = """<style id="singularity-jazz-hands-style">
+#singularity-jazz-hands{position:fixed;left:12px;bottom:12px;z-index:2147483000;display:flex;align-items:center;gap:8px;padding:7px 11px;border:1px solid #f4cf78;border-radius:999px;background:rgba(10,14,25,.94);color:#ffe6a3;text-decoration:none;box-shadow:0 0 22px #f4cf7833;font:800 10px/1.2 ui-monospace,Consolas,monospace;letter-spacing:.14em}
+#singularity-jazz-hands .hands{display:inline-block;font:normal 22px/1 system-ui,sans-serif;transform-origin:50% 70%;animation:singularity-jazz 1.8s ease-in-out infinite}
+@keyframes singularity-jazz{0%,100%{transform:rotate(-9deg) scale(1)}50%{transform:rotate(9deg) scale(1.12)}}
+@media(prefers-reduced-motion:reduce){#singularity-jazz-hands .hands{animation:none}}
+@media(max-width:520px){#singularity-jazz-hands{left:7px;bottom:7px}}
+</style>"""
+mark = '<a id="singularity-jazz-hands" href="https://trentbest.github.io/StoryBuilder/" aria-label="Jazz hands: explore the connected repository story"><span class="hands" aria-hidden="true">👐</span><span>JAZZ HANDS</span></a>'
+
+for page in pages:
+    html = page.read_text(encoding="utf-8")
+    if 'id="singularity-jazz-hands"' not in html:
+        if "</head>" not in html or "</body>" not in html:
+            raise SystemExit(f"Cannot stamp Jazz Hands into malformed page: {page}")
+        html = html.replace("</head>", style + "\n</head>", 1)
+        html = html.replace("</body>", mark + "\n</body>", 1)
+    page.write_text(html, encoding="utf-8")
+
+sudoku = root / "sudoku/index.html"
+html = sudoku.read_text(encoding="utf-8")
+if 'id="webpage-experience-provenance"' not in html:
+    provenance_style = """<style id="webpage-experience-provenance-style">
+#webpage-experience-provenance{display:block;margin-top:10px;padding:8px 10px;border:1px solid #8de5bd55;border-radius:8px;color:#aab8d0;font:10px/1.5 ui-monospace,Consolas,monospace}
+#webpage-experience-provenance a{color:#8de5bd;overflow-wrap:anywhere}
+</style>"""
+    provenance = f'<span id="webpage-experience-provenance">HOSTED BY WEBPAGE · EXPERIENCES SOURCE <a href="https://github.com/TrentBest/TheSingularityWorkshop.Experiences/tree/{source_sha}/docs/site/sudoku" target="_blank" rel="noopener noreferrer">{source_sha[:12]}</a></span>'
+    if "</head>" not in html or "</footer>" not in html:
+        raise SystemExit("Holiday Sudoku is missing its expected head/footer host insertion points.")
+    html = html.replace("</head>", provenance_style + "\n</head>", 1)
+    html = html.replace("</footer>", provenance + "\n</footer>", 1)
+    sudoku.write_text(html, encoding="utf-8")
+
+for page in pages:
+    html = page.read_text(encoding="utf-8")
+    if html.count('id="singularity-jazz-hands"') != 1 or html.count('id="singularity-jazz-hands-style"') != 1:
+        raise SystemExit(f"Jazz Hands signature missing or duplicated: {page}")
+
+if 'id="webpage-experience-provenance"' not in sudoku.read_text(encoding="utf-8"):
+    raise SystemExit("Holiday Sudoku is missing its exact-source host provenance.")
+
+print(f"Staged {len(pages)} Experiences Observatory HTML pages from {source_sha}.", file=sys.stderr)
+PY
+
+printf '%s\n' "$source_sha"
