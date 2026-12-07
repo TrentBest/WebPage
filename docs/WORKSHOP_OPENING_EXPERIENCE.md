@@ -55,18 +55,18 @@ The sequence above is implemented as two distinct visitor decisions, not one aut
 4. **Living reveal:** PageFSM advances through gateway exit, Living GUI ignition/population, Moniker reveal, gravity, navigation arrival, and the running Hub.
 5. **Visitor agency:** the Moniker remains the selected primary panel until the visitor selects a manifest destination.
 
-The entry and Moniker presentation have responsive styling and targeted `prefers-reduced-motion` overrides. The current opening does not require audio. **Skip and Replay controls are not yet implemented** in this opening path; StoryBuilder's shared [Repository Cinematic and Navigation Contract](https://github.com/TrentBest/StoryBuilder/blob/development/docs/REPOSITORY_CINEMATIC_AND_NAVIGATION_CONTRACT.md) calls for both. Treat those controls as an explicit remaining experience task, not an existing capability.
+The entry and Moniker presentation have responsive styling and targeted `prefers-reduced-motion` overrides. The opening does not require audio. Visitor-controlled **Skip and Replay** are now implemented as explicit PageFSM operations and exposed as native, keyboard-operable buttons. The exact-head browser and .NET workflows must still pass before this implementation is called verified.
 
-### Planned Skip/Replay behavior — not yet implemented
+### Implemented Skip/Replay behavior
 
-The controls must preserve the two visitor decisions above:
+The controls preserve the two visitor decisions above:
 
-- **Skip** is intended only for the statement/question first-contact presentation. It advances the authoritative lifecycle to the gateway; it does not call `RequestEnter`, start Living GUI population, or bypass the visitor's gateway choice.
-- **Replay** is intended only at the gateway while entry has not been requested. It replays the statement/question presentation without replacing or resetting PageFSM, PageStateContext, Hub, the active execution adapter, manifest selection, or RuntimeAssembly.
-- Both actions must be state-gated and idempotent. Stale/repeated clicks are harmless; after gateway entry is requested, neither action is available.
-- Controls must be native keyboard-operable buttons with accessible names and visible focus. The opening remains silent and works with reduced motion.
+- **Skip** is available only during the statement/question first-contact states. It transitions the authoritative PageFSM to Gateway; it does not call `RequestEnter`, start Living GUI population, or bypass the visitor's gateway choice.
+- **Replay** is available only at Gateway while entry has not been requested. It returns PageFSM to the first statement state without replacing or resetting PageFSM, PageStateContext, Hub, the active execution adapter, manifest selection, or RuntimeAssembly.
+- Both operations are state-gated and idempotent. Repeated/stale requests return false without changing state; after gateway entry is requested, neither operation is available.
+- Controls are native buttons with accessible names and visible focus styling. The opening remains silent and retains its reduced-motion path.
 
-These are acceptance semantics, not claims about current controls. The implementation must put lifecycle transitions in the authoritative FSM boundary; Razor must not simulate Skip/Replay with a visibility flag or presentation timer.
+The transitions live in PageFSM and are exposed through FSMManagerService. Home.razor only routes the visitor's action and requests a render; it does not simulate lifecycle progression with a visibility flag or presentation timer. Focused lifecycle tests are in `SingularityHub.Tests/FirstContactNavigationTests.cs`. Browser verification remains part of the exact-head workflow.
 
 Source of truth: `TheSingularityWorkshop/Pages/Home.razor`, `TheSingularityWorkshop/Components/FirstContactView.razor`, and `TheSingularityWorkshop/Services/PageFSM.cs`. The manifest declares the startup and primary roots; PageFSM still owns the transitional browser presentation lifecycle. Repository instructions classify PageFSM, PageStateContext, and FSMManagerService as migration debt; do not extend them into a permanent WebPage-owned runtime or add another heartbeat while FSM_Execution ownership is being reconciled (#123/#124).
 
