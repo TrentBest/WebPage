@@ -25,13 +25,13 @@ WebPage does not implement Sudoku rules and does not claim ownership of the game
 The WebPage Pages workflow checks out `TrentBest/TheSingularityWorkshop.Experiences` on `development`, then copies the complete `docs/site` tree into:
 
 ```text
-TheSingularityWorkshop/wwwroot/experiences/
+TheSingularityWorkshop/wwwroot/experiences/observatory/
 ```
 
 The WebPage artifact therefore serves:
 
-- Observatory home: `/experiences/`
-- Holiday Sudoku: `/experiences/sudoku/`
+- Observatory home: `/experiences/observatory/`
+- Holiday Sudoku: `/experiences/observatory/sudoku/`
 - Other Observatory destinations and their relative assets under the same host path
 
 The WebPage Ecosystem launchpad places Holiday Sudoku first in its working-demo sequence. The card links to the hosted static Experience; it does not iframe a separately deployed site or depend on the Experiences repository's Pages deployment.
