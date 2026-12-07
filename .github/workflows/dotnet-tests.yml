@@ -19,6 +19,23 @@ jobs:
       - name: Checkout
         uses: actions/checkout@v5
 
+      - name: Checkout Experiences Observatory development
+        uses: actions/checkout@v5
+        with:
+          repository: TrentBest/TheSingularityWorkshop.Experiences
+          ref: development
+          path: ExperiencesSource
+          persist-credentials: false
+
+      - name: Stage Experiences Observatory for browser verification
+        shell: bash
+        run: |
+          set -euo pipefail
+          test -s ExperiencesSource/docs/site/sudoku/index.html
+          mkdir -p TheSingularityWorkshop/wwwroot/experiences
+          cp -R ExperiencesSource/docs/site/. TheSingularityWorkshop/wwwroot/experiences/
+          echo "Staged Experiences source $(git -C ExperiencesSource rev-parse HEAD)"
+
       - name: Setup .NET
         uses: actions/setup-dotnet@v5
         with:
@@ -132,6 +149,7 @@ jobs:
           grep -q 'function fireDemonstration' /tmp/soldier-research-simulation.mjs
           grep -q 'partConditions' /tmp/soldier-research-simulation.mjs
           echo "WebPage host served the Soldier Field lab, semantic part records, cut-sheet module, research catalog/schema, trial schema, and persistent simulation state."
+          WORKSHOP_BASE_URL=http://127.0.0.1:5260 node tests/holiday-sudoku-smoke.mjs
           WORKSHOP_BASE_URL=http://127.0.0.1:5260 node tests/soldier-field-smoke.mjs
 
           echo "WebPage host served its landing HTML and .NET 10 Blazor WebAssembly bootstrap script."
