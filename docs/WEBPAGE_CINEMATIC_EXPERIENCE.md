@@ -106,7 +106,7 @@ The WebPage Pages workflow builds and validates on development pushes and pull r
 ## Immediate implementation sequence
 
 1. Reconcile the opening and Atlas against this contract without replacing the existing Gateway FSM with a decorative animation.
-2. Make Skip, replay, reduced-motion, silent equivalence, keyboard control, and return-to-Atlas behavior explicit and browser-tested.
+2. Browser-test the implemented Skip/Replay controls, reduced-motion and silent equivalence, keyboard/focus behavior, and return-to-Atlas path; keep any unsupported state explicit.
 3. Add a machine-readable WebPage destination declaration with stable identity, exact source revision, purpose, ownership, ordered beats, evidence links, interaction mode, controls, accessibility, and handoffs.
 4. Link every evidence card to the exact workflow/source/artifact it represents; display unavailable or stale evidence honestly.
 5. Continue the Experience-owned content migration only through the canonical Experience/repository boundary and FSM_COS composition path. Do not invent a WebPage-side executable artifact resolver.
@@ -117,4 +117,4 @@ The WebPage Pages workflow builds and validates on development pushes and pull r
 
 The latest documented complete WebPage .NET/browser checkpoint is commit [`6f9e04ae6cad560181c66880eac1b868e0048603`](https://github.com/TrentBest/WebPage/commit/6f9e04ae6cad560181c66880eac1b868e0048603), workflow [47013071212](https://github.com/TrentBest/WebPage/actions/runs/47013071212). It covered the browser journey, repository-source integration, 844 SingularityHub tests, 5 LivingGui Experience tests, and 1 Pong Experience test.
 
-The current development head observed on 2026-12-06 is [`8da2dbccab2078ea9e0ef875a995fcb4e24e904a`](https://github.com/TrentBest/WebPage/commit/8da2dbccab2078ea9e0ef875a995fcb4e24e904a), a later Sith-policy evidence refresh. GitHub returned no combined status checks or push workflow runs for that exact SHA during this review. Therefore the earlier successful run is historical evidence, not current-head verification. No Pages deployment or public-route check is claimed here.
+The first-contact Skip/Replay implementation is on `development` in commits `77610ef` (PageFSM lifecycle operations), `e47afba` (host facade), `1787e83` (accessible controls), `6d37546` (Home event wiring), and `369a33a` (focused lifecycle tests). Documentation was reconciled in `0b6f8c7`. Exact-head .NET/browser and Pages artifact workflows must pass before this slice is called verified. The earlier successful run at `6f9e04ae6cad560181c66880eac1b868e0048603` remains historical evidence only. No Pages deployment or public-route check is claimed here.
