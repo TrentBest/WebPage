@@ -288,7 +288,16 @@ namespace TheSingularityWorkshop.Services
         {
             lock (_lifecycleGate)
             {
-                if (_disposed || CurrentState != Gateway || Context.EnterRequested)
+                // Preserve early intent while the first-contact sequence is still
+                // running. The Gateway transition remains the only place where
+                // entry can begin; this merely latches the visitor's request.
+                var canRequestEntry = CurrentState is
+                    FirstContactFirstLabel or
+                    FirstContactTransition or
+                    FirstContactSecondLabel or
+                    Gateway;
+
+                if (_disposed || !canRequestEntry || Context.EnterRequested)
                     return;
 
                 Context.EnterRequested = true;
