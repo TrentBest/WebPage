@@ -101,4 +101,19 @@ public sealed class FirstContactNavigationTests
         Assert.Empty(fsm.Context.LivingNodes);
     }
 
+    [Fact]
+    public void SkipIsUnavailableAfterAnEarlyEntryRequest()
+    {
+        using var fsm = new PageFSM();
+
+        fsm.RequestEnter();
+
+        Assert.Equal(PageFSM.FirstContactFirstLabel, fsm.CurrentState);
+        Assert.True(fsm.Context.EnterRequested);
+        Assert.False(fsm.CanSkipFirstContact);
+        Assert.False(fsm.SkipFirstContact());
+        Assert.Equal(PageFSM.FirstContactFirstLabel, fsm.CurrentState);
+        Assert.Empty(fsm.Context.LivingNodes);
+    }
+
 }
