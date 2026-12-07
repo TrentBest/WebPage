@@ -2,7 +2,7 @@ import { chromium } from "playwright";
 
 const baseUrl = process.env.WORKSHOP_BASE_URL ?? "http://127.0.0.1:5260";
 const root = baseUrl.endsWith("/") ? baseUrl : `${baseUrl}/`;
-const target = new URL("experiences/sudoku/", root).toString();
+const target = new URL("experiences/observatory/sudoku/", root).toString();
 const browser = await chromium.launch({ headless: true });
 
 try {
