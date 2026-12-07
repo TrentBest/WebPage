@@ -51,6 +51,10 @@ try {
   await page.getByText("IF AN IMAGE IS WORTH A THOUSAND WORDS...", { exact: true }).waitFor({ state: "visible", timeout: 30_000 });
   const skipButton = page.getByRole("button", { name: /skip the opening statements and continue to the workshop gateway/i });
   await skipButton.waitFor({ state: "visible", timeout: 10_000 });
+  const reducedMotionActive = await page.evaluate(() => window.matchMedia("(prefers-reduced-motion: reduce)").matches);
+  if (!reducedMotionActive) {
+    throw new Error("The browser must actually emulate prefers-reduced-motion: reduce for this acceptance check.");
+  }
   const reducedMotionTransition = await page.locator(".contact-label").first().evaluate(el => getComputedStyle(el).transitionDuration);
   if (reducedMotionTransition !== "0s") {
     throw new Error(`First-contact text must not transition when reduced motion is requested; got ${reducedMotionTransition}.`);
