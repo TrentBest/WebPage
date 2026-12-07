@@ -245,7 +245,7 @@ namespace TheSingularityWorkshop.Services
         }
 
         /// <summary>Whether the visitor can skip only the first-contact presentation and proceed to the Gateway.</summary>
-        public bool CanSkipFirstContact => CurrentState is FirstContactFirstLabel or FirstContactTransition or FirstContactSecondLabel;
+        public bool CanSkipFirstContact => !Context.EnterRequested && CurrentState is FirstContactFirstLabel or FirstContactTransition or FirstContactSecondLabel;
 
         /// <summary>Whether the visitor can replay first contact without restarting the active runtime.</summary>
         public bool CanReplayFirstContact => CurrentState == Gateway && !Context.EnterRequested;
