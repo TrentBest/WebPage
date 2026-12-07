@@ -36,7 +36,7 @@ The WebPage artifact therefore serves:
 
 The WebPage Ecosystem launchpad places Holiday Sudoku first in its working-demo sequence. The card links to the hosted static Experience; it does not iframe a separately deployed site or depend on the Experiences repository's Pages deployment.
 
-The Pages workflow records the exact Experiences source revision in `build.json` under `externalExperienceSources`. The visible Page Provenance panel links to that exact source tree. This prevents a WebPage artifact from silently claiming to represent whatever happens to be on the Experiences branch later.
+The staging script applies the shared Jazz Hands signature to every copied HTML page and adds a compact host-provenance link to the Sudoku footer. That link names the exact Experiences source revision used for the copy. The WebPage root's Page Provenance panel also records that revision in `build.json` under `externalExperienceSources`. This prevents a WebPage artifact from silently claiming to represent whatever happens to be on the Experiences branch later.
 
 The ordinary test workflow stages the same Experiences `development` source and runs a Playwright smoke test against the local WebPage host. The smoke test verifies the route, the 81-cell board, seasonal and evergreen skins, and a player symbol entry.
 
