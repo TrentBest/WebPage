@@ -36,7 +36,7 @@ The WebPage artifact therefore serves:
 
 Holiday Sudoku is discoverable from the persistent Workshop navigation, appears first in the manifest-backed Singularity Laboratory gallery, and leads the WebPage Ecosystem launchpad's working-demo sequence. The gallery embeds the same-origin static Experience; it does not iframe a separately deployed site or depend on the Experiences repository's Pages deployment.
 
-The staging script applies the shared Jazz Hands signature to every copied HTML page and adds a compact host-provenance link to the Sudoku footer. That link names the exact Experiences source revision used for the copy. The WebPage root's Page Provenance panel also records that revision in `build.json` under `externalExperienceSources`. This prevents a WebPage artifact from silently claiming to represent whatever happens to be on the Experiences branch later.
+The staging script applies the shared Jazz Hands signature to every copied HTML page and adds a compact host-provenance footer to Sudoku. It gives visitors a direct return link to the Workshop and names the exact Experiences source revision used for the copy. The WebPage root's Page Provenance panel also records that revision in `build.json` under `externalExperienceSources`. This prevents a WebPage artifact from silently claiming to represent whatever happens to be on the Experiences branch later.
 
 The staging destination is isolated at `wwwroot/experiences/observatory`. The script verifies that the pre-existing Soldier Field `index.html` has the same SHA-256 before and after staging, and the Pages artifact must still contain `experiences/soldier-field/index.html`.
 
