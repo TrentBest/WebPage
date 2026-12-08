@@ -178,11 +178,11 @@ try {
   await page.screenshot({ path: `${outputDir}/03-hub-moniker.png`, fullPage: true });
 
   const initialLinks = (await page.locator(".workshop-nav-links a").allTextContents()).map(label => label.trim());
-  const expectedInitialLinks = ["Welcome", "Repositories", "NuGet Packages", "Ecosystem Atlas", "StoryBuilder Archive ↗", "About Us"];
+  const expectedInitialLinks = ["Welcome", "Repositories", "NuGet Packages", "Pages Launch Control ↗", "Ecosystem Atlas", "StoryBuilder Archive ↗", "About Us"];
   if (initialLinks.length !== expectedInitialLinks.length ||
       expectedInitialLinks.some((label, i) => initialLinks[i] !== label)) {
     throw new Error(
-      `Navigation stage zero should expose Welcome and the repository/package/ecosystem/About utilities, not later Experience destinations; found: ${initialLinks.join(", ")}.`);
+      `Navigation stage zero should expose Welcome and the repository/package/publication/ecosystem/About utilities, not later Experience destinations; found: ${initialLinks.join(", ")}.`);
   }
   const ecosystemLink = page.getByRole("link", { name: "Ecosystem Atlas", exact: true });
   if (await ecosystemLink.getAttribute("href") !== "/ecosystem") {
