@@ -8,13 +8,15 @@ This is the active release ledger for the browser host. A green build is necessa
 
 ## Current baseline
 
-- **Integration branch:** `development`.
-- **Latest verified development HEAD:** [`b44d982`](https://github.com/TrentBest/WebPage/commit/b44d982c112d3345acb1a351cc676f142e9cb2d0). The latest .NET CI run [4112 / 39320229602](https://github.com/TrentBest/WebPage/actions/runs/39320229602) passed both `test` and `Workshop repository-source integration`; this validates the current source/docs state but does not transfer lifecycle execution ownership.
-- **Latest code behavior candidate:** [`9d65f67`](https://github.com/TrentBest/WebPage/commit/9d65f67c9c59355becc907869642778cbcc1b219); later source/documentation commits clarify ownership/evidence but do not transfer lifecycle execution.
-- **Azure Static Web Apps:** run [1136 / 39315667368](https://github.com/TrentBest/WebPage/actions/runs/39315667368) was **skipped**. No deployment is claimed. Runs 1135 and 1134 were also skipped.
-- **Documentation rollout:** the shared lens is embedded in all 88 indexed Markdown documents under `docs/`; this is not the same as completing each subject-specific visual/evidence audit. See [coverage ledger](LIVING_GUI_COVERAGE.md).
-- **Branch hygiene:** `development`, `master`, and an extra `fix/restore-founder-entry-sequence` branch currently exist. The extra branch is a release-hygiene item; it has not been deleted here.
-- No package publication, release creation, or deployment has been performed.
+- **Integration branch:** `development`; the repository currently has exactly the permitted `development` and `master` branches. `master` remains untouched.
+- **Current development HEAD:** [`3092e12`](https://github.com/TrentBest/WebPage/commit/3092e1204332bfa2eddc469a4d3e17fadf68d5bb), a Sith-policy evidence refresh on top of [`859ea03`](https://github.com/TrentBest/WebPage/commit/859ea030e8abbafe2a0b97c237dfaef9bca98d9c), which refreshed the host-migration documentation checkpoint.
+- **Latest .NET/browser verification:** [run 48003176960](https://github.com/TrentBest/WebPage/actions/runs/48003176960) passed the browser smoke journey, solution build, SingularityHub tests, Living GUI tests, and Pong tests. The separate Workshop repository-source integration job also passed in that run.
+- **Latest Pages artifact:** [run 48003177339](https://github.com/TrentBest/WebPage/actions/runs/48003177339) passed the WebAssembly host build, Experiences Observatory staging, test suite, artifact assembly, provenance embedding, and upload. The `deploy` job was **skipped**; this is a validated artifact, not a publication or live-route verification.
+- **CiAi and policy:** the pinned CiAi repository/progress/AgentOnboarding contract checks passed in the Pages workflow; [Sith Policy run 48003176862](https://github.com/TrentBest/WebPage/actions/runs/48003176862) passed. The branch inventory is compliant at two branches.
+- **Holiday Sudoku:** the Experiences-owned Observatory is staged into the WebPage artifact at `/experiences/observatory/`, with Sudoku at `/experiences/observatory/sudoku/`. The exact Experiences source revision is embedded in build provenance; WebPage does not own Sudoku rules.
+- **StoryBuilder boundary:** StoryBuilder owns narrative canon and continuity; WebPage owns browser hosting, navigation, and artifact provenance. The shared diegetic Pages journey remains coordinated through [StoryBuilder #21](https://github.com/TrentBest/StoryBuilder/issues/21) and [StoryBuilder #17](https://github.com/TrentBest/StoryBuilder/issues/17).
+- **Azure Static Web Apps:** the Azure workflow was skipped on this candidate. No Azure or GitHub Pages deployment is claimed.
+- **No package publication, release creation, merge, branch deletion, or deployment has been performed.**
 
 ## Release readiness
 
@@ -83,7 +85,7 @@ Tracking: [living GUI coverage ledger](LIVING_GUI_COVERAGE.md), [architecture au
 - [x] Verify the immutable runtime-observation API on commit `4f56ba5`: [CI run 39185455518](https://github.com/TrentBest/WebPage/actions/runs/39185455518) passed both jobs.
 - [x] Verify the initial visitor-visible runtime-observation component on commit `4f3fd79`: [CI run 39192108299](https://github.com/TrentBest/WebPage/actions/runs/39192108299) passed both jobs.
 - [x] Verify manifest/composition/execution diagnostics and their browser assertions on commit `6fa578e`: [CI run 39192970280](https://github.com/TrentBest/WebPage/actions/runs/39192970280) passed both jobs.
-- [ ] Reconcile branch hygiene with the repository's master/development-only policy; an extra fix branch currently exists.
+- [x] Reconcile branch hygiene with the repository's master/development-only policy; the current branch inventory contains exactly `development` and `master`.
 - [ ] Confirm release versioning, package/workflow gates, and public-facing documentation on the final candidate.
 - [ ] Explicit human approval before publishing packages, creating a release, or deploying.
 
