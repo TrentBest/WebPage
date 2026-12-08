@@ -87,6 +87,7 @@ jobs:
           cp .ciai/progress.json _site/progress.json
 
           python3 - <<'PY'
+          import hashlib
           import json
           import os
           from pathlib import Path
@@ -201,6 +202,20 @@ jobs:
           index.write_text(html, encoding="utf-8")
           (site / "404.html").write_text(html, encoding="utf-8")
 
+          (site / ".nojekyll").touch()
+
+          # Hash the complete staged payload with stable path framing. Exclude
+          # build.json because it contains this digest and would be self-referential.
+          payload_digest = hashlib.sha256()
+          for asset in sorted(path for path in site.rglob("*") if path.is_file() and path.name != "build.json"):
+              relative = asset.relative_to(site).as_posix().encode("utf-8")
+              content = asset.read_bytes()
+              payload_digest.update(len(relative).to_bytes(4, "big"))
+              payload_digest.update(relative)
+              payload_digest.update(len(content).to_bytes(8, "big"))
+              payload_digest.update(content)
+          artifact_payload_sha256 = payload_digest.hexdigest()
+
           record = {
               "schema": "webpage.pages-build.v1",
               "repository": os.environ["REPOSITORY"],
@@ -211,6 +226,8 @@ jobs:
               "runAttempt": int(os.environ["RUN_ATTEMPT"]),
               "runUrl": f'{os.environ["SERVER_URL"]}/{os.environ["REPOSITORY"]}/actions/runs/{os.environ["RUN_ID"]}',
               "artifactKind": "blazor-webassembly-static-host",
+              "artifactPayloadSha256": artifact_payload_sha256,
+              "artifactDigestScope": "sorted staged file paths and bytes, excluding build.json",
               "externalExperienceSources": [{
                   "repository": "TrentBest/TheSingularityWorkshop.Experiences",
                   "ref": os.environ["EXPERIENCES_SOURCE_REF"],
@@ -220,7 +237,6 @@ jobs:
               "domainEvidenceClaim": False
           }
           (site / "build.json").write_text(json.dumps(record, indent=2) + "\n", encoding="utf-8")
-          (site / ".nojekyll").touch()
           PY
 
           require_file _site/index.html
@@ -231,6 +247,7 @@ jobs:
           require_file _site/experiences/soldier-field/index.html
           require_file _site/experiences/observatory/index.html
           require_file _site/experiences/observatory/sudoku/index.html
+          require_file _site/launch-control/index.html
           require_file _site/experiences/observatory/sudoku/seasonal-calendar.mjs
           require_file _site/_framework/blazor.webassembly.js
           test -d _site/_framework || { echo "::error::Blazor WebAssembly framework directory is missing"; exit 1; }
@@ -241,6 +258,9 @@ jobs:
           require_contains _site/index.html 'JAZZ HANDS'
           require_contains _site/index.html 'https://trentbest.github.io/StoryBuilder/'
           require_contains _site/build.json 'webpage.pages-build.v1'
+          require_contains _site/build.json 'artifactPayloadSha256'
+          require_contains _site/launch-control/index.html 'PAGES PUBLICATION OBSERVATORY'
+          require_contains _site/launch-control/index.html 'NOT ATTESTED HERE'
           require_contains _site/repository.json 'ciai.repository.v2'
           require_contains _site/progress.json 'ciai.progress.v1'
           require_contains _site/experiences/observatory/sudoku/index.html 'Holiday Sudoku'
