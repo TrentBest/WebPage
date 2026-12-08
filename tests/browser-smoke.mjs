@@ -761,7 +761,21 @@ try {
   const skipEntryObservation = skipEntryPage.getByRole("complementary", {
     name: "Live runtime observation snapshot"
   });
-  await skipEntryObservation.getByText("RUNNING", { exact: true }).waitFor({ state: "visible", timeout: 30_000 });
+  const refreshSkipEntryObservation = skipEntryObservation.getByRole("button", {
+    name: "REFRESH SNAPSHOT", exact: true
+  });
+  let reachedRunning = false;
+  for (let attempt = 0; attempt < 50; attempt++) {
+    await refreshSkipEntryObservation.click();
+    if (await skipEntryObservation.getByText("RUNNING", { exact: true }).count() > 0) {
+      reachedRunning = true;
+      break;
+    }
+    await skipEntryPage.waitForTimeout(100);
+  }
+  if (!reachedRunning) {
+    throw new Error("The independent Skip → Gateway → Enter journey must reach the authoritative RUNNING state.");
+  }
   await skipEntryObservation.getByText("Entry requested", { exact: true }).waitFor({ state: "visible" });
   await skipEntryObservation.getByText("GUI populated", { exact: true }).waitFor({ state: "visible" });
   await skipEntryObservation.getByText("Navigation ready", { exact: true }).waitFor({ state: "visible" });
