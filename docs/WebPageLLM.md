@@ -6,7 +6,14 @@
 
 
 **Branch:** `development`  
-**Status:** host-manifest switching/reset is implemented as an initial slice. The explicit entry scene and illustrative Replay Lab are present on `development`; the Forge return path is implemented, and the browser smoke now preserves the existing first-contact/gateway FSM for both the Forge return and a later direct Welcome navigation; the browser smoke now advances through the navigation FSM's progressive destination stages, verifies the expanded 13-destination Ecosystem Atlas, and passes on development commit `6f9e04ae6cad560181c66880eac1b868e0048603` (GitHub Actions run [47013071212](https://github.com/TrentBest/WebPage/actions/runs/47013071212)). Repository-backed Experience artifact loading and Experience-manifest switching remain unimplemented.
+**Current checkpoint:** [`8fcd8cfc3523af3c26a8e9d05a717645dfc4be59`](https://github.com/TrentBest/WebPage/commit/8fcd8cfc3523af3c26a8e9d05a717645dfc4be59)  
+**Status:** host-manifest switching/recomposition and rollback are implemented; first-contact Skip/Replay is implemented without another heartbeat; Holiday Sudoku is staged from Experiences as a hosted browser Experience; and the Pages Publication Observatory is included in the validated Pages artifact. The remaining core migration is repository-backed immutable Experience manifest/artifact resolution and adoption of FSM_Execution for reusable execution lifecycle. The current 33 ms WebPage PageFSM adapter remains transitional migration debt.
+
+**Exact-head evidence (2026-12-08):**
+- [.NET Tests #4581](https://github.com/TrentBest/WebPage/actions/runs/48001144986) passed browser smoke, Workshop repository-source integration, 863 SingularityHub tests, 5 LivingGui Experience tests, and 1 Pong Experience test.
+- [Pages artifact #123](https://github.com/TrentBest/WebPage/actions/runs/48001145482) passed host/artifact validation and the CiAi repository/progress contract. Its `github-pages` artifact is 16,482,725 bytes; the staged-site payload digest is `8439aecd4a7a2b441b38bdb00a89f950233732b16c9f792d1129923563b39157`.
+- [Sith Policy #409](https://github.com/TrentBest/WebPage/actions/runs/48001144876) passed. Azure and Pages deployment jobs were skipped; no live route is claimed.
+
 
 ## Mission
 
@@ -61,7 +68,7 @@ Separately, `Workshop.MicroBundles.MicroBundle` is a Hub-level lifecycle shell i
 - `WorkshopCompositionCatalog` now creates fresh bundle instances instead of returning long-lived shared instances. Hub and HubRuntime DI lifetimes are scoped per browser session.
 - The Hub lab now exposes the active manifest identity/version/source, a same-origin manifest-path selector, switch action, and reset/reload action.
 - Tests cover switching between two host manifests, reloading/recomposing the active manifest, preserving the active composition when a candidate manifest is invalid, and rejecting external/traversal paths. The browser smoke preserves the explicit destination across a fresh host load while still requiring the existing first-contact/gateway entry sequence before asserting the Welcome hub. CI caught that the earlier test incorrectly expected the hub immediately after reload; the app's entry lifecycle is intentionally not bypassed. The corrected gateway test was committed on `development`, then CI exposed a further stale assertion: later navigation links are intentionally revealed only as the visitor advances through destinations. The browser smoke now walks Welcome → Singularity Laboratory → Singularity Architecture → Singularity City before asserting Digitens, matching the live navigation FSM. On 2026-12-03, the Ecosystem Atlas grew to 13 institution/proving-ground destinations; the browser assertion was updated accordingly. The complete `.NET Tests` workflow passed on commit `6f9e04ae6cad560181c66880eac1b868e0048603`: browser journey, repository-source integration, 844 SingularityHub tests, 5 LivingGui Experience tests, and 1 Pong Experience test (run [47013071212](https://github.com/TrentBest/WebPage/actions/runs/47013071212)).
-- This is an initial host-manifest switching slice, not the final repository-backed Experience loader. Hub destinations still have empty `microBundles` arrays, route behavior is partly compiled, and the new Experience-owned `workshop-showcase` manifest/content are not yet consumed by WebPage.
+- This is an initial host-manifest switching slice, not the final repository-backed Experience loader. The Experiences Observatory `docs/site` tree is staged as static browser content (including Holiday Sudoku); that does not prove runtime activation of Experience-owned manifests or immutable MicroBundle artifact closure. Hub destinations still have empty `microBundles` arrays, route behavior is partly compiled, and the Experience-owned `workshop-showcase` manifest is not yet the runtime authority consumed by WebPage.
 - The manifest declares a `Replay Lab` destination and a `physics-replay-lab` demonstration entry; the previous hardcoded gallery card was removed so the manifest is the single catalog source. `/replay-lab` remains a deterministic illustrative fixture with scrub/play controls and explicit unsupported states. It is not connected to Physics world/checkpoint reconstruction; the integration handoff records the next verified contract needed.
 - The current hub runtime has no demonstrated transactional reset/replacement lifecycle. Do not dispose/reuse runtime objects casually or mutate active state before candidate composition succeeds.
 
@@ -224,3 +231,40 @@ The complete [WebPage .NET Tests run 47013071212](https://github.com/TrentBest/W
 [Issue #126](https://github.com/TrentBest/WebPage/issues/126) now has a development implementation covering the manifest activation transaction. The Hub snapshot captures manifest-owned warehouse identities, available/loaded/loading/load-attempt registries, routes, Hub definitions, and arbitration audit entries while preserving the stable Hub and PageFSM process-group scheduler identity. The execution adapter has a rollback-only restore seam constrained to the same PageFSM. `WorkshopExperienceService` serializes switches, snapshots the old runtime, restores Hub/execution/service state at injected activation failures, and retires old runtime objects only after commit.
 
 Fault-injection coverage exercises failure after Hub activation, execution-runtime activation, and manifest-state assignment; successful switching verifies the new references become active together. The latest implementation/test commit `0d02fb0228791c32b94d287d923c64173ffd2172` passed [WebPage .NET Tests run 47022749311](https://github.com/TrentBest/WebPage/actions/runs/47022749311): browser smoke, repository-source integration, 851 Hub tests, 5 LivingGui Experience tests, and 1 Pong Experience test, with zero build warnings/errors. This is verified development evidence, not permission to publish, release, merge, or deploy. Keep issue #126 open for final acceptance review, particularly the full old-object retirement assertions and any remaining rollback edge cases.
+
+
+## 2026-12-08 checkpoint — visitor controls, publication evidence, and runtime boundary
+
+### Current implementation
+
+- **First contact:** PageFSM owns the Skip and Replay state transitions. Skip advances only to Gateway; Replay returns to first contact without replacing PageFSM, PageStateContext, Hub, manifest selection, or the active runtime. The controls do not add a timer or scheduler.
+- **Featured Experience:** Holiday Sudoku is the first playable destination. Experiences owns puzzle semantics and content; WebPage stages the Observatory `docs/site` tree under `/experiences/observatory/`. The browser symbol-cycle presentation is not an end-to-end browser-to-C# FSM_API bridge.
+- **Publication evidence:** `/launch-control/index.html` is the Pages Publication Observatory. It reads the exact `build.json` record and presents source identity, workflow run, staged-site payload digest, Experiences source SHA, and the distinct policy/authorization/deployment/live-observation gates. A successful artifact build is not represented as a publication.
+- **StoryBuilder:** the existing `workshop-front-door` remains the shared WebPage destination. Launch Control is a sub-surface within it, not a new canonical destination ID. StoryBuilder #21 records this handoff.
+
+### Transitional runtime ownership — not yet migrated
+
+The current WebPage path remains:
+
+```text
+FSMManagerService 33 ms PeriodicTimer
+    → ExecutionRuntime.Tick()
+    → PageFsmExecutionRuntime
+    → PageFSM / LivingGuiFsm
+    → Hub process-group update callbacks
+```
+
+This is a preserved, tested WebPage-specific lifecycle—not proof that WebPage has adopted FSM_Execution. FSM_COS `RuntimeAssembly` remains composition output; FSM_Execution `WorkflowDefinition` / coordinator remains the reusable workflow lifecycle; Hub `WorkDescriptor` / `CompletionToken` and process-group callbacks remain separate contracts. Do not translate among them without a concrete caller, stable contract, and executable adapter test. WebPage issue #123 remains open for this reconciliation.
+
+### Verification and limits
+
+- Exact-head .NET Tests #4581 passed the browser journey, all three test suites, and the Workshop repository-source integration lane.
+- Exact-head Pages artifact #123 passed build, artifact assembly, and CiAi contract validation. The deploy job was skipped; the public route has not been inspected live.
+- Exact-head Sith Policy #409 passed. The branch policy remains `development` + `master`; master was not modified.
+- No deployment, release, package publication, or branch promotion was performed.
+
+### Next work
+
+1. Complete the FSM_Execution host adapter only after the owner-defined Hub integration contract and a concrete workflow-shaped WebPage operation are proven.
+2. Resolve the canonical immutable Experience manifest/content path and consume Experience-owned artifacts rather than merely staging static browser content.
+3. Continue moving reusable GUI/Hub presentation into GUI while WebPage retains navigation, browser input, host configuration, and visitor journey adaptation.
