@@ -126,6 +126,10 @@ The public path should feel like one connected Workshop:
 
 **Idea → capability → behavior → composition → execution → manifestation → proof → something the visitor can build.**
 
+## WebPage publication evidence
+
+The WebPage **Pages Publication Observatory** is the host's publication-evidence instrument. It lets visitors inspect the exact Pages source revision, workflow run, staged payload digest, and Experiences source revision, then follow the separate CiAi, owner-authorization, deployment, and live-observation gates. It does not make a successful artifact build synonymous with publication, and it does not duplicate StoryBuilder's narrative canon or CiAi's policy authority.
+
 ## Current limitations
 
 This story describes the ecosystem's intended coherence, not a claim that every link in the chain is complete today. In particular:
