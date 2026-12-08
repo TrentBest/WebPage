@@ -19,5 +19,6 @@ public sealed class PagesPublicationObservatoryTests
         Assert.Contains("The exact run is the evidence source", page);
         Assert.Contains("window.location.origin", page);
         Assert.Contains("prefers-reduced-motion:reduce", page.Replace(" ", ""));
+        Assert.Contains("@media(min-width:1100px)and(min-height:780px)", page.Replace(" ", ""));
     }
 }
