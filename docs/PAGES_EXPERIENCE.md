@@ -24,6 +24,18 @@ A Pages link is navigation, not proof of a runtime integration. The site must no
 
 The workflow's successful artifact build proves that the static WebAssembly payload was assembled and validated. It does not prove that GitHub Pages settings are enabled, that the deployment succeeded, or that every host capability works.
 
+## Pages Publication Observatory
+
+The host exposes a dedicated **Pages Publication Observatory** at `/launch-control/index.html`, linked from the Workshop navigation and Ecosystem launchpad. It is a fixed-stage evidence instrument, not a generic deployment dashboard.
+
+- It reads the exact `build.json` record embedded in the Pages artifact and displays the source ref/SHA, workflow run, artifact kind, and Experiences source revision.
+- The Pages workflow computes `artifactPayloadSha256` over the sorted staged file paths and file bytes, excluding `build.json` itself because that record contains the digest. The scope is explicit in `artifactDigestScope`.
+- The observatory links to the CiAi repository/progress declarations and the exact workflow run, but it does not independently claim the reusable CiAi contract job passed.
+- Owner authorization, deployment, and live-route observation remain separate gates. The artifact never represents a skipped deploy as a successful publication.
+- The page reports the current browser origin as an observation of the page being served, not as proof of route parity or domain-wide health.
+
+The local development host normally has no generated `build.json`; the observatory says so rather than inventing a source revision or artifact hash.
+
 ## Azure Static Web Apps — legacy publication path
 
 The repository still contains the earlier Azure Static Web Apps workflow. It is separate from the GitHub Pages artifact path and currently has different publication conditions: pushes to `master` deploy the production site; development pushes whose commit message contains `[deploy-public]` publish through Azure's branch environment; and non-closed pull requests targeting `master` create or update Azure pull-request preview environments (the closed event removes that preview).
