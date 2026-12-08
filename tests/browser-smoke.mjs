@@ -732,6 +732,42 @@ try {
     throw new Error("Singularity Studios must label planning dimensions and unsupported production capabilities honestly.");
   }
 
+  // Independently prove the Skip path can continue through the authoritative gateway
+  // into the running Hub. The preceding journey deliberately used Replay before entry.
+  const skipEntryPage = await browser.newPage({ viewport: { width: 1440, height: 900 }, deviceScaleFactor: 1 });
+  await skipEntryPage.emulateMedia({ reducedMotion: "reduce" });
+  skipEntryPage.on("pageerror", error => browserErrors.push(error.message));
+  skipEntryPage.on("console", message => {
+    if (message.type() === "error") browserConsoleErrors.push(message.text());
+  });
+  await skipEntryPage.goto(baseUrl, { waitUntil: "domcontentloaded", timeout: 30_000 });
+  await skipEntryPage.locator(".entry-monolith-btn").waitFor({ state: "visible", timeout: 30_000 });
+  await skipEntryPage.getByRole("button", { name: /enter the singularity workshop/i }).click();
+  await skipEntryPage.getByText("IF AN IMAGE IS WORTH A THOUSAND WORDS...", { exact: true })
+    .waitFor({ state: "visible", timeout: 30_000 });
+  const independentSkip = skipEntryPage.getByRole("button", {
+    name: /skip the opening statements and continue to the workshop gateway/i
+  });
+  await independentSkip.waitFor({ state: "visible", timeout: 10_000 });
+  await independentSkip.click();
+  await skipEntryPage.locator(".enter-workshop").waitFor({ state: "visible", timeout: 15_000 });
+  await skipEntryPage.getByRole("button", { name: /enter the singularity workshop/i }).click();
+  await skipEntryPage.locator(".manifest-hub").waitFor({ state: "visible", timeout: 240_000 });
+  const skipEntryObservationToggle = skipEntryPage.getByRole("button", {
+    name: "RUNTIME OBSERVATION", exact: true
+  });
+  await skipEntryObservationToggle.waitFor({ state: "visible", timeout: 10_000 });
+  await skipEntryObservationToggle.click();
+  const skipEntryObservation = skipEntryPage.getByRole("complementary", {
+    name: "Live runtime observation snapshot"
+  });
+  await skipEntryObservation.getByText("RUNNING", { exact: true }).waitFor({ state: "visible", timeout: 30_000 });
+  await skipEntryObservation.getByText("Entry requested", { exact: true }).waitFor({ state: "visible" });
+  await skipEntryObservation.getByText("GUI populated", { exact: true }).waitFor({ state: "visible" });
+  await skipEntryObservation.getByText("Navigation ready", { exact: true }).waitFor({ state: "visible" });
+  await skipEntryPage.screenshot({ path: `${outputDir}/04-skip-to-running-hub.png`, fullPage: true });
+  await skipEntryPage.close();
+
   if (browserErrors.length > 0) {
     throw new Error(`Browser JavaScript errors detected:\n${browserErrors.join("\n")}`);
   }
