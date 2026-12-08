@@ -655,4 +655,20 @@ public sealed class IncrementalVersionTests
         Assert.Contains("ManifestSwitchPropagatesCancellationToHttpRequest", tests);
         Assert.Contains("ManifestSwitchTimesOutWhenManifestFetchExceedsConfiguredLimit", tests);
     }
+
+    [ArchitectureTest(0, 0, 220)] [Fact(DisplayName = "V0.0.220 — Pages_Publication_Observatory_Uses_Artifact_Bound_Evidence")]
+    public void V0_0_220PagesPublicationObservatoryUsesArtifactBoundEvidence()
+    {
+        var root = Path.GetFullPath(Path.Combine(AppContext.BaseDirectory, "..", "..", "..", ".."));
+        var page = File.ReadAllText(Path.Combine(root, "TheSingularityWorkshop", "wwwroot", "launch-control", "index.html"));
+        var tests = File.ReadAllText(Path.Combine(root, "SingularityHub.Tests", "PagesPublicationObservatoryTests.cs"));
+        var workflow = File.ReadAllText(Path.Combine(root, ".github", "workflows", "pages.yml"));
+
+        Assert.Contains("LaunchControlExplainsThePublicationEvidenceBoundary", tests);
+        Assert.Contains("artifactPayloadSha256", page);
+        Assert.Contains("artifactPayloadSha256", workflow);
+        Assert.Contains("NOT ATTESTED HERE", page);
+        Assert.Contains("deploy=true", page);
+    }
+
 }
