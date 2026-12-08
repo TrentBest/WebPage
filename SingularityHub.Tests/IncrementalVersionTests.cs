@@ -672,4 +672,18 @@ public sealed class IncrementalVersionTests
         Assert.Contains("@media(min-width:1100px)and(min-height:780px)", page.Replace(" ", ""));
     }
 
+
+    [ArchitectureTest(0, 0, 221)] [Fact(DisplayName = "V0.0.221 — WebPageLLM_Records_Current_Host_And_Migration_Boundaries")]
+    public void V0_0_221WebPageLlmRecordsCurrentHostAndMigrationBoundaries()
+    {
+        var root = Path.GetFullPath(Path.Combine(AppContext.BaseDirectory, "..", "..", "..", ".."));
+        var docs = File.ReadAllText(Path.Combine(root, "docs", "WebPageLLM.md"));
+
+        Assert.Contains("Pages Publication Observatory", docs);
+        Assert.Contains("33 ms WebPage PageFSM adapter remains transitional migration debt", docs);
+        Assert.Contains("repository-backed immutable Experience manifest/artifact resolution", docs);
+        Assert.Contains("workshop-front-door", docs);
+        Assert.Contains("The deploy job was skipped", docs);
+    }
+
 }
