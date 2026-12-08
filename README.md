@@ -14,6 +14,8 @@
 [![Sith Policy](assets/sith-policy.svg)](https://github.com/TrentBest/WebPage/actions/workflows/sith-policy.yml)
 
 **GitHub Pages artifact:** the actual Blazor WebAssembly host is built and validated through the [governed Pages workflow](.github/workflows/pages.yml). Pull requests and ordinary development pushes do not publish; publication requires a manual `deploy=true` dispatch on `development`. See the [Pages experience contract](docs/PAGES_EXPERIENCE.md). The public route is not considered verified until a separately authorized deployment succeeds and the live experience is inspected.
+**Pages Publication Observatory:** the candidate artifact includes [Launch Control](TheSingularityWorkshop/wwwroot/launch-control/index.html), which exposes the exact source revision and staged-payload SHA-256 while keeping CiAi validation, owner authorization, deployment, and live-route observation as separate evidence gates.
+
 > **Living GUI lens.** Trace this page’s claims to the responsible source, a visible manifestation where one exists, and executable evidence. This animated loop is an orientation illustration—not live runtime telemetry. The page must label implemented, illustrated, proposed, and unverified claims honestly.
 
 
