@@ -792,6 +792,18 @@ try {
   await skipEntryPage.screenshot({ path: `${outputDir}/04-skip-to-welcome-destination.png`, fullPage: true });
   await skipEntryPage.close();
 
+  // The publication instrument is independently navigable and honest when a
+  // local host has no generated Pages build record.
+  const launchControlPage = await browser.newPage({ viewport: { width: 1280, height: 800 }, deviceScaleFactor: 1 });
+  launchControlPage.on("pageerror", error => browserErrors.push(error.message));
+  await launchControlPage.goto(`${baseUrl}/launch-control/index.html`, { waitUntil: "domcontentloaded", timeout: 30_000 });
+  await launchControlPage.getByRole("heading", { name: /a candidate is not a destination/i }).waitFor({ state: "visible" });
+  await launchControlPage.getByText("CURRENT BROWSER ORIGIN", { exact: true }).waitFor({ state: "visible" });
+  await launchControlPage.getByText("CiAi contract", { exact: true }).waitFor({ state: "visible" });
+  await launchControlPage.locator("#record-state").getByText(/Build record unavailable/).waitFor({ state: "visible" });
+  await launchControlPage.getByRole("link", { name: "CIAI REPOSITORY CONTRACT ↗", exact: true }).waitFor({ state: "visible" });
+  await launchControlPage.close();
+
   if (browserErrors.length > 0) {
     throw new Error(`Browser JavaScript errors detected:\n${browserErrors.join("\n")}`);
   }
