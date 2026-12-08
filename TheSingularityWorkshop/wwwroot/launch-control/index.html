@@ -1,0 +1,117 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#050914">
+  <title>Pages Publication Observatory // The Singularity Workshop</title>
+  <style>
+    :root{color-scheme:dark;--ink:#eaf5ff;--muted:#8da5b8;--cyan:#61e8f2;--gold:#ffd27a;--violet:#c6a3ff;--line:rgba(97,232,242,.22);font-family:Inter,ui-sans-serif,system-ui,sans-serif}
+    *{box-sizing:border-box}body{margin:0;min-height:100vh;background:radial-gradient(ellipse at 50% -10%,rgba(36,105,151,.28),transparent 48%),radial-gradient(ellipse at 90% 80%,rgba(119,64,160,.12),transparent 38%),#050914;color:var(--ink)}
+    a{color:var(--cyan)}a:focus-visible,button:focus-visible{outline:3px solid var(--gold);outline-offset:4px}
+    .shell{width:min(1320px,100%);min-height:100vh;margin:auto;padding:clamp(1rem,3vw,2.6rem);display:flex;flex-direction:column;gap:1.5rem}
+    .topline{display:flex;align-items:center;justify-content:space-between;gap:1rem;flex-wrap:wrap;border-bottom:1px solid var(--line);padding-bottom:1rem}
+    .sig{font:800 .7rem/1.4 ui-monospace,monospace;letter-spacing:.2em;color:var(--cyan)}.back{font:700 .68rem ui-monospace,monospace;letter-spacing:.12em;text-decoration:none;border:1px solid var(--line);padding:.7rem .9rem;border-radius:3px}
+    .hero{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(240px,.7fr);gap:2rem;align-items:end;padding:clamp(1rem,3vw,2.5rem) 0}
+    .eyebrow{font:700 .65rem ui-monospace,monospace;letter-spacing:.2em;color:var(--gold)}h1{font-size:clamp(2.4rem,7vw,6rem);line-height:.88;letter-spacing:-.055em;margin:.9rem 0 1rem;max-width:900px}h1 em{font-style:normal;color:var(--cyan);text-shadow:0 0 36px rgba(97,232,242,.22)}
+    .lede{max-width:72ch;color:#b8c9d7;line-height:1.7;font-size:clamp(.95rem,1.4vw,1.12rem);margin:0}
+    .origin{border:1px solid var(--line);background:linear-gradient(145deg,rgba(12,34,49,.9),rgba(10,13,29,.9));padding:1.1rem;border-radius:8px;min-width:0}.origin small{display:block;color:var(--muted);font:700 .62rem ui-monospace,monospace;letter-spacing:.16em}.origin strong{display:block;margin:.5rem 0;color:var(--cyan);font:700 .9rem ui-monospace,monospace;overflow-wrap:anywhere}.origin p{margin:0;color:var(--muted);font-size:.78rem;line-height:1.5}
+    .rail{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:.65rem;position:relative}
+    .stage{position:relative;min-height:175px;padding:1rem .85rem;border:1px solid var(--line);background:linear-gradient(155deg,rgba(12,29,43,.92),rgba(7,12,26,.94));border-radius:7px;overflow:hidden}
+    .stage:before{content:"";position:absolute;inset:0 auto 0 0;width:2px;background:var(--cyan);opacity:.75}.stage.pending:before{background:var(--gold);opacity:.45}.stage .num{font:700 .62rem ui-monospace,monospace;letter-spacing:.15em;color:var(--muted)}.stage h2{font-size:.95rem;margin:1.2rem 0 .5rem;line-height:1.15}.stage p{font-size:.75rem;line-height:1.5;color:var(--muted);margin:0}.state{display:inline-flex;margin-top:1rem;padding:.35rem .5rem;border:1px solid var(--line);border-radius:2px;color:var(--cyan);font:800 .58rem ui-monospace,monospace;letter-spacing:.1em}.pending .state{color:var(--gold);border-color:rgba(255,210,122,.28)}
+    .evidence{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(280px,.9fr);gap:1rem}.panel{border:1px solid var(--line);background:rgba(7,14,28,.82);border-radius:8px;padding:clamp(1rem,2vw,1.5rem);min-width:0}.panel h2{font-size:1rem;letter-spacing:.08em;margin:0 0 1rem}.facts{display:grid;grid-template-columns:145px minmax(0,1fr);gap:.8rem 1rem;margin:0}.facts dt{color:var(--muted);font:700 .63rem ui-monospace,monospace;letter-spacing:.1em;text-transform:uppercase}.facts dd{margin:0;color:var(--ink);font: .78rem/1.5 ui-monospace,monospace;overflow-wrap:anywhere}.facts code{color:var(--cyan)}.links{display:flex;flex-wrap:wrap;gap:.7rem;margin-top:1.2rem}.links a{font:700 .65rem ui-monospace,monospace;letter-spacing:.08em;text-decoration:none;border:1px solid var(--line);padding:.65rem .8rem;border-radius:3px}
+    .truth{border-color:rgba(255,210,122,.3);background:linear-gradient(145deg,rgba(56,40,18,.24),rgba(7,14,28,.86))}.truth p{color:#c3d0dc;line-height:1.65;font-size:.82rem;margin:.5rem 0}.truth strong{color:var(--gold)}.foot{margin-top:auto;border-top:1px solid var(--line);padding-top:1rem;color:#71899c;font: .62rem/1.6 ui-monospace,monospace;letter-spacing:.04em}
+    @media(max-width:1000px){.rail{grid-template-columns:repeat(3,minmax(0,1fr))}.hero{grid-template-columns:1fr}.evidence{grid-template-columns:1fr}}
+    @media(max-width:600px){.rail{grid-template-columns:repeat(2,minmax(0,1fr))}.stage{min-height:150px;padding:.8rem}.stage h2{font-size:.85rem}.facts{grid-template-columns:1fr;gap:.25rem}.facts dd{margin-bottom:.65rem}.topline{align-items:flex-start}}
+    @media(prefers-reduced-motion:reduce){*,*::before,*::after{scroll-behavior:auto!important;animation:none!important;transition:none!important}}
+  </style>
+</head>
+<body>
+<main class="shell">
+  <div class="topline">
+    <div class="sig">✳ THE SINGULARITY WORKSHOP / PUBLICATION CONTROL</div>
+    <a class="back" href="../">← RETURN TO WORKSHOP</a>
+  </div>
+  <header class="hero">
+    <div>
+      <div class="eyebrow">PAGES PUBLICATION OBSERVATORY / LAUNCH CONTROL</div>
+      <h1>A candidate is not<br><em>a destination.</em></h1>
+      <p class="lede">Follow one exact WebPage revision through host validation, artifact identity, policy, authorization, deployment, and live observation. Every gate has its own proof. A green build is not a published experience.</p>
+    </div>
+    <aside class="origin">
+      <small>CURRENT BROWSER ORIGIN</small>
+      <strong id="current-origin">Observing this host…</strong>
+      <p>This page reports the origin currently serving this observatory. It does not infer that another route, host, or domain integration is healthy.</p>
+    </aside>
+  </header>
+  <section class="rail" aria-label="Publication evidence stages">
+    <article class="stage"><span class="num">01 / SOURCE</span><h2>Revision locked</h2><p>Exact branch and commit identity for this candidate.</p><span class="state" id="source-state">AWAITING RECORD</span></article>
+    <article class="stage"><span class="num">02 / VALIDATION</span><h2>Host + tests</h2><p>Inspect the exact workflow run for build, tests, and browser proof.</p><span class="state" id="validation-state">RUN EVIDENCE</span></article>
+    <article class="stage"><span class="num">03 / ARTIFACT</span><h2>Payload sealed</h2><p>SHA-256 over staged files, excluding the self-referential build record.</p><span class="state" id="artifact-state">AWAITING RECORD</span></article>
+    <article class="stage pending"><span class="num">04 / POLICY</span><h2>CiAi contract</h2><p>Repository and progress declarations are validated by a separate gate.</p><span class="state">INSPECT RUN</span></article>
+    <article class="stage pending"><span class="num">05 / AUTHORITY</span><h2>Owner authorization</h2><p>Publication requires a manual development dispatch with deploy=true.</p><span class="state">SEPARATE APPROVAL</span></article>
+    <article class="stage pending"><span class="num">06 / PUBLICATION</span><h2>Deploy + observe</h2><p>Deployment and live-route inspection are distinct from artifact creation.</p><span class="state">NOT ATTESTED HERE</span></article>
+  </section>
+  <section class="evidence">
+    <article class="panel">
+      <h2>EXACT CANDIDATE EVIDENCE</h2>
+      <dl class="facts">
+        <dt>Source revision</dt><dd id="source-sha">Artifact record unavailable</dd>
+        <dt>Source ref</dt><dd id="source-ref">—</dd>
+        <dt>Workflow run</dt><dd id="workflow-run">—</dd>
+        <dt>Artifact kind</dt><dd id="artifact-kind">—</dd>
+        <dt>Payload SHA-256</dt><dd id="artifact-sha">—</dd>
+        <dt>Experiences source</dt><dd id="experiences-sha">—</dd>
+      </dl>
+      <div class="links">
+        <a id="run-link" href="https://github.com/TrentBest/WebPage/actions" target="_blank" rel="noopener noreferrer">INSPECT WORKFLOW RUN ↗</a>
+        <a href="../repository.json">CIAI REPOSITORY CONTRACT ↗</a>
+        <a href="../progress.json">WORKSTREAM DECLARATION ↗</a>
+      </div>
+    </article>
+    <aside class="panel truth">
+      <h2>THE PUBLICATION BOUNDARY</h2>
+      <p><strong>Artifact validation:</strong> this record exists only in a successfully assembled Pages artifact. The exact run is the evidence source for the build and test gates.</p>
+      <p><strong>CiAi policy:</strong> inspect the linked run; this artifact does not independently attest the reusable contract job's result.</p>
+      <p><strong>Authorization:</strong> no publication is implied. The workflow requires an explicit owner-authorized manual dispatch with <code>deploy=true</code>.</p>
+      <p><strong>Deployment + live route:</strong> neither is certified by the build record. A person must inspect the published destination and verify the actual experience.</p>
+      <p id="record-state" role="status" aria-live="polite">Loading exact artifact provenance…</p>
+    </aside>
+  </section>
+  <footer class="foot">EVIDENCE CLASS: BUILD-ARTIFACT PROVENANCE + CURRENT-ORIGIN OBSERVATION · NOT A DOMAIN-WIDE HEALTH CHECK · STORYBUILDER OWNS NARRATIVE CONTINUITY; WEBPAGE OWNS THIS BROWSER-HOST INSTRUMENT</footer>
+</main>
+<script>
+  const origin = document.getElementById("current-origin");
+  origin.textContent = window.location.origin;
+  const setText = (id, value) => { document.getElementById(id).textContent = value ?? "NOT RECORDED"; };
+  async function loadCandidate() {
+    try {
+      const response = await fetch("../build.json", { cache: "no-store" });
+      if (!response.ok) throw new Error("Build record unavailable");
+      const record = await response.json();
+      if (record.schema !== "webpage.pages-build.v1" || !/^[a-f0-9]{40}$/i.test(record.sourceSha ?? "") ||
+          !/^[a-f0-9]{64}$/i.test(record.artifactPayloadSha256 ?? "")) {
+        throw new Error("Build record is incomplete or has an unsupported schema");
+      }
+      setText("source-sha", record.sourceSha);
+      setText("source-ref", record.sourceRef);
+      setText("workflow-run", "Run " + record.runId + " · attempt " + record.runAttempt);
+      setText("artifact-kind", record.artifactKind);
+      setText("artifact-sha", record.artifactPayloadSha256);
+      const experience = (record.externalExperienceSources || []).find(item =>
+        item.repository === "TrentBest/TheSingularityWorkshop.Experiences");
+      setText("experiences-sha", experience?.sha ?? "NOT INCLUDED");
+      const runLink = document.getElementById("run-link");
+      if (record.runUrl) runLink.href = record.runUrl;
+      setText("source-state", "RECORDED");
+      setText("validation-state", "RUN " + record.runId);
+      setText("artifact-state", "SHA-256 VERIFIED");
+      setText("record-state", "Exact candidate provenance loaded. Policy, authorization, deployment, and route observation remain separate gates.");
+    } catch (error) {
+      setText("record-state", error.message + ". This is expected on a local host without a Pages build record.");
+    }
+  }
+  loadCandidate();
+</script>
+</body>
+</html>
