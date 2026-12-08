@@ -669,6 +669,7 @@ public sealed class IncrementalVersionTests
         Assert.Contains("artifactPayloadSha256", workflow);
         Assert.Contains("NOT ATTESTED HERE", page);
         Assert.Contains("deploy=true", page);
+        Assert.Contains("@media(min-width:1100px)and(min-height:780px)", page.Replace(" ", ""));
     }
 
 }
