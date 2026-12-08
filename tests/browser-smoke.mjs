@@ -779,7 +779,17 @@ try {
   await skipEntryObservation.getByText("Entry requested", { exact: true }).waitFor({ state: "visible" });
   await skipEntryObservation.getByText("GUI populated", { exact: true }).waitFor({ state: "visible" });
   await skipEntryObservation.getByText("Navigation ready", { exact: true }).waitFor({ state: "visible" });
-  await skipEntryPage.screenshot({ path: `${outputDir}/04-skip-to-running-hub.png`, fullPage: true });
+
+  // Prove the visitor can move from the successful Skip path into a real
+  // manifest-backed destination, not merely reach the running shell.
+  const welcomeDestination = skipEntryPage.getByRole("link", { name: "Welcome", exact: true });
+  await welcomeDestination.waitFor({ state: "visible", timeout: 10_000 });
+  await welcomeDestination.click();
+  await skipEntryPage.getByRole("heading", { name: "Welcome, friend.", exact: true })
+    .waitFor({ state: "visible", timeout: 15_000 });
+  await skipEntryPage.locator(".workshop-floorplan .workshop-map").waitFor({ state: "visible", timeout: 10_000 });
+  await skipEntryPage.locator(".workshop-floorplan .room-inspector").waitFor({ state: "visible", timeout: 10_000 });
+  await skipEntryPage.screenshot({ path: `${outputDir}/04-skip-to-welcome-destination.png`, fullPage: true });
   await skipEntryPage.close();
 
   if (browserErrors.length > 0) {
