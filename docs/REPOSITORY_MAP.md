@@ -40,6 +40,9 @@ The repository is intentionally split by responsibility. When code appears to du
 | SingularityHub.Tests | Cross-cutting architecture and integration tests | Executable architectural evidence |
 | docs/ | Architecture, theory, usage and handoff documentation | Keep current/direction/future explicit |
 
+
+The canonical Experience authoring and host-independent manifest/artifact contracts live in [TheSingularityWorkshop.Experiences](https://github.com/TrentBest/TheSingularityWorkshop.Experiences). This repository's local `Experiences/` directory contains solution-native test projects and browser-verification support; it is not the authoritative Experience domain repository. WebPage consumes/stages selected Experience artifacts and owns browser hosting, navigation, and presentation only.
+
 ## Dependency direction
 
 The important direction is:
