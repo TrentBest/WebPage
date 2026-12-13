@@ -6,6 +6,19 @@
 
 This is the active release ledger for the browser host. A green build is necessary, not sufficient: the browser must demonstrate the promised behavior and architecture boundaries.
 
+## Latest cumulative checkpoint — 2026-12-12 (authoritative)
+
+The following evidence supersedes the earlier checkpoint entries below for the current `development` candidate:
+
+- **Candidate:** [`214bc329b7bcdb439cae35a6615dd47c9e7ed803`](https://github.com/TrentBest/WebPage/commit/214bc329b7bcdb439cae35a6615dd47c9e7ed803). This cumulative candidate includes the catalog-source corrections in [`c6b2e17`](https://github.com/TrentBest/WebPage/commit/c6b2e175b163f543695037fc6d6f8c4f7d06f675), the NuGet publisher-profile snapshot and historical-version caveat in [`b7ae22f`](https://github.com/TrentBest/WebPage/commit/b7ae22f190f4392beb77ed70fde5312790105d57), and the Experiences/WebPage ownership boundary refinement in [`b6758d1`](https://github.com/TrentBest/WebPage/commit/b6758d1b110062fd6b079411c5c25a6b2c1b17a5) and [`214bc32`](https://github.com/TrentBest/WebPage/commit/214bc329b7bcdb439cae35a6615dd47c9e7ed803).
+- **.NET, browser, and source integration:** [run 49037750384](https://github.com/TrentBest/WebPage/actions/runs/49037750384) passed both jobs. The browser-host job passed restore/build, Playwright host journey, SingularityHub tests, LivingGui Experience tests, and Pong Experience tests. The source-integration job passed the 15-repository checkout/build lane, Singularity City owner-contract checks, Physics coordinate-adapter tests, Singularity Studios stage-plan regeneration/verification, live Renderer source smoke, and City rendering proof upload.
+- **Pages artifact:** [run 49037750616](https://github.com/TrentBest/WebPage/actions/runs/49037750616) passed Experience staging and tests, Blazor WebAssembly publish, source-provenance assembly, artifact upload, and CiAi validation of the immutable source pin, canonical repository manifest, weighted progress declaration, and exact-commit AgentOnboarding admission contract. The uploaded `github-pages` artifact is 16,482,446 bytes with SHA-256 digest `a03e920aac496191514e620f419484669ef98cc325e76e52f23cfea507386668`. The `deploy` job was **skipped**; this is a validated artifact, not a deployment or live-route verification.
+- **Sith Policy:** [run 49037750393](https://github.com/TrentBest/WebPage/actions/runs/49037750393) passed.
+- **Branch policy:** the current branch search returned exactly `development` and `master`; `master` remains untouched.
+- **Ownership truth:** WebPage stages the Experiences Observatory artifact and owns browser hosting/navigation/presentation. Experiences owns Experience behavior and its lifecycle contract. The intended chain is MicroBundleRepository artifact → FSM_COS composition → FSM_API execution → host presentation, but the Living GUI execution/lifecycle extraction remains open under [Experiences #8](https://github.com/TrentBest/TheSingularityWorkshop.Experiences/issues/8). The passing CI validates current compatibility behavior; it does not close that architectural gap.
+- **Coordination:** StoryBuilder remains the owner of narrative canon/continuity; WebPage remains the owner of browser hosting, visitor navigation, and artifact provenance. Holiday Sudoku remains the first featured playable Experience at `/experiences/observatory/sudoku/`.
+- **Authorization:** no deployment, merge, release, package publication, or branch deletion was performed.
+
 ## Current baseline
 
 - **Integration branch:** `development`; the repository currently has exactly the permitted `development` and `master` branches. `master` remains untouched.
