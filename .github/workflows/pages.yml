@@ -281,7 +281,7 @@ jobs:
       ciai-ref: e46c2b22676fcf0f04e6b832931d4f5ae4d92509
 
   deploy:
-    if: github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/development' && inputs.deploy == true
+    if: github.ref == 'refs/heads/development' && (github.event_name == 'push' || (github.event_name == 'workflow_dispatch' && inputs.deploy == true))
     needs: [build, ciai-repository-contract]
     permissions:
       pages: write
