@@ -27,11 +27,15 @@ jobs:
     timeout-minutes: 25
     permissions:
       contents: read
+      pages: read
     steps:
       - name: Check out the exact source revision
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
         with:
           persist-credentials: false
+
+      - name: Configure GitHub Pages
+        uses: actions/configure-pages@983d7736d9b0ae728b81ab479565c72886d7745b
 
       - name: Check out Experiences Observatory source
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
