@@ -60,12 +60,12 @@ jobs:
 
       - name: Test the WebPage host and bundled Experiences
         run: |
-          dotnet test SingularityHub.Tests/SingularityHub.Tests.csproj --configuration Release
+          dotnet test SingularityHub.Tests/SingularityHub.Tests.csproj --configuration Release -p:WorkshopUseExperiencesSources=true
           dotnet test Experiences/LivingGuiExperience.Tests/LivingGuiExperience.Tests.csproj --configuration Release
           dotnet test Experiences/PongExperience.Tests/PongExperience.Tests.csproj --configuration Release
 
       - name: Publish the actual Blazor WebAssembly host
-        run: dotnet publish TheSingularityWorkshop/TheSingularityWorkshop.csproj --configuration Release --output _publish
+        run: dotnet publish TheSingularityWorkshop/TheSingularityWorkshop.csproj --configuration Release -p:WorkshopUseExperiencesSources=true --output _publish
 
       - name: Assemble GitHub Pages artifact and embed source provenance
         shell: bash
@@ -253,6 +253,8 @@ jobs:
           require_file _site/experiences/observatory/sudoku/index.html
           require_file _site/launch-control/index.html
           require_file _site/experiences/observatory/sudoku/seasonal-calendar.mjs
+          require_file _site/experiences/observatory/sudoku/domain/index.html
+          require_contains _site/experiences/observatory/sudoku/domain/index.html 'INITIALIZING THE EXPERIENCES LOGICPUZZLES DOMAIN'
           require_file _site/_framework/blazor.webassembly.js
           test -d _site/_framework || { echo "::error::Blazor WebAssembly framework directory is missing"; exit 1; }
           find _site/_framework -maxdepth 1 -type f -printf '%f\\n' | sort

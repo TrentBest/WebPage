@@ -12,13 +12,14 @@ The visitor path is:
 
 | Concern | Owner | Current boundary |
 |---|---|---|
-| Sudoku rules, variants, uniqueness, player entries, candidates, pencil marks, deductions | [Experiences / LogicPuzzles](https://github.com/TrentBest/TheSingularityWorkshop.Experiences/tree/development/experiences/LogicPuzzles) | Host-independent C# domain |
+| Sudoku rules, variants, uniqueness, player entries, candidates, pencil marks, deductions | [Experiences / LogicPuzzles](https://github.com/TrentBest/TheSingularityWorkshop.Experiences/tree/development/src/LogicPuzzles) | Host-independent C# domain |
+| C# domain adapter, browser route, and presentation projection | WebPage | Thin adapter over the Experiences source project; no duplicated solver |
 | Seasonal skins and browser manifestation | Experiences | Authored in `docs/site/sudoku` |
 | Semantic symbol-group update adapter | Experiences + FSM_API | Integer-backed FSM_API adapter; host owns elapsed time and processing-group ticks |
 | Story canon, clue authorship, chronology, provenance | StoryBuilder | No StoryBuilder runtime dependency for Sudoku |
 | Browser hosting, launchpad, visitor navigation, Pages artifact | WebPage | Stages the Experiences-owned Observatory as static host content |
 
-WebPage does not implement Sudoku rules and does not claim ownership of the game. It consumes the Experience's static Observatory site at build time.
+WebPage does not implement Sudoku rules and does not claim ownership of the game. It consumes the static Observatory site at build time and, in the companion Domain Lab route, references the Experiences C# LogicPuzzles project directly. The adapter maps domain snapshots and immutable deduction history into browser presentation records; candidate calculation and deduction selection remain in Experiences.
 
 ## Host integration
 
@@ -32,11 +33,12 @@ The WebPage artifact therefore serves:
 
 - Observatory home: `/experiences/observatory/`
 - Holiday Sudoku: `/experiences/observatory/sudoku/`
+- C# Domain Lab: `/experiences/observatory/sudoku/domain/`
 - Other Observatory destinations and their relative assets under the same host path
 
 Holiday Sudoku is discoverable from the persistent Workshop navigation, appears first in the manifest-backed Singularity Laboratory gallery, and leads the WebPage Ecosystem launchpad's working-demo sequence. The gallery embeds the same-origin static Experience; it does not iframe a separately deployed site or depend on the Experiences repository's Pages deployment.
 
-The staging script applies the shared Jazz Hands signature to every copied HTML page and adds a compact host-provenance footer to Sudoku. It gives visitors a direct return link to the Workshop and names the exact Experiences source revision used for the copy. The WebPage root's Page Provenance panel also records that revision in `build.json` under `externalExperienceSources`. This prevents a WebPage artifact from silently claiming to represent whatever happens to be on the Experiences branch later.
+The staging script applies the shared Jazz Hands signature to every copied HTML page, adds a compact host-provenance footer to Sudoku, and restores a WebPage-owned Blazor bootstrap shell at `sudoku/domain/index.html` after replacing the staged Observatory directory. Its relative base path works under the `/WebPage/` Pages prefix and the local root host. It gives visitors a direct return link to the Workshop and names the exact Experiences source revision used for the copy. The WebPage root's Page Provenance panel also records that revision in `build.json` under `externalExperienceSources`. This prevents a WebPage artifact from silently claiming to represent whatever happens to be on the Experiences branch later.
 
 The staging destination is isolated at `wwwroot/experiences/observatory`. The script verifies that the pre-existing Soldier Field `index.html` has the same SHA-256 before and after staging, and the Pages artifact must still contain `experiences/soldier-field/index.html`.
 
@@ -52,11 +54,11 @@ The ordinary test workflow stages the same Experiences `development` source and 
 
 ## Domain and integration evidence boundaries
 
-The C# domain in `src/LogicPuzzles` is independent of the browser host. It includes validated puzzle definitions, deterministic Sudoku-preserving variants, bounded solution counting/uniqueness checks, player-entry rules, candidate calculation, pencil marks, and an initial explainable deduction capability for naked and hidden singles.
+The C# domain in `src/LogicPuzzles` is independent of the browser host. It includes validated puzzle definitions, deterministic Sudoku-preserving variants, bounded solution counting/uniqueness checks, player-entry rules, candidate calculation, pencil marks, and an initial explainable deduction capability for naked and hidden singles. The WebPage Domain Lab consumes `SudokuPuzzleDefinition` and `SudokuDeductionSession` from that project. Its deterministic variant, board values, next-deduction explanation, and immutable before/after history all come from the C# domain.
 
 The optional adapter in `src/LogicPuzzles.FsmApi` maps semantic symbol-group progression to FSM_API's integer-backed nine-state cycle. The host supplies elapsed time and owns processing-group ticks; the adapter creates no timer or scheduler.
 
-The browser page currently runs its own presentation cycle. **It is not yet an end-to-end browser-to-.NET domain or FSM_API execution bridge.** The page says this explicitly. The C# domain and adapter have their own tests; a passing test does not imply the browser is calling those implementations.
+The primary Holiday Sudoku board still runs its own JavaScript presentation and player-entry logic; it is not yet bound to the C# domain's `SudokuGame` state. The companion Domain Lab is an actual browser-to-.NET domain integration: its board snapshot, one-step deduction, and history are read from `SudokuDeductionSession`, and its controls call only snapshot/apply/reset operations. It does not claim a complete solver or FSM_API-driven board interaction. The distinction is visible in the UI and tested in the browser smoke workflow.
 
 Known gaps remain visible in the Experiences owner documentation: complete solver/search, hint policy, elimination history, difficulty metadata, and persistent browser notes are not complete. The emoji artwork is prototype presentation, not commissioned art or audio.
 
@@ -72,8 +74,8 @@ The winter overture is a game-specific invitation beneath the shared Observatory
 ## Verification and publication
 
 The WebPage artifact must pass:
-1. WebPage build and host tests.
-2. Playwright Holiday Sudoku smoke verification against the locally hosted static route.
+1. WebPage build and host tests with `WorkshopUseExperiencesSources=true`, which compiles against the exact Experiences development checkout.
+2. Playwright verification of the static Holiday Sudoku route and the C# Domain Lab route, including non-mutating deduction lookup, one-step application, immutable history, and reset.
 3. Artifact checks for the Observatory home, Sudoku page, seasonal calendar module, and source-provenance record.
 4. CiAi repository/progress contract validation.
 

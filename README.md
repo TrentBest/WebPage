@@ -46,7 +46,7 @@ WebPage is meant to prove the Workshop's reusable technology—not absorb it. Th
 
 **The guiding rule: manifest and configuration describe the request; FSM_COS composes; WebPage manifests the result.**
 
-The first featured playable Experience is [Holiday Sudoku](https://github.com/TrentBest/TheSingularityWorkshop.Experiences/tree/development/docs/site/sudoku). WebPage stages the Experiences Observatory into its own Pages artifact at `/experiences/observatory/`, with the puzzle at `/experiences/observatory/sudoku/`. Experiences owns the puzzle domain; WebPage owns the browser host and visitor path. The artifact records the exact Experiences source revision. The public route remains unpublished until a separately authorized Pages deployment.
+The first featured playable Experience is [Holiday Sudoku](https://github.com/TrentBest/TheSingularityWorkshop.Experiences/tree/development/docs/site/sudoku). WebPage stages the Experiences Observatory into its own Pages artifact at `/experiences/observatory/`, with the puzzle at `/experiences/observatory/sudoku/`. The companion `/experiences/observatory/sudoku/domain/` route is a Blazor Domain Lab that consumes the Experiences-owned C# LogicPuzzles project and presents a deterministic puzzle variant, explainable one-step deductions, and immutable history. The main playable browser board remains a separate JavaScript presentation prototype; the two are not yet one shared session. Experiences owns puzzle rules and deduction semantics; WebPage owns the adapter, host route, and visitor path. The artifact records the exact Experiences source revision. The public route remains unpublished until a separately authorized Pages deployment.
 
 ## 🟣 02 — How to read this repository
 
@@ -116,8 +116,10 @@ This is the shortest local path to the browser-host proof. It assumes the [.NET 
 git clone https://github.com/TrentBest/WebPage.git
 cd WebPage
 git switch development
-dotnet restore TheSingularityWorkshop/TheSingularityWorkshop.csproj
-dotnet run --project TheSingularityWorkshop/TheSingularityWorkshop.csproj
+git clone https://github.com/TrentBest/TheSingularityWorkshop.Experiences.git ../ExperiencesSource
+bash scripts/stage-experiences-site.sh
+dotnet restore TheSingularityWorkshop/TheSingularityWorkshop.csproj -p:WorkshopUseExperiencesSources=true
+dotnet run --project TheSingularityWorkshop/TheSingularityWorkshop.csproj -p:WorkshopUseExperiencesSources=true
 ```
 
 Open the local URL printed by the ASP.NET Core host. The verified opening journey is **gateway → Workshop moniker → `WELCOME` hub**. The automated Chromium smoke test follows that same path in [GitHub Actions](https://github.com/TrentBest/WebPage/actions/workflows/dotnet-tests.yml); its screenshots are retained with the run's test-results artifact.
@@ -176,9 +178,9 @@ When a capability becomes reusable, move its implementation and authoritative do
 ## Build and verify
 
 ```bash
-dotnet restore TheSingularityWorkshop/TheSingularityWorkshop.csproj
-dotnet build TheSingularityWorkshop/TheSingularityWorkshop.csproj --no-restore
-dotnet test SingularityHub.Tests/SingularityHub.Tests.csproj
+dotnet restore TheSingularityWorkshop/TheSingularityWorkshop.csproj -p:WorkshopUseExperiencesSources=true
+dotnet build TheSingularityWorkshop/TheSingularityWorkshop.csproj --no-restore -p:WorkshopUseExperiencesSources=true
+dotnet test SingularityHub.Tests/SingularityHub.Tests.csproj -p:WorkshopUseExperiencesSources=true
 dotnet test Experiences/LivingGuiExperience.Tests/LivingGuiExperience.Tests.csproj
 dotnet test Experiences/PongExperience.Tests/PongExperience.Tests.csproj
 ```

@@ -78,7 +78,50 @@ try {
     throw new Error(`Browser runtime errors: ${pageErrors.join("; ")}`);
   }
 
-  console.log("Holiday Sudoku host smoke passed: route, 81-cell board, seasonal skins, source provenance, and player entry.");
+  const domainUrl = new URL("experiences/observatory/sudoku/domain/", root).toString();
+  const domainResponse = await page.goto(domainUrl, { waitUntil: "networkidle" });
+  if (!domainResponse?.ok()) {
+    throw new Error(`Sudoku Domain Lab returned HTTP ${domainResponse?.status() ?? "no response"}.`);
+  }
+
+  await page.locator("#sudoku-domain-board .domain-cell").first().waitFor();
+  const domainCells = page.locator("#sudoku-domain-board .domain-cell");
+  if (await domainCells.count() !== 81) {
+    throw new Error(`Expected 81 C# domain cells, found ${await domainCells.count()}.`);
+  }
+
+  const readFilledCount = async () =>
+    Number.parseInt(await page.locator("#sudoku-domain-filled-count").innerText(), 10);
+  const initialFilled = await readFilledCount();
+  const initialValues = await domainCells.evaluateAll(cells => cells.map(cell => cell.dataset.value));
+  if (!(await page.locator("#sudoku-domain-explanation").innerText()).trim()) {
+    throw new Error("The C# domain did not provide a deduction explanation.");
+  }
+
+  await page.locator("#sudoku-domain-find").click();
+  const afterFindValues = await domainCells.evaluateAll(cells => cells.map(cell => cell.dataset.value));
+  if (initialValues.join(",") !== afterFindValues.join(",")) {
+    throw new Error("Finding the next deduction mutated the C# domain board.");
+  }
+
+  await page.locator("#sudoku-domain-apply").click();
+  if (await page.locator("#sudoku-domain-history li").count() !== 1) {
+    throw new Error("Applying one deduction did not record exactly one domain history step.");
+  }
+  if (await readFilledCount() !== initialFilled + 1) {
+    throw new Error("Applying one deduction did not fill exactly one domain cell.");
+  }
+
+  await page.locator("#sudoku-domain-reset").click();
+  if (await readFilledCount() !== initialFilled ||
+      await page.locator("#sudoku-domain-history li").count() !== 0) {
+    throw new Error("Reset did not restore the original domain puzzle and clear its history.");
+  }
+  if (pageErrors.length) {
+    throw new Error(`Browser runtime errors: ${pageErrors.join("; ")}`);
+  }
+
+  console.log("Holiday Sudoku host smoke passed: static puzzle, C# domain route, one-step deduction history, reset, and source provenance.");
 } finally {
   await browser.close();
 }

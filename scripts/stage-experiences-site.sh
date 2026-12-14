@@ -4,6 +4,7 @@ set -euo pipefail
 source_dir="${EXPERIENCES_SOURCE_DIR:-ExperiencesSource}"
 destination="${WEBPAGE_EXPERIENCES_DESTINATION:-TheSingularityWorkshop/wwwroot/experiences/observatory}"
 site_source="$source_dir/docs/site"
+domain_shell_source="TheSingularityWorkshop/wwwroot/hosted-routes/sudoku-domain/index.html"
 source_sha="$(git -C "$source_dir" rev-parse HEAD)"
 expected_destination="TheSingularityWorkshop/wwwroot/experiences/observatory"
 if [[ "$destination" != "$expected_destination" ]]; then
@@ -16,9 +17,12 @@ soldier_field_sha_before="$(sha256sum "$soldier_field_index" | cut -d ' ' -f1)"
 
 test -s "$site_source/index.html"
 test -s "$site_source/sudoku/index.html"
+test -s "$domain_shell_source"
 rm -rf "$destination"
 mkdir -p "$destination"
 cp -R "$site_source/." "$destination/"
+mkdir -p "$destination/sudoku/domain"
+cp "$domain_shell_source" "$destination/sudoku/domain/index.html"
 
 python3 - "$destination" "$source_sha" <<'PY'
 from pathlib import Path
@@ -79,6 +83,7 @@ if 'id="webpage-experience-provenance"' not in sudoku.read_text(encoding="utf-8"
 print(f"Staged {len(pages)} Experiences Observatory HTML pages from {source_sha}.", file=sys.stderr)
 PY
 
+test -s "$destination/sudoku/domain/index.html"
 soldier_field_sha_after="$(sha256sum "$soldier_field_index" | cut -d ' ' -f1)"
 if [[ "$soldier_field_sha_before" != "$soldier_field_sha_after" ]]; then
   echo "Staging modified the pre-existing Soldier Field Experience." >&2
