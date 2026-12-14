@@ -42,6 +42,8 @@
                     {
                         @for (var column = 0; column < 9; column++)
                         {
+                            var selectedRow = row;
+                            var selectedColumn = column;
                             var index = row * 9 + column;
                             var value = _state.Values[index];
                             var isGiven = _state.Givens[index] != 0;
@@ -55,7 +57,7 @@
                                     data-value="@value"
                                     aria-label="@CellLabel(row, column, value, isGiven, marks, isConflict)"
                                     aria-pressed="@(index == _selectedIndex)"
-                                    @onclick="() => SelectCell(row, column)">
+                                    @onclick="() => SelectCell(selectedRow, selectedColumn)">
                                 @if (value != 0)
                                 {
                                     <span>@value</span>
@@ -83,7 +85,8 @@
                 <div class="player-keypad" aria-label="Enter a Sudoku symbol">
                     @for (var symbol = 1; symbol <= 9; symbol++)
                     {
-                        <button type="button" class="player-key" @onclick="() => EnterSymbol(symbol)">@symbol</button>
+                        var selectedSymbol = symbol;
+                        <button type="button" class="player-key" @onclick="() => EnterSymbol(selectedSymbol)">@selectedSymbol</button>
                     }
                 </div>
                 <p id="sudoku-player-status" class="player-status" role="status" aria-live="polite">@_status</p>
