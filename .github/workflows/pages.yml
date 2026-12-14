@@ -265,6 +265,8 @@ jobs:
           require_file _site/experiences/observatory/sudoku/seasonal-calendar.mjs
           require_file _site/experiences/observatory/sudoku/domain/index.html
           require_contains _site/experiences/observatory/sudoku/domain/index.html 'INITIALIZING THE EXPERIENCES LOGICPUZZLES DOMAIN'
+          require_file _site/experiences/observatory/sudoku/play/index.html
+          require_contains _site/experiences/observatory/sudoku/play/index.html 'INITIALIZING THE DOMAIN-BACKED HOLIDAY SUDOKU SESSION'
           require_file _site/_framework/blazor.webassembly.js
           test -d _site/_framework || { echo "::error::Blazor WebAssembly framework directory is missing"; exit 1; }
           find _site/_framework -maxdepth 1 -type f -printf '%f\\n' | sort
