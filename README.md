@@ -116,7 +116,7 @@ This is the shortest local path to the browser-host proof. It assumes the [.NET 
 git clone https://github.com/TrentBest/WebPage.git
 cd WebPage
 git switch development
-git clone https://github.com/TrentBest/TheSingularityWorkshop.Experiences.git ../ExperiencesSource
+git clone --branch development --single-branch https://github.com/TrentBest/TheSingularityWorkshop.Experiences.git ../ExperiencesSource
 bash scripts/stage-experiences-site.sh
 dotnet restore TheSingularityWorkshop/TheSingularityWorkshop.csproj -p:WorkshopUseExperiencesSources=true
 dotnet run --project TheSingularityWorkshop/TheSingularityWorkshop.csproj -p:WorkshopUseExperiencesSources=true
