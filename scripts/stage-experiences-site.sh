@@ -54,6 +54,16 @@ for page in pages:
 
 sudoku = root / "sudoku/index.html"
 html = sudoku.read_text(encoding="utf-8")
+launch = '<a class="button primary" id="webpage-sudoku-domain-play" href="./play">Play the domain-backed game ↗</a>'
+domain_link = '<a class="button primary" id="webpage-sudoku-domain-lab" href="./domain/">Open the C# Domain Lab ↗</a>'
+if 'id="webpage-sudoku-domain-play"' not in html:
+    if domain_link not in html:
+        raise SystemExit("Holiday Sudoku is missing its expected Domain Lab handoff.")
+    html = html.replace(domain_link, launch + domain_link, 1)
+preview_truth = "The board above is the seasonal browser showcase. Its JavaScript interaction remains a presentation prototype; choose Play the domain-backed game to enter the live Experiences C# player session. The Domain Lab exposes explainable deductions and immutable step history."
+old_truth = "The Experiences C# domain keeps legal candidates, player pencil marks, and solver deductions separate. Its explainable techniques include naked and hidden singles, and its deduction session records immutable before/after board states. The primary board here remains a JavaScript presentation prototype; it does not yet share its player-entry state with the C# domain. The companion WebPage Domain Lab uses the actual C# <code>SudokuPuzzleDefinition</code> and <code>SudokuDeductionSession</code> on a deterministic variant, with each displayed deduction and history entry projected from the domain."
+if old_truth in html:
+    html = html.replace(old_truth, preview_truth, 1)
 if 'id="webpage-experience-provenance"' not in html:
     provenance_style = """<style id="webpage-experience-provenance-style">
 #webpage-experience-provenance{display:block;margin-top:10px;padding:8px 10px;border:1px solid #8de5bd55;border-radius:8px;color:#aab8d0;font:10px/1.5 ui-monospace,Consolas,monospace}
@@ -79,6 +89,8 @@ for page in pages:
 
 if 'id="webpage-experience-provenance"' not in sudoku.read_text(encoding="utf-8"):
     raise SystemExit("Holiday Sudoku is missing its exact-source host provenance.")
+if 'id="webpage-sudoku-domain-play"' not in sudoku.read_text(encoding="utf-8"):
+    raise SystemExit("Holiday Sudoku is missing its domain-backed player handoff.")
 
 print(f"Staged {len(pages)} Experiences Observatory HTML pages from {source_sha}.", file=sys.stderr)
 PY
