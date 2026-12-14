@@ -38,7 +38,7 @@ WebPage -> FSM_API, FSM_COS, MicroBundleDomain, GUI.Blazor, optional capability 
 
 WebPage owns browser concerns: manifest acquisition, authentication/session handoff, viewport sizing, browser events, host navigation, persistence adapters, and presentation. Reusable runtime behavior belongs below this boundary.
 
-In repository-source integration mode, WebPage also references `TheSingularityWorkshop.Economy` for the `EconomyDiceService` adapter. That adapter projects `DiceRoller` and `DiceRuleEvaluator` results; it does not implement dice outcomes or rules locally. This source-mode dependency is intentionally separate from the default published-package host graph.
+In repository-source integration mode, WebPage also references `TheSingularityWorkshop.Economy` for the `EconomyDiceService` adapter. That adapter projects `DiceRoller` and `DiceRuleEvaluator` results; it does not implement dice outcomes or rules locally. This source-mode dependency is intentionally separate from the default published-package host graph. The Economy library targets .NET 10 with SDK implicit framework usings; its test sources are excluded from the production library compile and remain owned by the separate Economy test project.
 
 ### Desktop host
 
