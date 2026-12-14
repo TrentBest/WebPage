@@ -44,7 +44,7 @@
     <ProjectReference Include="..\..\TheSingularityWorkshop.Visualize\TheSingularityWorkshop.Visualize.csproj" Condition="'$(WorkshopUseRepositorySources)' == 'true'" />
     <ProjectReference Include="..\..\TheSingularityWorkshop.Visualize\integrations\RendererAdapter\TheSingularityWorkshop.Renderer.VisualizeAdapter.csproj" Condition="'$(WorkshopUseRepositorySources)' == 'true'" AdditionalProperties="WorkshopUseRepositorySources=true;WorkshopSourceRoot=$(WorkshopSourceRoot)" />
     <ProjectReference Include="..\..\TheSingularityWorkshop.Visualize\integrations\GuiSvg\TheSingularityWorkshop.Visualize.GUI.SVG.csproj" Condition="'$(WorkshopUseRepositorySources)' == 'true'" AdditionalProperties="WorkshopUseRepositorySources=true;WorkshopSourceRoot=$(WorkshopSourceRoot)" />
-    <ProjectReference Include="..\..\ExperiencesSource\src\LogicPuzzles\TheSingularityWorkshop.Experiences.LogicPuzzles.csproj" Condition="'$(WorkshopUseExperiencesSources)' == 'true'" />
+    <ProjectReference Include="..\ExperiencesSource\src\LogicPuzzles\TheSingularityWorkshop.Experiences.LogicPuzzles.csproj" Condition="'$(WorkshopUseExperiencesSources)' == 'true'" />
     <ProjectReference Include="..\SingularityHub\SingularityHub.csproj" />
   </ItemGroup>
 
@@ -63,7 +63,7 @@
 
 
   <Target Name="ValidateExperiencesSources" BeforeTargets="PrepareForBuild" Condition="'$(WorkshopUseExperiencesSources)' == 'true'">
-    <Error Condition="!Exists('..\..\ExperiencesSource\src\LogicPuzzles\TheSingularityWorkshop.Experiences.LogicPuzzles.csproj')" Text="Experiences source mode requires TheSingularityWorkshop.Experiences checked out as ExperiencesSource on development." />
+    <Error Condition="!Exists('..\ExperiencesSource\src\LogicPuzzles\TheSingularityWorkshop.Experiences.LogicPuzzles.csproj')" Text="Experiences source mode requires TheSingularityWorkshop.Experiences checked out as ExperiencesSource on development." />
   </Target>
 
   <Target Name="ValidateWorkshopRepositorySources" BeforeTargets="PrepareForBuild" Condition="'$(WorkshopUseRepositorySources)' == 'true'">
