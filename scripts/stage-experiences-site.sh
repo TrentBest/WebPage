@@ -57,7 +57,7 @@ for page in pages:
 
 sudoku = root / "sudoku/index.html"
 html = sudoku.read_text(encoding="utf-8")
-launch = '<a class="button primary" id="webpage-sudoku-domain-play" href="./play">Play the domain-backed game ↗</a>'
+launch = '<a class="button primary" id="webpage-sudoku-domain-play" href="./play/">Play the domain-backed game ↗</a>'
 domain_link = '<a class="button primary" id="webpage-sudoku-domain-lab" href="./domain/">Open the C# Domain Lab ↗</a>'
 if 'id="webpage-sudoku-domain-play"' not in html:
     if domain_link not in html:
