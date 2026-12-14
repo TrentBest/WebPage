@@ -1,0 +1,282 @@
+@page "/experiences/observatory/sudoku/play"
+@inject SudokuPlayerExperienceService Player
+@using Microsoft.AspNetCore.Components.Web
+
+<PageTitle>Holiday Sudoku · Live Domain Game</PageTitle>
+
+<main class="sudoku-player-page" @onkeydown="HandleKeyDown" tabindex="0">
+    <nav class="player-nav" aria-label="Observatory navigation">
+        <a href="../">← OBSERVATORY</a>
+        <span>HOLIDAY SUDOKU / LIVE DOMAIN SESSION</span>
+        <a href="../domain/">DOMAIN LAB ↗</a>
+    </nav>
+
+    <header class="player-hero">
+        <p class="player-kicker">EXPERIENCES LOGICPUZZLES · AUTHORITATIVE PLAYER STATE</p>
+        <h1>Holiday Sudoku</h1>
+        <p>The board, legal candidates, entry rules, conflicts, and player notes are projected from the Experiences C# domain. This is the live game session—not a second JavaScript copy of the rules.</p>
+    </header>
+
+    @if (!_state.IsAvailable)
+    {
+        <section class="player-unavailable" role="status">
+            <h2>Domain source not included</h2>
+            <p>This route requires the Experiences development source checkout. The governed Pages and test workflows enable that source integration explicitly.</p>
+            <a href="../">Return to the Observatory</a>
+        </section>
+    }
+    else
+    {
+        <section class="player-layout" aria-label="Domain-backed Holiday Sudoku">
+            <div class="player-board-panel">
+                <div class="player-board-heading">
+                    <div>
+                        <p class="player-kicker">VERIFIED UNIQUE VARIANT</p>
+                        <h2>Live puzzle board</h2>
+                    </div>
+                    <p id="sudoku-player-progress">@_state.FilledCount / 81 FILLED</p>
+                </div>
+
+                <div id="sudoku-player-board" class="player-board" role="grid" aria-label="Domain-backed nine by nine Sudoku board">
+                    @for (var row = 0; row < 9; row++)
+                    {
+                        @for (var column = 0; column < 9; column++)
+                        {
+                            var index = row * 9 + column;
+                            var value = _state.Values[index];
+                            var isGiven = _state.Givens[index] != 0;
+                            var isConflict = _state.ConflictCells.Contains(index);
+                            var marks = _state.PencilMarks[index];
+                            <button type="button"
+                                    class="@CellClass(row, column, isGiven, isConflict)"
+                                    role="gridcell"
+                                    data-row="@row"
+                                    data-column="@column"
+                                    data-value="@value"
+                                    aria-label="@CellLabel(row, column, value, isGiven, marks, isConflict)"
+                                    aria-pressed="@(index == _selectedIndex)"
+                                    @onclick="() => SelectCell(row, column)">
+                                @if (value != 0)
+                                {
+                                    <span>@value</span>
+                                }
+                                else if (marks.Count > 0)
+                                {
+                                    <span class="player-pencil-marks">@string.Join(" ", marks)</span>
+                                }
+                                else
+                                {
+                                    <span class="player-empty">·</span>
+                                }
+                            </button>
+                        }
+                    }
+                </div>
+
+                <div class="player-actions">
+                    <button type="button" class="player-button primary" @onclick="Reset">Reset puzzle</button>
+                    <button type="button" class="player-button" @onclick="NewPuzzle">New verified puzzle</button>
+                    <button type="button" class="player-button" @onclick="ClearSelected" disabled="@(_selectedIndex < 0)">Erase selected</button>
+                    <button type="button" class="player-button" @onclick="ToggleNotes" aria-pressed="@_notesMode">Pencil marks: @(_notesMode ? "ON" : "OFF")</button>
+                </div>
+
+                <div class="player-keypad" aria-label="Enter a Sudoku symbol">
+                    @for (var symbol = 1; symbol <= 9; symbol++)
+                    {
+                        <button type="button" class="player-key" @onclick="() => EnterSymbol(symbol)">@symbol</button>
+                    }
+                </div>
+                <p id="sudoku-player-status" class="player-status" role="status" aria-live="polite">@_status</p>
+                <div class="player-progress"><span style="width:@($"{_state.FilledCount / 81d * 100:0.##}%")"></span></div>
+            </div>
+
+            <aside class="player-inspector">
+                <p class="player-kicker">CELL INSPECTOR</p>
+                @if (_selectedIndex >= 0)
+                {
+                    <h2>R@(_selectedIndex / 9 + 1)C@(_selectedIndex % 9 + 1)</h2>
+                    <p>@(_state.Givens[_selectedIndex] != 0 ? "Immutable puzzle given" : "Player-editable cell")</p>
+                    <h3>Legal candidates</h3>
+                    @if (_selectedCandidates.Count > 0)
+                    {
+                        <div id="sudoku-player-candidates" class="player-candidates">
+                            @foreach (var candidate in _selectedCandidates)
+                            {
+                                <button type="button" @onclick="() => EnterSymbol(candidate)">@candidate</button>
+                            }
+                        </div>
+                    }
+                    else
+                    {
+                        <p id="sudoku-player-candidates" class="player-muted">No legal candidates for this cell in the current board state.</p>
+                    }
+                    <h3>Player pencil marks</h3>
+                    <p class="player-muted">Notes are annotations, not candidate proofs. They are never silently recalculated when the board changes.</p>
+                    <p id="sudoku-player-notes" class="player-notes">
+                        @(_state.PencilMarks[_selectedIndex].Count == 0 ? "No notes" : string.Join(" · ", _state.PencilMarks[_selectedIndex]))
+                    </p>
+                }
+                else
+                {
+                    <h2>Select a cell</h2>
+                    <p>Choose an empty square to inspect its legal candidates and enter a symbol.</p>
+                }
+
+                <div class="player-integrity">
+                    <span>DOMAIN INTEGRITY</span>
+                    <strong>@(_state.ConflictCells.Count == 0 ? "NO CONFLICTS" : $"{_state.ConflictCells.Count} CONFLICT CELLS")</strong>
+                    <span>@(_state.IsComplete ? "VALID SOLUTION COMPLETE" : $"{_state.RemainingCount} CELLS REMAINING")</span>
+                </div>
+                <p class="player-muted">Keyboard: select a cell, press 1–9 to enter a symbol, Backspace/Delete to erase, and arrow keys to move. In pencil-mark mode, symbol keys toggle notes instead of entries.</p>
+                <a class="player-deep-link" href="../domain/">Inspect explainable deductions and immutable history ↗</a>
+            </aside>
+        </section>
+    }
+
+    <footer class="player-footer">
+        <span>RULES / PLAYER STATE / CANDIDATES · EXPERIENCES</span>
+        <span>BROWSER ADAPTER / PRESENTATION · WEBPAGE</span>
+    </footer>
+</main>
+
+@code {
+    private SudokuPlayerExperienceSnapshot _state = SudokuPlayerExperienceSnapshot.Unavailable;
+    private int _selectedIndex = -1;
+    private IReadOnlyList<int> _selectedCandidates = Array.Empty<int>();
+    private bool _notesMode;
+    private string _status = "Initializing the domain-owned puzzle session…";
+
+    protected override void OnInitialized()
+    {
+        _state = Player.Snapshot();
+        _selectedIndex = _state.IsAvailable
+            ? Enumerable.Range(0, 81).FirstOrDefault(index => _state.Givens[index] == 0, -1)
+            : -1;
+        RefreshCandidates();
+        _status = _state.IsAvailable
+            ? "Choose an empty cell. Every entry is checked by the Experiences domain."
+            : "The Experiences LogicPuzzles source is unavailable in this host build.";
+    }
+
+    private void SelectCell(int row, int column)
+    {
+        _selectedIndex = row * 9 + column;
+        RefreshCandidates();
+        _status = $"Selected R{row + 1}C{column + 1}.";
+    }
+
+    private void EnterSymbol(int symbol)
+    {
+        if (_selectedIndex < 0 || !_state.IsAvailable) return;
+        var row = _selectedIndex / 9;
+        var column = _selectedIndex % 9;
+        if (_notesMode)
+        {
+            var added = Player.TogglePencilMark(row, column, symbol);
+            _status = added ? $"Added player note {symbol}." : $"Removed player note {symbol}.";
+        }
+        else
+        {
+            var result = Player.Enter(row, column, symbol);
+            _status = result switch
+            {
+                "Accepted" => $"Entered {symbol} at R{row + 1}C{column + 1}.",
+                "AcceptedWithConflict" => $"Entered {symbol}; the domain reports a row, column, or box conflict.",
+                "RejectedGivenCell" => "Puzzle givens are immutable.",
+                "RejectedOutOfBounds" => "The selected cell is outside the board.",
+                _ => $"Entry rejected: {result}."
+            };
+        }
+        RefreshState();
+    }
+
+    private void ClearSelected()
+    {
+        if (_selectedIndex < 0 || !_state.IsAvailable) return;
+        var result = Player.Clear(_selectedIndex / 9, _selectedIndex % 9);
+        _status = result == "Accepted" ? "The selected entry and its notes were cleared." : "Puzzle givens cannot be erased.";
+        RefreshState();
+    }
+
+    private void ToggleNotes()
+    {
+        _notesMode = !_notesMode;
+        _status = _notesMode ? "Pencil-mark mode: symbol keys add or remove player notes." : "Entry mode: symbol keys update the domain game.";
+    }
+
+    private void Reset()
+    {
+        _state = Player.Reset();
+        RefreshCandidates();
+        _status = "Puzzle restored to its original givens; player notes and entries cleared.";
+    }
+
+    private void NewPuzzle()
+    {
+        _state = Player.NewPuzzle();
+        _selectedIndex = Enumerable.Range(0, 81).FirstOrDefault(index => _state.Givens[index] == 0, -1);
+        RefreshCandidates();
+        _status = "A new deterministic, uniqueness-verified puzzle is ready.";
+    }
+
+    private void RefreshState()
+    {
+        _state = Player.Snapshot();
+        RefreshCandidates();
+    }
+
+    private void RefreshCandidates()
+    {
+        _selectedCandidates = _selectedIndex < 0 || !_state.IsAvailable
+            ? Array.Empty<int>()
+            : Player.CandidatesAt(_selectedIndex / 9, _selectedIndex % 9);
+    }
+
+    private void HandleKeyDown(KeyboardEventArgs args)
+    {
+        if (_selectedIndex < 0) return;
+        if (args.Key.Length == 1 && args.Key[0] is >= '1' and <= '9')
+        {
+            EnterSymbol(args.Key[0] - '0');
+            return;
+        }
+        if (args.Key is "Backspace" or "Delete")
+        {
+            ClearSelected();
+            return;
+        }
+
+        var row = _selectedIndex / 9;
+        var column = _selectedIndex % 9;
+        switch (args.Key)
+        {
+            case "ArrowUp": row = Math.Max(0, row - 1); break;
+            case "ArrowDown": row = Math.Min(8, row + 1); break;
+            case "ArrowLeft": column = Math.Max(0, column - 1); break;
+            case "ArrowRight": column = Math.Min(8, column + 1); break;
+            default: return;
+        }
+        SelectCell(row, column);
+    }
+
+    private string CellClass(int row, int column, bool isGiven, bool isConflict)
+    {
+        var classes = new List<string> { "player-cell" };
+        var index = row * 9 + column;
+        if (isGiven) classes.Add("given");
+        if (index == _selectedIndex) classes.Add("selected");
+        if (isConflict) classes.Add("conflict");
+        if (column is 2 or 5) classes.Add("box-right");
+        if (row is 2 or 5) classes.Add("box-bottom");
+        return string.Join(" ", classes);
+    }
+
+    private static string CellLabel(int row, int column, int value, bool isGiven, IReadOnlyList<int> marks, bool conflict)
+    {
+        var contents = value == 0 ? "empty" : value.ToString();
+        var source = isGiven ? "given" : "player entry";
+        var notes = marks.Count == 0 ? string.Empty : $", notes {string.Join(", ", marks)}";
+        var conflictLabel = conflict ? ", conflict" : string.Empty;
+        return $"Row {row + 1}, column {column + 1}: {contents}, {source}{notes}{conflictLabel}";
+    }
+}
