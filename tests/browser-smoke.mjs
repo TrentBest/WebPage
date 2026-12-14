@@ -185,7 +185,8 @@ try {
       `Navigation stage zero should expose Welcome and the repository/package/publication/ecosystem/About utilities, not later Experience destinations; found: ${initialLinks.join(", ")}.`);
   }
   const ecosystemLink = page.getByRole("link", { name: "Ecosystem Atlas", exact: true });
-  if (await ecosystemLink.getAttribute("href") !== "/ecosystem") {
+  const expectedEcosystemHref = new URL("ecosystem", baseUrl.endsWith("/") ? baseUrl : baseUrl + "/").toString();
+  if (await ecosystemLink.getAttribute("href") !== expectedEcosystemHref) {
     throw new Error("The Ecosystem Atlas must be directly discoverable from the initial Workshop navigation.");
   }
   const storyArchiveLink = page.getByRole("link", { name: "StoryBuilder Archive ↗", exact: true });
