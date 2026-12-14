@@ -5,6 +5,7 @@ source_dir="${EXPERIENCES_SOURCE_DIR:-ExperiencesSource}"
 destination="${WEBPAGE_EXPERIENCES_DESTINATION:-TheSingularityWorkshop/wwwroot/experiences/observatory}"
 site_source="$source_dir/docs/site"
 domain_shell_source="TheSingularityWorkshop/wwwroot/hosted-routes/sudoku-domain/index.html"
+player_shell_source="TheSingularityWorkshop/wwwroot/hosted-routes/sudoku-player/index.html"
 source_sha="$(git -C "$source_dir" rev-parse HEAD)"
 expected_destination="TheSingularityWorkshop/wwwroot/experiences/observatory"
 if [[ "$destination" != "$expected_destination" ]]; then
@@ -18,11 +19,13 @@ soldier_field_sha_before="$(sha256sum "$soldier_field_index" | cut -d ' ' -f1)"
 test -s "$site_source/index.html"
 test -s "$site_source/sudoku/index.html"
 test -s "$domain_shell_source"
+test -s "$player_shell_source"
 rm -rf "$destination"
 mkdir -p "$destination"
 cp -R "$site_source/." "$destination/"
-mkdir -p "$destination/sudoku/domain"
+mkdir -p "$destination/sudoku/domain" "$destination/sudoku/play"
 cp "$domain_shell_source" "$destination/sudoku/domain/index.html"
+cp "$player_shell_source" "$destination/sudoku/play/index.html"
 
 python3 - "$destination" "$source_sha" <<'PY'
 from pathlib import Path
@@ -96,6 +99,7 @@ print(f"Staged {len(pages)} Experiences Observatory HTML pages from {source_sha}
 PY
 
 test -s "$destination/sudoku/domain/index.html"
+test -s "$destination/sudoku/play/index.html"
 soldier_field_sha_after="$(sha256sum "$soldier_field_index" | cut -d ' ' -f1)"
 if [[ "$soldier_field_sha_before" != "$soldier_field_sha_after" ]]; then
   echo "Staging modified the pre-existing Soldier Field Experience." >&2
