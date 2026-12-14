@@ -68,15 +68,16 @@ jobs:
           dotnet restore Experiences/LivingGuiExperience.Tests/LivingGuiExperience.Tests.csproj
           dotnet restore Experiences/PongExperience.Tests/PongExperience.Tests.csproj
 
-      # Compile the browser host against the pinned public FSM_COS package.
-      # This catches package integration failures that isolated experience tests cannot see.
+      # Compile the browser host against the pinned public FSM_COS package and the exact
+      # Experiences development source for the C# LogicPuzzles domain adapter.
       - name: Restore and build WebPage browser host
         run: |
           dotnet restore TheSingularityWorkshop/TheSingularityWorkshop.csproj -p:WorkshopUseExperiencesSources=true
           dotnet build TheSingularityWorkshop/TheSingularityWorkshop.csproj --configuration Release --no-restore -p:WorkshopUseExperiencesSources=true
 
-      # A lightweight HTTP smoke test proves the built host serves its landing page and
-      # .NET 10 Blazor WebAssembly bootstrap asset. It does not claim to verify browser animations.
+      # Playwright exercises the static Holiday Sudoku page and the C# Domain Lab route,
+      # including non-mutating deduction preview, one-step history/reset, and base-path links.
+      # It does not claim the primary JavaScript board shares the C# player-entry session.
       - name: Smoke-test WebPage host and browser journey
         id: browser_smoke
         timeout-minutes: 8
