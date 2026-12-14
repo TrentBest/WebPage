@@ -94,6 +94,25 @@ try {
     throw new Error("The C# Domain Lab host stylesheet was not served.");
   }
 
+  const avatar = page.locator(".workshop-avatar-mark");
+  const basePath = new URL(root).pathname;
+  if (await avatar.getAttribute("href") !== basePath) {
+    throw new Error("The shared Workshop avatar link escapes the application base path.");
+  }
+  const avatarImage = await avatar.locator("img").getAttribute("src");
+  if (!avatarImage?.startsWith(basePath)) {
+    throw new Error("The shared Workshop avatar image does not respect the application base path.");
+  }
+  const avatarResponse = await page.request.get(new URL(avatarImage, root).toString());
+  if (!avatarResponse.ok()) {
+    throw new Error("The shared Workshop avatar asset is not served from the application base path.");
+  }
+  await page.locator(".workshop-nav-toggle").click();
+  const repositoriesLink = page.locator(".workshop-nav-links .nav-link").filter({ hasText: "Repositories" });
+  if (!(await repositoriesLink.getAttribute("href"))?.startsWith(basePath)) {
+    throw new Error("The shared Workshop navigation escapes the application base path.");
+  }
+
   await page.locator("#sudoku-domain-board .domain-cell").first().waitFor();
   const domainCells = page.locator("#sudoku-domain-board .domain-cell");
   if (await domainCells.count() !== 81) {

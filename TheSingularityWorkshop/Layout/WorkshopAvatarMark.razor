@@ -1,5 +1,7 @@
-<a class="workshop-avatar-mark" href="/" aria-label="Return to The Singularity Workshop home" title="The Singularity Workshop">
-    <img src="/Images/TheSingularityWorkshopLivingAvatar.svg" alt="The Singularity Workshop animated eye avatar" loading="eager" />
+@inject NavigationManager Navigation
+
+<a class="workshop-avatar-mark" href="@Navigation.BaseUri" aria-label="Return to The Singularity Workshop home" title="The Singularity Workshop">
+    <img src="@($"{Navigation.BaseUri}Images/TheSingularityWorkshopLivingAvatar.svg")" alt="The Singularity Workshop animated eye avatar" loading="eager" />
 </a>
 
 <style>

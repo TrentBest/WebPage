@@ -8,7 +8,7 @@
 
 <div class="workshop-nav-shell @(collapseNavMenu ? "collapsed" : "expanded")">
     <div class="workshop-nav-head">
-        <a class="navbar-brand workshop-brand" href="/" @onclick="ResetNavigation" aria-label="Return to the living Workshop moniker" title="Return to the living Workshop moniker">
+        <a class="navbar-brand workshop-brand" href="@Navigation.BaseUri" @onclick="ResetNavigation" aria-label="Return to the living Workshop moniker" title="Return to the living Workshop moniker">
             <span class="brand-word"><span class="brand-letter blue">T</span><span class="brand-letter magenta">H</span><span class="brand-letter orange">E</span></span>
             <span class="brand-word"><span class="brand-letter red">S</span><span class="brand-letter yellow">I</span><span class="brand-letter green">N</span><span class="brand-letter blue">G</span><span class="brand-letter magenta">U</span><span class="brand-letter orange">L</span><span class="brand-letter red">A</span><span class="brand-letter yellow">R</span><span class="brand-letter green">I</span><span class="brand-letter blue">T</span><span class="brand-letter magenta">Y</span></span>
             <span class="brand-word"><span class="brand-letter orange">W</span><span class="brand-letter red">O</span><span class="brand-letter yellow">R</span><span class="brand-letter green">K</span><span class="brand-letter blue">S</span><span class="brand-letter magenta">H</span><span class="brand-letter orange">O</span><span class="brand-letter red">P</span></span>
@@ -36,31 +36,31 @@
                     || string.Equals(item.Name, "SingularityBot", StringComparison.OrdinalIgnoreCase)))
                     ?? Array.Empty<WebPageManifestHubItem>())
                 {
-                    <NavLink class="nav-link" href="@(item.Route ?? HubTabHref(item.Name))" @onclick="() => SelectHubDestination(item.Name)">@item.Name</NavLink>
+                    <NavLink class="nav-link" href="@HubDestinationHref(item.Route, item.Name)" @onclick="() => SelectHubDestination(item.Name)">@item.Name</NavLink>
                 }
             }
             @if (_progressionStage >= 2)
             {
-                <NavLink class="nav-link" href="/architecture" @onclick='() => SelectHubDestination("Singularity Architecture")'>Singularity Architecture</NavLink>
+                <NavLink class="nav-link" href="@WorkshopHref("architecture")" @onclick='() => SelectHubDestination("Singularity Architecture")'>Singularity Architecture</NavLink>
             }
             @if (_progressionStage >= 3)
             {
-                <NavLink class="nav-link" href="/city-lab" @onclick='() => SelectHubDestination("City Lab")'>Singularity City</NavLink>
+                <NavLink class="nav-link" href="@WorkshopHref("city-lab")" @onclick='() => SelectHubDestination("City Lab")'>Singularity City</NavLink>
             }
             @if (_progressionStage >= 4)
             {
-                <NavLink class="nav-link" href="/?tab=economy" @onclick="SelectEconomyDestination">Economy</NavLink>
-                <NavLink class="nav-link" href="/?tab=digitens" @onclick="SelectDigitensDestination">Digitens</NavLink>
-                <NavLink class="nav-link" href="/dice" @onclick="CollapseNavMenu">Dice Table</NavLink>
+                <NavLink class="nav-link" href="@HubTabHref("Economy")" @onclick="SelectEconomyDestination">Economy</NavLink>
+                <NavLink class="nav-link" href="@HubTabHref("Digitens")" @onclick="SelectDigitensDestination">Digitens</NavLink>
+                <NavLink class="nav-link" href="@WorkshopHref("dice")" @onclick="CollapseNavMenu">Dice Table</NavLink>
             }
             @if (_progressionStage >= 5)
             {
-                <NavLink class="nav-link" href="/protocolai-terminal" @onclick='() => SelectHubDestination("ProtocolAi Terminal")'>ProtocolAi Terminal</NavLink>
+                <NavLink class="nav-link" href="@WorkshopHref("protocolai-terminal")" @onclick='() => SelectHubDestination("ProtocolAi Terminal")'>ProtocolAi Terminal</NavLink>
                 @foreach (var item in Experience.Manifest?.Hub.Where(item =>
                     string.Equals(item.Name, "Movement Lab", StringComparison.OrdinalIgnoreCase))
                     ?? Array.Empty<WebPageManifestHubItem>())
                 {
-                    <NavLink class="nav-link" href="@(item.Route ?? HubTabHref(item.Name))" @onclick="() => SelectHubDestination(item.Name)">@item.Name</NavLink>
+                    <NavLink class="nav-link" href="@HubDestinationHref(item.Route, item.Name)" @onclick="() => SelectHubDestination(item.Name)">@item.Name</NavLink>
                 }
             }
             @if (_progressionStage >= 6)
@@ -70,15 +70,15 @@
                     || string.Equals(item.Name, "Singularity Studios", StringComparison.OrdinalIgnoreCase))
                     ?? Array.Empty<WebPageManifestHubItem>())
                 {
-                    <NavLink class="nav-link" href="@(item.Route ?? HubTabHref(item.Name))" @onclick="() => SelectHubDestination(item.Name)">@item.Name</NavLink>
+                    <NavLink class="nav-link" href="@HubDestinationHref(item.Route, item.Name)" @onclick="() => SelectHubDestination(item.Name)">@item.Name</NavLink>
                 }
             }
-            <NavLink class="nav-link" href="/repositories" @onclick="CollapseNavMenu">Repositories</NavLink>
-            <NavLink class="nav-link" href="/packages" @onclick="CollapseNavMenu">NuGet Packages</NavLink>
+            <NavLink class="nav-link" href="@WorkshopHref("repositories")" @onclick="CollapseNavMenu">Repositories</NavLink>
+            <NavLink class="nav-link" href="@WorkshopHref("packages")" @onclick="CollapseNavMenu">NuGet Packages</NavLink>
             <a class="nav-link" href="@($"{Navigation.BaseUri}launch-control/index.html")" target="_blank" rel="noopener noreferrer" @onclick="CollapseNavMenu">Pages Launch Control ↗</a>
-            <NavLink class="nav-link" href="/ecosystem" @onclick="CollapseNavMenu">Ecosystem Atlas</NavLink>
+            <NavLink class="nav-link" href="@WorkshopHref("ecosystem")" @onclick="CollapseNavMenu">Ecosystem Atlas</NavLink>
             <a class="nav-link storybuilder-link" href="https://trentbest.github.io/StoryBuilder/" target="_blank" rel="noopener noreferrer">StoryBuilder Archive ↗</a>
-            <NavLink class="nav-link about-link" href="/about-us" @onclick="CollapseNavMenu">About Us</NavLink>
+            <NavLink class="nav-link about-link" href="@WorkshopHref("about-us")" @onclick="CollapseNavMenu">About Us</NavLink>
         </div>
     }
 </div>
@@ -125,8 +125,24 @@
         _progressionStage = Math.Max(_progressionStage, stage);
     }
 
-    private static string HubTabHref(string name) =>
-        $"/?tab={Uri.EscapeDataString(name.Trim().ToLowerInvariant().Replace(' ', '-'))}";
+    private string HubTabHref(string name) =>
+        $"{Navigation.BaseUri}?tab={Uri.EscapeDataString(name.Trim().ToLowerInvariant().Replace(' ', '-'))}";
+
+    private string WorkshopHref(string route) =>
+        $"{Navigation.BaseUri}{route.TrimStart('/')}";
+
+    private string HubDestinationHref(string? route, string name)
+    {
+        if (string.IsNullOrWhiteSpace(route))
+            return HubTabHref(name);
+
+        if (route.StartsWith("https://", StringComparison.OrdinalIgnoreCase) ||
+            route.StartsWith("http://", StringComparison.OrdinalIgnoreCase) ||
+            route.StartsWith("mailto:", StringComparison.OrdinalIgnoreCase))
+            return route;
+
+        return WorkshopHref(route);
+    }
 
     private void SelectHubDestination(string name)
     {
