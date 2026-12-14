@@ -48,7 +48,7 @@ try {
   }
 
   const playerLink = page.locator("#webpage-sudoku-domain-play");
-  if (await playerLink.count() !== 1 || await playerLink.getAttribute("href") !== "./play") {
+  if (await playerLink.count() !== 1 || await playerLink.getAttribute("href") !== "./play/") {
     throw new Error("Holiday Sudoku does not offer its domain-backed player route.");
   }
 
@@ -88,7 +88,7 @@ try {
     throw new Error(`Browser runtime errors: ${pageErrors.join("; ")}`);
   }
 
-  const playerUrl = new URL("experiences/observatory/sudoku/play", root).toString();
+  const playerUrl = new URL("experiences/observatory/sudoku/play/", root).toString();
   const playerResponse = await page.goto(playerUrl, { waitUntil: "networkidle" });
   if (!playerResponse?.ok()) {
     throw new Error(`Domain-backed Sudoku player returned HTTP ${playerResponse?.status() ?? "no response"}.`);
