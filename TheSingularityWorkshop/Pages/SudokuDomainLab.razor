@@ -1,0 +1,151 @@
+@page "/experiences/observatory/sudoku/domain"
+@inject TheSingularityWorkshop.Services.SudokuDomainExperienceService Domain
+@using System.Linq
+@using TheSingularityWorkshop.Services
+
+<PageTitle>Sudoku Domain Lab · The Singularity Workshop</PageTitle>
+
+<main class="sudoku-domain-page">
+    <nav class="domain-nav" aria-label="Observatory navigation">
+        <a href="../">← RETURN TO HOLIDAY SUDOKU</a>
+        <span>EXPERIENCES OBSERVATORY / LOGIC PUZZLES</span>
+    </nav>
+
+    <header class="domain-hero">
+        <p class="domain-kicker">DOMAIN INSTRUMENT · C# / .NET 10</p>
+        <h1>The C# Domain Lab</h1>
+        <p>The board, candidate proof, and deduction history below are projections of the Experiences-owned LogicPuzzles domain. WebPage presents the result; it does not implement a second Sudoku solver.</p>
+    </header>
+
+    @if (!_state.IsAvailable)
+    {
+        <section class="domain-unavailable" role="status">
+            <h2>Domain source not included in this host build</h2>
+            <p>This route requires the Experiences development source checkout. The governed Pages and test workflows enable that source integration explicitly.</p>
+            <a href="../">Return to Holiday Sudoku</a>
+        </section>
+    }
+    else
+    {
+        <section class="domain-layout" aria-label="Sudoku domain demonstration">
+            <div class="domain-board-panel">
+                <div class="domain-board-heading">
+                    <div>
+                        <p class="domain-kicker">DETERMINISTIC VERIFIED VARIANT</p>
+                        <h2>Live domain snapshot</h2>
+                    </div>
+                    <p id="sudoku-domain-filled-count" class="domain-count">@_state.FilledCount / 81 FILLED</p>
+                </div>
+
+                <div id="sudoku-domain-board" class="domain-board" role="grid" aria-label="C sharp domain Sudoku board">
+                    @for (var row = 0; row < 9; row++)
+                    {
+                        @for (var column = 0; column < 9; column++)
+                        {
+                            var index = row * 9 + column;
+                            var value = _state.Values[index];
+                            <div class="@CellClass(row, column)"
+                                 role="gridcell"
+                                 data-row="@row"
+                                 data-column="@column"
+                                 data-value="@value"
+                                 aria-label="@($"Row {row + 1}, column {column + 1}: {(value == 0 ? "empty" : value.ToString())}")">
+                                @(value == 0 ? "·" : value.ToString())
+                            </div>
+                        }
+                    }
+                </div>
+
+                <div class="domain-controls">
+                    <button id="sudoku-domain-find" type="button" @onclick="FindNext">Find next deduction</button>
+                    <button id="sudoku-domain-apply" type="button" disabled="@(_state.NextDeduction is null)" @onclick="ApplyNext">Apply one deduction</button>
+                    <button id="sudoku-domain-reset" type="button" @onclick="Reset">Reset puzzle</button>
+                </div>
+
+                <p class="domain-footnote">One explicit request applies at most one supported naked or hidden single. No guessing, background solving, or silent board mutation.</p>
+            </div>
+
+            <aside class="domain-evidence-panel">
+                <p class="domain-kicker">DOMAIN EXPLANATION</p>
+                @if (_state.NextDeduction is { } next)
+                {
+                    <span class="domain-technique">@next.Technique</span>
+                    <h2>R@(next.Row + 1)C@(next.Column + 1) ← @next.Symbol</h2>
+                    <p id="sudoku-domain-explanation">@next.Explanation</p>
+                    <p class="domain-candidates">Candidate proof: @string.Join(" · ", next.CandidateSymbols)</p>
+                }
+                else if (_state.IsComplete)
+                {
+                    <span class="domain-technique">COMPLETE</span>
+                    <h2>Verified solution</h2>
+                    <p id="sudoku-domain-explanation">The domain reports a complete valid Sudoku grid.</p>
+                }
+                else
+                {
+                    <span class="domain-technique">NO SUPPORTED SINGLE</span>
+                    <h2>Reasoning boundary</h2>
+                    <p id="sudoku-domain-explanation">No naked or hidden single is currently available. This detector does not guess or claim to be a complete solver.</p>
+                }
+
+                <div class="domain-history-heading">
+                    <p class="domain-kicker">IMMUTABLE STEP HISTORY</p>
+                    <strong id="sudoku-domain-history-count">@_state.History.Count APPLIED</strong>
+                </div>
+                <ol id="sudoku-domain-history" class="domain-history">
+                    @foreach (var step in _state.History.Reverse())
+                    {
+                        <li @key="step.SequenceNumber">
+                            <strong>STEP @step.SequenceNumber · @step.Deduction.Technique</strong>
+                            <span>@step.Deduction.Explanation</span>
+                        </li>
+                    }
+                </ol>
+            </aside>
+        </section>
+    }
+
+    <footer class="domain-footer">
+        <span>DOMAIN OWNER · EXPERIENCES / LOGICPUZZLES</span>
+        <span>PRESENTATION OWNER · WEBPAGE</span>
+    </footer>
+</main>
+
+@code {
+    private SudokuDomainExperienceSnapshot _state = SudokuDomainExperienceSnapshot.Unavailable;
+
+    protected override void OnInitialized()
+    {
+        _state = Domain.Snapshot();
+    }
+
+    private void FindNext()
+    {
+        // Snapshot re-reads the domain's non-mutating deduction query.
+        _state = Domain.Snapshot();
+    }
+
+    private void ApplyNext()
+    {
+        _state = Domain.ApplyNextDeduction();
+    }
+
+    private void Reset()
+    {
+        _state = Domain.Reset();
+    }
+
+    private string CellClass(int row, int column)
+    {
+        var classes = new List<string> { "domain-cell" };
+        var index = row * 9 + column;
+        if (_state.Givens[index] != 0)
+            classes.Add("given");
+        if (_state.NextDeduction is { } next && next.Row == row && next.Column == column)
+            classes.Add("next-target");
+        if (column is 2 or 5)
+            classes.Add("box-right");
+        if (row is 2 or 5)
+            classes.Add("box-bottom");
+        return string.Join(' ', classes);
+    }
+}
