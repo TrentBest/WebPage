@@ -114,7 +114,7 @@ try {
   }
   await page.locator(".player-actions button").filter({ hasText: "Pencil marks: OFF" }).click();
   await page.locator("#sudoku-player-board .player-cell:not(.given)[data-value='0']").first().click();
-  await page.locator("#sudoku-player-board + .player-actions").locator("..").locator(".player-key").first().click();
+  await page.locator(".player-keypad .player-key").first().click();
   if ((await page.locator("#sudoku-player-notes").innerText()).trim() === "No notes") {
     throw new Error("A player pencil mark was not projected from the Experiences domain.");
   }
