@@ -9,6 +9,10 @@
     <BlazorEnableCompression>false</BlazorEnableCompression>
   </PropertyGroup>
 
+  <PropertyGroup Condition="'$(WorkshopUseExperiencesSources)' == 'true'">
+    <DefineConstants>$(DefineConstants);WORKSHOP_USE_EXPERIENCES_SOURCES</DefineConstants>
+  </PropertyGroup>
+
   <PropertyGroup Condition="'$(WorkshopUseRepositorySources)' == 'true'">
     <DefineConstants>$(DefineConstants);WORKSHOP_USE_REPOSITORY_SOURCES;WORKSHOP_USE_RENDERER_SOURCE</DefineConstants>
     <WorkshopSourceRoot>$(MSBuildThisFileDirectory)..\..\</WorkshopSourceRoot>
@@ -40,6 +44,7 @@
     <ProjectReference Include="..\..\TheSingularityWorkshop.Visualize\TheSingularityWorkshop.Visualize.csproj" Condition="'$(WorkshopUseRepositorySources)' == 'true'" />
     <ProjectReference Include="..\..\TheSingularityWorkshop.Visualize\integrations\RendererAdapter\TheSingularityWorkshop.Renderer.VisualizeAdapter.csproj" Condition="'$(WorkshopUseRepositorySources)' == 'true'" AdditionalProperties="WorkshopUseRepositorySources=true;WorkshopSourceRoot=$(WorkshopSourceRoot)" />
     <ProjectReference Include="..\..\TheSingularityWorkshop.Visualize\integrations\GuiSvg\TheSingularityWorkshop.Visualize.GUI.SVG.csproj" Condition="'$(WorkshopUseRepositorySources)' == 'true'" AdditionalProperties="WorkshopUseRepositorySources=true;WorkshopSourceRoot=$(WorkshopSourceRoot)" />
+    <ProjectReference Include="..\..\ExperiencesSource\src\LogicPuzzles\TheSingularityWorkshop.Experiences.LogicPuzzles.csproj" Condition="'$(WorkshopUseExperiencesSources)' == 'true'" />
     <ProjectReference Include="..\SingularityHub\SingularityHub.csproj" />
   </ItemGroup>
 
@@ -56,6 +61,10 @@
     <Folder Include="Infastructure\Demos\FoxesAndDogs\" />
   </ItemGroup>
 
+
+  <Target Name="ValidateExperiencesSources" BeforeTargets="PrepareForBuild" Condition="'$(WorkshopUseExperiencesSources)' == 'true'">
+    <Error Condition="!Exists('..\..\ExperiencesSource\src\LogicPuzzles\TheSingularityWorkshop.Experiences.LogicPuzzles.csproj')" Text="Experiences source mode requires TheSingularityWorkshop.Experiences checked out as ExperiencesSource on development." />
+  </Target>
 
   <Target Name="ValidateWorkshopRepositorySources" BeforeTargets="PrepareForBuild" Condition="'$(WorkshopUseRepositorySources)' == 'true'">
     <Error Condition="!Exists('..\..\FSM_API\FSM_API\FSM_API.csproj')" Text="Workshop source mode requires sibling repository FSM_API on development." />
