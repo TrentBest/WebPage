@@ -95,21 +95,25 @@ try {
   }
 
   const avatar = page.locator(".workshop-avatar-mark");
-  const basePath = new URL(root).pathname;
-  if (await avatar.getAttribute("href") !== basePath) {
+  const baseUrl = new URL(root);
+  const basePath = baseUrl.pathname;
+  const avatarHref = new URL(await avatar.getAttribute("href"), root);
+  if (avatarHref.origin !== baseUrl.origin || avatarHref.pathname !== basePath) {
     throw new Error("The shared Workshop avatar link escapes the application base path.");
   }
   const avatarImage = await avatar.locator("img").getAttribute("src");
-  if (!avatarImage?.startsWith(basePath)) {
+  const avatarImageUrl = new URL(avatarImage, root);
+  if (!avatarImageUrl.pathname.startsWith(basePath)) {
     throw new Error("The shared Workshop avatar image does not respect the application base path.");
   }
-  const avatarResponse = await page.request.get(new URL(avatarImage, root).toString());
+  const avatarResponse = await page.request.get(avatarImageUrl.toString());
   if (!avatarResponse.ok()) {
     throw new Error("The shared Workshop avatar asset is not served from the application base path.");
   }
   await page.locator(".workshop-nav-toggle").click();
   const repositoriesLink = page.locator(".workshop-nav-links .nav-link").filter({ hasText: "Repositories" });
-  if (!(await repositoriesLink.getAttribute("href"))?.startsWith(basePath)) {
+  const repositoriesUrl = new URL(await repositoriesLink.getAttribute("href"), root);
+  if (repositoriesUrl.origin !== baseUrl.origin || !repositoriesUrl.pathname.startsWith(basePath)) {
     throw new Error("The shared Workshop navigation escapes the application base path.");
   }
 
