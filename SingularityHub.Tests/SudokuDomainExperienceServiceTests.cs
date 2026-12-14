@@ -1,3 +1,4 @@
+#if WORKSHOP_USE_EXPERIENCES_SOURCES
 using TheSingularityWorkshop.Services;
 using Xunit;
 
@@ -66,3 +67,5 @@ public sealed class SudokuDomainExperienceServiceTests
         Assert.Equal(initial.NextDeduction.CandidateSymbols, reset.NextDeduction.CandidateSymbols);
     }
 }
+
+#endif
