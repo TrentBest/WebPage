@@ -16,7 +16,7 @@ public sealed class SudokuPlayerExperienceServiceTests
         Assert.True(snapshot.IsAvailable);
         Assert.Equal(81, snapshot.Givens.Count);
         Assert.Equal(snapshot.Givens, snapshot.Values);
-        Assert.Equal(snapshot.FilledCount + snapshot.RemainingCount, 81);
+        Assert.Equal(81, snapshot.FilledCount + snapshot.RemainingCount);
         Assert.Empty(snapshot.ConflictCells);
         Assert.Equal(81, snapshot.PencilMarks.Count);
     }
