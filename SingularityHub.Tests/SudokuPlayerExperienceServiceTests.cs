@@ -75,7 +75,7 @@ public sealed class SudokuPlayerExperienceServiceTests
         Assert.Equal(81, next.Values.Count);
         Assert.Equal(next.Givens, next.Values);
         Assert.Empty(next.ConflictCells);
-        Assert.NotEqual(string.Join(',', first.Givens), string.Join(',', next.Givens));
+        Assert.NotEqual(string.Join(",", first.Givens), string.Join(",", next.Givens));
     }
 }
 #endif
