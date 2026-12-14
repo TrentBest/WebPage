@@ -89,6 +89,11 @@ try {
     throw new Error(`Sudoku Domain Lab returned HTTP ${domainResponse?.status() ?? "no response"}.`);
   }
 
+  const domainStyles = await page.request.get(new URL("TheSingularityWorkshop.styles.css", root).toString());
+  if (!domainStyles.ok()) {
+    throw new Error("The C# Domain Lab host stylesheet was not served.");
+  }
+
   await page.locator("#sudoku-domain-board .domain-cell").first().waitFor();
   const domainCells = page.locator("#sudoku-domain-board .domain-cell");
   if (await domainCells.count() !== 81) {
