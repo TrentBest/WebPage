@@ -354,7 +354,7 @@ public sealed class IncrementalVersionTests
         var nav = File.ReadAllText(Path.Combine(root, "TheSingularityWorkshop", "Layout", "NavMenu.razor"));
 
         Assert.StartsWith("@page \"/about-us\"", aboutUs);
-        Assert.Contains("href=\"/about-us\"", nav);
+        Assert.Contains("WorkshopHref(\"about-us\")", nav);
         Assert.Contains("We are not building one giant application.", aboutUs);
         Assert.Contains("FSM_API", aboutUs);
         Assert.Contains("FSM_COS", aboutUs);
@@ -368,7 +368,7 @@ public sealed class IncrementalVersionTests
         var nav = File.ReadAllText(Path.Combine(root, "TheSingularityWorkshop", "Layout", "NavMenu.razor"));
 
         Assert.StartsWith("@page \"/about-us\"", aboutUs);
-        Assert.Contains("href=\"/about-us\"", nav);
+        Assert.Contains("WorkshopHref(\"about-us\")", nav);
         Assert.Contains("if (_progressionStage >= 1)", nav);
         Assert.Contains("if (_progressionStage >= 5)", nav);
         Assert.Contains("AdvanceProgressionForDestination(progressionTarget);", nav);
@@ -386,7 +386,7 @@ public sealed class IncrementalVersionTests
         var economy = nav.IndexOf("if (_progressionStage >= 4)", StringComparison.Ordinal);
         var specialist = nav.IndexOf("if (_progressionStage >= 5)", StringComparison.Ordinal);
         var deeper = nav.IndexOf("if (_progressionStage >= 6)", StringComparison.Ordinal);
-        var aboutUs = nav.IndexOf("href=\"/about-us\"", StringComparison.Ordinal);
+        var aboutUs = nav.IndexOf("WorkshopHref(\"about-us\")", StringComparison.Ordinal);
 
         Assert.True(welcome >= 0 && welcome < architecture && architecture < city
             && city < economy && economy < specialist && specialist < deeper && deeper < aboutUs,
