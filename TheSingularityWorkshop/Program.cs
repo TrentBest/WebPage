@@ -28,6 +28,7 @@ internal class Program
         builder.Services.AddScoped<UserService>();
         builder.Services.AddScoped<BlazorFSMIntegration>();
         builder.Services.AddScoped<SudokuDomainExperienceService>();
+        builder.Services.AddScoped<SudokuPlayerExperienceService>();
         // Optional public, read-only artifact origin. Configure only a base URI here;
         // never place storage account keys or write-capable SAS tokens in browser config.
         var experienceArtifactBaseUriValue = builder.Configuration["ExperienceArtifacts:BaseUri"];
