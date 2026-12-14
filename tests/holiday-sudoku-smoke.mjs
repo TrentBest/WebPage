@@ -42,6 +42,11 @@ try {
     throw new Error("The shared Jazz Hands signature was not stamped into the hosted Experience.");
   }
 
+  const domainLink = page.locator("#webpage-sudoku-domain-lab");
+  if (await domainLink.count() !== 1 || await domainLink.getAttribute("href") !== "./domain/") {
+    throw new Error("Holiday Sudoku does not link to the C# Domain Lab route.");
+  }
+
   const sourceLink = page.locator("#webpage-experience-source-link");
   if (await sourceLink.count() !== 1 ||
       !/\/tree\/[0-9a-f]{40}\/docs\/site\/sudoku$/.test(await sourceLink.getAttribute("href"))) {

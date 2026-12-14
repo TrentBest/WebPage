@@ -20,7 +20,11 @@ public sealed class SudokuDomainExperienceServiceTests
         Assert.NotNull(first.NextDeduction);
         Assert.Empty(first.History);
         Assert.Equal(first.Values, second.Values);
-        Assert.Equal(first.NextDeduction, second.NextDeduction);
+        Assert.Equal(first.NextDeduction!.Technique, second.NextDeduction!.Technique);
+        Assert.Equal(first.NextDeduction.Row, second.NextDeduction.Row);
+        Assert.Equal(first.NextDeduction.Column, second.NextDeduction.Column);
+        Assert.Equal(first.NextDeduction.Symbol, second.NextDeduction.Symbol);
+        Assert.Equal(first.NextDeduction.CandidateSymbols, second.NextDeduction.CandidateSymbols);
     }
 
     [Fact]
@@ -55,6 +59,10 @@ public sealed class SudokuDomainExperienceServiceTests
         Assert.Equal(initial.Givens, reset.Values);
         Assert.Equal(initial.FilledCount, reset.FilledCount);
         Assert.Empty(reset.History);
-        Assert.Equal(initial.NextDeduction, reset.NextDeduction);
+        Assert.Equal(initial.NextDeduction!.Technique, reset.NextDeduction!.Technique);
+        Assert.Equal(initial.NextDeduction.Row, reset.NextDeduction.Row);
+        Assert.Equal(initial.NextDeduction.Column, reset.NextDeduction.Column);
+        Assert.Equal(initial.NextDeduction.Symbol, reset.NextDeduction.Symbol);
+        Assert.Equal(initial.NextDeduction.CandidateSymbols, reset.NextDeduction.CandidateSymbols);
     }
 }

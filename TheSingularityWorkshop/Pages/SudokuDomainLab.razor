@@ -44,12 +44,13 @@
                         {
                             var index = row * 9 + column;
                             var value = _state.Values[index];
+                            var valueLabel = value == 0 ? "empty" : value.ToString();
                             <div class="@CellClass(row, column)"
                                  role="gridcell"
                                  data-row="@row"
                                  data-column="@column"
                                  data-value="@value"
-                                 aria-label="@($"Row {row + 1}, column {column + 1}: {(value == 0 ? "empty" : value.ToString())}")">
+                                 aria-label="@($"Row {row + 1}, column {column + 1}: {valueLabel}")">
                                 @(value == 0 ? "·" : value.ToString())
                             </div>
                         }
@@ -146,6 +147,6 @@
             classes.Add("box-right");
         if (row is 2 or 5)
             classes.Add("box-bottom");
-        return string.Join(' ', classes);
+        return string.Join(" ", classes);
     }
 }
