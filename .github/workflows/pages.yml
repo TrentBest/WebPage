@@ -161,8 +161,10 @@ jobs:
             <div class="provenance-body">
               <p>Static WebAssembly artifact source:</p>
               <p><code id="workshop-pages-source">Loading exact source identity…</code></p>
-              <p>Holiday Sudoku source:</p>
+              <p>Holiday Sudoku site source:</p>
               <p><a id="workshop-experiences-source-link" href="https://github.com/TrentBest/TheSingularityWorkshop.Experiences"><code id="workshop-experiences-source">Loading Experiences source identity…</code></a></p>
+              <p>C# LogicPuzzles domain source:</p>
+              <p><a id="workshop-logicpuzzles-source-link" href="https://github.com/TrentBest/TheSingularityWorkshop.Experiences"><code id="workshop-logicpuzzles-source">Loading LogicPuzzles source identity…</code></a></p>
               <p id="workshop-pages-attempt">Build record loading…</p>
               <p><a id="workshop-pages-run" href="./build.json">Inspect Pages build run</a></p>
               <p><a href="./repository.json">CiAi repository contract</a> · <a href="./progress.json">Workstream declaration</a></p>
@@ -176,6 +178,8 @@ jobs:
               const run = document.getElementById("workshop-pages-run");
               const experiencesSource = document.getElementById("workshop-experiences-source");
               const experiencesSourceLink = document.getElementById("workshop-experiences-source-link");
+              const logicPuzzlesSource = document.getElementById("workshop-logicpuzzles-source");
+              const logicPuzzlesSourceLink = document.getElementById("workshop-logicpuzzles-source-link");
               try {
                 const response = await fetch("./build.json", { cache: "no-store" });
                 if (!response.ok) throw new Error("Build record unavailable");
@@ -183,10 +187,14 @@ jobs:
                 source.textContent = record.sourceSha;
                 const experience = (record.externalExperienceSources || []).find(item => item.repository === "TrentBest/TheSingularityWorkshop.Experiences");
                 experiencesSource.textContent = experience ? experience.sha : "NOT INCLUDED";
+                logicPuzzlesSource.textContent = experience ? experience.sha : "NOT INCLUDED";
                 if (experience) {
                   experiencesSourceLink.href = "https://github.com/TrentBest/TheSingularityWorkshop.Experiences/tree/" + experience.sha + "/docs/site";
                   experiencesSourceLink.target = "_blank";
                   experiencesSourceLink.rel = "noopener noreferrer";
+                  logicPuzzlesSourceLink.href = "https://github.com/TrentBest/TheSingularityWorkshop.Experiences/tree/" + experience.sha + "/src/LogicPuzzles";
+                  logicPuzzlesSourceLink.target = "_blank";
+                  logicPuzzlesSourceLink.rel = "noopener noreferrer";
                 }
                 attempt.textContent = "Run " + record.runId + " · attempt " + record.runAttempt;
                 run.href = record.runUrl;
@@ -195,6 +203,7 @@ jobs:
               } catch {
                 source.textContent = "UNAVAILABLE";
                 experiencesSource.textContent = "UNAVAILABLE";
+                logicPuzzlesSource.textContent = "UNAVAILABLE";
                 attempt.textContent = "The artifact build record could not be loaded.";
               }
             })();
@@ -236,7 +245,8 @@ jobs:
                   "repository": "TrentBest/TheSingularityWorkshop.Experiences",
                   "ref": os.environ["EXPERIENCES_SOURCE_REF"],
                   "sha": os.environ["EXPERIENCES_SOURCE_SHA"],
-                  "path": "docs/site"
+                  "path": "docs/site",
+                  "domainProject": "src/LogicPuzzles/TheSingularityWorkshop.Experiences.LogicPuzzles.csproj"
               }],
               "domainEvidenceClaim": False
           }
@@ -274,6 +284,8 @@ jobs:
           require_contains _site/experiences/observatory/sudoku/index.html 'id="workshop-jazz-hands"'
           require_contains _site/experiences/observatory/sudoku/index.html 'id="webpage-experience-provenance"'
           require_contains _site/build.json 'TheSingularityWorkshop.Experiences'
+          require_contains _site/build.json 'src/LogicPuzzles'
+          require_contains _site/build.json 'domainProject'
 
       - name: Upload validated Pages artifact
         uses: actions/upload-pages-artifact@56afc609e74202658d3ffba0e8f6dda462b719fa
