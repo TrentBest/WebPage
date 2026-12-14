@@ -38,6 +38,8 @@ WebPage -> FSM_API, FSM_COS, MicroBundleDomain, GUI.Blazor, optional capability 
 
 WebPage owns browser concerns: manifest acquisition, authentication/session handoff, viewport sizing, browser events, host navigation, persistence adapters, and presentation. Reusable runtime behavior belongs below this boundary.
 
+In repository-source integration mode, WebPage also references `TheSingularityWorkshop.Economy` for the `EconomyDiceService` adapter. That adapter projects `DiceRoller` and `DiceRuleEvaluator` results; it does not implement dice outcomes or rules locally. This source-mode dependency is intentionally separate from the default published-package host graph.
+
 ### Desktop host
 
 AnyApp -> FSM_API, FSM_COS, GUI.WPF, FSM_UserIO, optional capability packages such as ProtocolAi and GrammarAi.
