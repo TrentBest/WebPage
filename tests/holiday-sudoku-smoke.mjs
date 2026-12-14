@@ -47,6 +47,11 @@ try {
     throw new Error("Holiday Sudoku does not link to the C# Domain Lab route.");
   }
 
+  const playerLink = page.locator("#webpage-sudoku-domain-play");
+  if (await playerLink.count() !== 1 || await playerLink.getAttribute("href") !== "./play") {
+    throw new Error("Holiday Sudoku does not offer its domain-backed player route.");
+  }
+
   const sourceLink = page.locator("#webpage-experience-source-link");
   if (await sourceLink.count() !== 1 ||
       !/\/tree\/[0-9a-f]{40}\/docs\/site\/sudoku$/.test(await sourceLink.getAttribute("href"))) {
@@ -79,6 +84,41 @@ try {
   }
 
   await page.locator("#check").click();
+  if (pageErrors.length) {
+    throw new Error(`Browser runtime errors: ${pageErrors.join("; ")}`);
+  }
+
+  const playerUrl = new URL("experiences/observatory/sudoku/play", root).toString();
+  const playerResponse = await page.goto(playerUrl, { waitUntil: "networkidle" });
+  if (!playerResponse?.ok()) {
+    throw new Error(`Domain-backed Sudoku player returned HTTP ${playerResponse?.status() ?? "no response"}.`);
+  }
+
+  const playerCells = page.locator("#sudoku-player-board .player-cell");
+  await playerCells.first().waitFor();
+  if (await playerCells.count() !== 81) {
+    throw new Error(`Expected 81 domain-backed player cells, found ${await playerCells.count()}.`);
+  }
+  const playerFilled = async () =>
+    Number.parseInt(await page.locator("#sudoku-player-progress").innerText(), 10);
+  const initialPlayerFilled = await playerFilled();
+  const legalCandidate = page.locator("#sudoku-player-candidates button").first();
+  await legalCandidate.waitFor();
+  await legalCandidate.click();
+  if (await playerFilled() !== initialPlayerFilled + 1) {
+    throw new Error("A legal candidate did not update the authoritative C# player board.");
+  }
+  await page.locator(".player-actions button").filter({ hasText: "Reset puzzle" }).click();
+  if (await playerFilled() !== initialPlayerFilled) {
+    throw new Error("Reset did not restore the domain-backed player board.");
+  }
+  await page.locator(".player-actions button").filter({ hasText: "Pencil marks: OFF" }).click();
+  await page.locator("#sudoku-player-board .player-cell:not(.given)[data-value='0']").first().click();
+  await page.locator("#sudoku-player-board + .player-actions").locator("..").locator(".player-key").first().click();
+  if ((await page.locator("#sudoku-player-notes").innerText()).trim() === "No notes") {
+    throw new Error("A player pencil mark was not projected from the Experiences domain.");
+  }
+  await page.locator(".player-actions button").filter({ hasText: "Reset puzzle" }).click();
   if (pageErrors.length) {
     throw new Error(`Browser runtime errors: ${pageErrors.join("; ")}`);
   }
