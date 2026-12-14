@@ -28,7 +28,7 @@ public sealed class AboutUsCompatibilityTests
         var root = Path.Combine(AppContext.BaseDirectory, "..", "..", "..", "..");
         var navigation = File.ReadAllText(Path.Combine(root, "TheSingularityWorkshop", "Layout", "NavMenu.razor"));
 
-        Assert.Contains("href=\"/about-us\"", navigation);
+        Assert.Contains("WorkshopHref(\"about-us\")", navigation);
         Assert.Contains(">About Us</NavLink>", navigation);
     }
 }
