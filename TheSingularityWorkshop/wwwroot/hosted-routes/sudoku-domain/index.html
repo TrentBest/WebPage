@@ -6,6 +6,9 @@
   <meta name="theme-color" content="#020711">
   <base href="../../../../">
   <title>Sudoku Domain Lab · The Singularity Workshop</title>
+  <link rel="stylesheet" href="css/bootstrap/bootstrap.min.css">
+  <link rel="stylesheet" href="css/app.css">
+  <link rel="stylesheet" href="TheSingularityWorkshop.styles.css">
   <style>
     :root{color-scheme:dark;background:#020711;color:#e8f4f8;font-family:system-ui,sans-serif}
     body{min-height:100vh;margin:0;display:grid;place-items:center}
@@ -15,6 +18,22 @@
 </head>
 <body>
   <div id="app"><p class="domain-boot">INITIALIZING THE EXPERIENCES LOGICPUZZLES DOMAIN…</p></div>
-  <script src="_framework/blazor.webassembly.js"></script>
+  <div id="blazor-error-ui">An unhandled error has occurred. <a href="" class="reload">Reload</a><a class="dismiss">Dismiss</a></div>
+  <script src="_framework/blazor.webassembly.js" autostart="false"></script>
+  <script>
+    Blazor.start({
+      loadBootResource: function(type, name, defaultUri) {
+        if (type === "dotnetjs") return defaultUri;
+        if (type === "dotnetwasm" || defaultUri.endsWith(".wasm")) {
+          return (async function() {
+            const response = await fetch(defaultUri, { cache: "no-store" });
+            if (!response.ok) throw new Error("Failed to load WebAssembly resource: " + name);
+            const buffer = await response.arrayBuffer();
+            return new Response(buffer, { headers: { "content-type": "application/wasm" } });
+          })();
+        }
+      }
+    });
+  </script>
 </body>
 </html>
