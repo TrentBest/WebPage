@@ -181,6 +181,12 @@ try {
   if (await page.locator("#sudoku-domain-history li").count() !== 1) {
     throw new Error("Applying one deduction did not record exactly one domain history step.");
   }
+  const historyStep = page.locator("#sudoku-domain-history li").first();
+  if (await historyStep.getAttribute("data-before-filled") !== String(initialFilled) ||
+      await historyStep.getAttribute("data-after-filled") !== String(initialFilled + 1) ||
+      !(await historyStep.locator(".domain-history-transition").innerText()).includes("→")) {
+    throw new Error("The browser history did not expose its immutable before/after board transition.");
+  }
   if (await readFilledCount() !== initialFilled + 1) {
     throw new Error("Applying one deduction did not fill exactly one domain cell.");
   }
