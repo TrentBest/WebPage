@@ -95,9 +95,18 @@
                 <ol id="sudoku-domain-history" class="domain-history">
                     @foreach (var step in _state.History.Reverse())
                     {
-                        <li @key="step.SequenceNumber">
+                        var beforeFilled = step.BoardBefore.Count(value => value != 0);
+                        var afterFilled = step.BoardAfter.Count(value => value != 0);
+                        <li @key="step.SequenceNumber" data-step="@step.SequenceNumber"
+                            data-before-filled="@beforeFilled" data-after-filled="@afterFilled">
                             <strong>STEP @step.SequenceNumber · @step.Deduction.Technique</strong>
                             <span>@step.Deduction.Explanation</span>
+                            <span class="domain-history-transition">
+                                R@(step.Deduction.Row + 1)C@(step.Deduction.Column + 1):
+                                @step.BoardBefore[step.Deduction.Row * 9 + step.Deduction.Column]
+                                → @step.BoardAfter[step.Deduction.Row * 9 + step.Deduction.Column]
+                            </span>
+                            <span class="domain-history-counts">BOARD @beforeFilled / 81 → @afterFilled / 81 FILLED</span>
                         </li>
                     }
                 </ol>
