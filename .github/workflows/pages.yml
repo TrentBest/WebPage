@@ -180,7 +180,7 @@ jobs:
               ).strip()
               sources.append({"repository": repository, "ref": "development", "sha": sha})
           Path("_source-provenance.json").write_text(
-              json.dumps({"schema": "workshop.source-manifest.v1", "sources": sources}, indent=2) + "\\n",
+              json.dumps({"schema": "workshop.source-manifest.v1", "sources": sources}, indent=2) + "\n",
               encoding="utf-8",
           )
           print(f"Captured {len(sources)} exact Workshop source revisions.")
