@@ -76,3 +76,18 @@ dotnet publish TheSingularityWorkshop/TheSingularityWorkshop.csproj --configurat
 ```
 
 The GitHub Pages workflow performs the same solution test and publishes the real Blazor WebAssembly application with the `/WebPage/` base path. The GitHub Pages route remains unverified until a separately authorized deployment succeeds and the live route is inspected.
+
+## Native desktop host invitation
+
+WebPage may offer desktop-class visitors an optional handoff to **AnyApp**, the Workshop's Windows desktop host. This is a host-discovery affordance, not a browser redirect or a device identity claim.
+
+- Detect desktop capability locally and conservatively; do not infer it from viewport width alone.
+- Treat the result only as a presentation hint. It must never authorize access or change security policy.
+- Keep WebPage fully usable on every device. Hide the invitation on mobile/touch-first devices and when capability is unknown.
+- Make the desktop invitation non-blocking, keyboard accessible, dismissible, and free of focus theft or forced motion.
+- Never auto-download, auto-launch, or redirect the visitor.
+- A download action may appear only after AnyApp has an owner-approved, verified installer/release artifact and a supported compatibility statement. The existence of the source repository or a successful build is not a distribution link.
+- If no verified artifact exists, do not render a speculative link or broken CTA. AnyApp remains a Windows desktop proving ground until its packaging/distribution contract is established.
+
+Implementation is tracked in [WebPage #142 — Offer the native AnyApp host to desktop visitors](https://github.com/TrentBest/WebPage/issues/142), coordinated with [WebPage #127 — the active manifest-composed host path](https://github.com/TrentBest/WebPage/issues/127). AnyApp owns packaging and launch compatibility; WebPage owns browser detection and the visitor invitation.
+
