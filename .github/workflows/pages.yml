@@ -178,7 +178,8 @@ jobs:
               sha = subprocess.check_output(
                   ["git", "-C", str(root), "rev-parse", "HEAD"], text=True
               ).strip()
-              sources.append({"repository": repository, "ref": "development", "sha": sha})
+              source_ref = os.environ["GITHUB_REF"] if repository == "TrentBest/WebPage" else "development"
+              sources.append({"repository": repository, "ref": source_ref, "sha": sha})
           Path("_source-provenance.json").write_text(
               json.dumps({"schema": "workshop.source-manifest.v1", "sources": sources}, indent=2) + "\n",
               encoding="utf-8",
@@ -195,8 +196,10 @@ jobs:
         working-directory: WebPage
         run: |
           dotnet test SingularityHub.Tests/SingularityHub.Tests.csproj --configuration Release -p:WorkshopUseRepositorySources=true -p:WorkshopUseExperiencesSources=true
-          dotnet test Experiences/LivingGuiExperience.Tests/LivingGuiExperience.Tests.csproj --configuration Release -p:WorkshopUseRepositorySources=true -p:WorkshopUseExperiencesSources=true
-          dotnet test Experiences/PongExperience.Tests/PongExperience.Tests.csproj --configuration Release -p:WorkshopUseRepositorySources=true -p:WorkshopUseExperiencesSources=true
+          # These legacy Experience test projects still pin FSM_COS by package; keep their
+          # package-mode contract separate from the source-mode host tests above.
+          dotnet test Experiences/LivingGuiExperience.Tests/LivingGuiExperience.Tests.csproj --configuration Release -p:WorkshopUseExperiencesSources=true
+          dotnet test Experiences/PongExperience.Tests/PongExperience.Tests.csproj --configuration Release -p:WorkshopUseExperiencesSources=true
 
       - name: Publish the actual Blazor WebAssembly host against Workshop development sources
         working-directory: WebPage
