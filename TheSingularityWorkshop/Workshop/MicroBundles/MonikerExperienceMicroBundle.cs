@@ -13,7 +13,13 @@ public sealed class MonikerExperienceMicroBundle : TheSingularityWorkshop.MicroB
 {
     public const int BundleId = 2101;
 
-    public MicroBundleDescriptor Descriptor { get; } = new((ulong)BundleId, "1.0.0");
+    public MicroBundleDescriptor Descriptor { get; } = new(
+        (ulong)BundleId,
+        "1.0.0",
+        [
+            new MicroBundleDependency((ulong)MonikerMicroBundle.BundleId),
+            new MicroBundleDependency((ulong)MonikerSwayBehaviorMicroBundle.BundleId)
+        ]);
     public ulong Id => (ulong)BundleId;
 
     public IReadOnlyList<MicroBundleDependencyRequest> Dependencies { get; } =
