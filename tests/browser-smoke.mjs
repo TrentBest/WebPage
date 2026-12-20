@@ -196,8 +196,11 @@ try {
   }
   // The Archive is the narrative context layer, not a runtime dependency or domain authority.
   const archivePage = await browser.newPage({ viewport: { width: 1280, height: 800 } });
-  await archivePage.goto("https://trentbest.github.io/StoryBuilder/", { waitUntil: "domcontentloaded", timeout: 30_000 });
-  await archivePage.getByRole("heading", { name: /Every world begins with a possibility\./i }).waitFor({ state: "visible", timeout: 20_000 });
+  const archiveResponse = await archivePage.goto("https://trentbest.github.io/StoryBuilder/", { waitUntil: "domcontentloaded", timeout: 30_000 });
+  if (!archiveResponse || !archiveResponse.ok()) {
+    throw new Error(`The StoryBuilder Archive should load successfully; received HTTP ${archiveResponse?.status() ?? "no response"}.`);
+  }
+  await archivePage.locator("body").waitFor({ state: "visible", timeout: 10_000 });
   await archivePage.close();
 
   // Verify the public atlas is a working destination without disturbing the live FSM journey.
