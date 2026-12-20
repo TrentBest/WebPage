@@ -308,7 +308,7 @@ jobs:
               <p><a id="workshop-logicpuzzles-source-link" href="https://github.com/TrentBest/TheSingularityWorkshop.Experiences"><code id="workshop-logicpuzzles-source">Loading LogicPuzzles source identity…</code></a></p>
               <p id="workshop-pages-attempt">Build record loading…</p>
               <p><a id="workshop-pages-run" href="./build.json">Inspect Pages build run</a></p>
-              <p><a href="./repository.json">CiAi repository contract</a> · <a href="./progress.json">Workstream declaration</a></p>
+              <p><a href="./repository.json">CiAi repository contract</a> · <a href="./progress.json">Workstream declaration</a> · <a href="./source-provenance.json">Workshop source manifest</a></p>
               <p>Pages artifact provenance is not a claim that every domain feature or external integration is verified.</p>
             </div>
           </details>
