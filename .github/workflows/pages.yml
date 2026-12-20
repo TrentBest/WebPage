@@ -29,9 +29,99 @@ jobs:
       contents: read
       pages: read
     steps:
-      - name: Check out the exact source revision
+      # Match the tested Workshop workspace layout: WebPage beside its live source siblings.
+      - name: Check out the exact WebPage source revision
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
         with:
+          path: WebPage
+          persist-credentials: false
+
+      - name: Check out FSM_API development
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          repository: TrentBest/FSM_API
+          ref: development
+          path: FSM_API
+          persist-credentials: false
+
+      - name: Check out Singularity Laboratories development
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          repository: TrentBest/TheSingularityWorkshop.SingularityLaboratories
+          ref: development
+          path: TheSingularityWorkshop.SingularityLaboratories
+          persist-credentials: false
+
+      - name: Check out MicroBundleDomain development
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          repository: TrentBest/TheSingularityWorkshop.MicroBundleDomain
+          ref: development
+          path: TheSingularityWorkshop.MicroBundleDomain
+          persist-credentials: false
+
+      - name: Check out Physics development
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          repository: TrentBest/TheSingularityWorkshop.Physics
+          ref: development
+          path: TheSingularityWorkshop.Physics
+          persist-credentials: false
+
+      - name: Check out FSM_COS development
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          repository: TrentBest/TheSingularityWorkshop.FSM_COS
+          ref: development
+          path: TheSingularityWorkshop.FSM_COS
+          persist-credentials: false
+
+      - name: Check out GUI development
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          repository: TrentBest/TheSingularityWorkshop.GUI
+          ref: development
+          path: TheSingularityWorkshop.GUI
+          persist-credentials: false
+
+      - name: Check out ProtocolAi development
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          repository: TrentBest/TheSingularityWorkshop.ProtocolAi
+          ref: development
+          path: TheSingularityWorkshop.ProtocolAi
+          persist-credentials: false
+
+      - name: Check out GrammarAi development
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          repository: TrentBest/TheSingularityWorkshop.GrammarAi
+          ref: development
+          path: TheSingularityWorkshop.GrammarAi
+          persist-credentials: false
+
+      - name: Check out Economy development
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          repository: TrentBest/TheSingularityWorkshop.Economy
+          ref: development
+          path: TheSingularityWorkshop.Economy
+          persist-credentials: false
+
+      - name: Check out Renderer development
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          repository: TrentBest/TheSingularityWorkshop.Renderer
+          ref: development
+          path: TheSingularityWorkshop.Renderer
+          persist-credentials: false
+
+      - name: Check out Visualize development
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          repository: TrentBest/TheSingularityWorkshop.Visualize
+          ref: development
+          path: TheSingularityWorkshop.Visualize
           persist-credentials: false
 
       - name: Configure GitHub Pages
@@ -42,32 +132,78 @@ jobs:
         with:
           repository: TrentBest/TheSingularityWorkshop.Experiences
           ref: development
-          path: ExperiencesSource
+          path: WebPage/ExperiencesSource
           persist-credentials: false
 
       - name: Stage Experiences Observatory and record source revision
         id: experiences_source
+        working-directory: WebPage
         shell: bash
         run: |
           set -euo pipefail
           source_sha="$(bash scripts/stage-experiences-site.sh)"
           echo "sha=$source_sha" >> "$GITHUB_OUTPUT"
 
+      - name: Capture exact Workshop source revisions
+        id: source_manifest
+        working-directory: WebPage
+        shell: bash
+        run: |
+          set -euo pipefail
+          python3 - <<'PY'
+          import json
+          import subprocess
+          from pathlib import Path
+
+          repositories = {
+              "TrentBest/WebPage": ".",
+              "TrentBest/FSM_API": "../FSM_API",
+              "TrentBest/TheSingularityWorkshop.SingularityLaboratories": "../TheSingularityWorkshop.SingularityLaboratories",
+              "TrentBest/TheSingularityWorkshop.MicroBundleDomain": "../TheSingularityWorkshop.MicroBundleDomain",
+              "TrentBest/TheSingularityWorkshop.Physics": "../TheSingularityWorkshop.Physics",
+              "TrentBest/TheSingularityWorkshop.FSM_COS": "../TheSingularityWorkshop.FSM_COS",
+              "TrentBest/TheSingularityWorkshop.GUI": "../TheSingularityWorkshop.GUI",
+              "TrentBest/TheSingularityWorkshop.ProtocolAi": "../TheSingularityWorkshop.ProtocolAi",
+              "TrentBest/TheSingularityWorkshop.GrammarAi": "../TheSingularityWorkshop.GrammarAi",
+              "TrentBest/TheSingularityWorkshop.Economy": "../TheSingularityWorkshop.Economy",
+              "TrentBest/TheSingularityWorkshop.Renderer": "../TheSingularityWorkshop.Renderer",
+              "TrentBest/TheSingularityWorkshop.Visualize": "../TheSingularityWorkshop.Visualize",
+              "TrentBest/TheSingularityWorkshop.Experiences": "ExperiencesSource",
+          }
+          sources = []
+          for repository, path in repositories.items():
+              root = Path(path)
+              if not (root / ".git").exists():
+                  raise SystemExit(f"Required sibling source checkout missing: {repository} at {root}")
+              sha = subprocess.check_output(
+                  ["git", "-C", str(root), "rev-parse", "HEAD"], text=True
+              ).strip()
+              sources.append({"repository": repository, "ref": "development", "sha": sha})
+          Path("_source-provenance.json").write_text(
+              json.dumps({"schema": "workshop.source-manifest.v1", "sources": sources}, indent=2) + "\\n",
+              encoding="utf-8",
+          )
+          print(f"Captured {len(sources)} exact Workshop source revisions.")
+          PY
+
       - name: Set up .NET 10
         uses: actions/setup-dotnet@a98b56852c35b8e3190ac28c8c2271da59106c68
         with:
           dotnet-version: 10.0.x
 
-      - name: Test the WebPage host and bundled Experiences
+      - name: Test the WebPage host and bundled Experiences against Workshop development sources
+        working-directory: WebPage
         run: |
-          dotnet test SingularityHub.Tests/SingularityHub.Tests.csproj --configuration Release -p:WorkshopUseExperiencesSources=true
-          dotnet test Experiences/LivingGuiExperience.Tests/LivingGuiExperience.Tests.csproj --configuration Release
-          dotnet test Experiences/PongExperience.Tests/PongExperience.Tests.csproj --configuration Release
+          dotnet test SingularityHub.Tests/SingularityHub.Tests.csproj --configuration Release -p:WorkshopUseRepositorySources=true -p:WorkshopUseExperiencesSources=true
+          dotnet test Experiences/LivingGuiExperience.Tests/LivingGuiExperience.Tests.csproj --configuration Release -p:WorkshopUseRepositorySources=true -p:WorkshopUseExperiencesSources=true
+          dotnet test Experiences/PongExperience.Tests/PongExperience.Tests.csproj --configuration Release -p:WorkshopUseRepositorySources=true -p:WorkshopUseExperiencesSources=true
 
-      - name: Publish the actual Blazor WebAssembly host
-        run: dotnet publish TheSingularityWorkshop/TheSingularityWorkshop.csproj --configuration Release -p:WorkshopUseExperiencesSources=true --output _publish
+      - name: Publish the actual Blazor WebAssembly host against Workshop development sources
+        working-directory: WebPage
+        run: dotnet publish TheSingularityWorkshop/TheSingularityWorkshop.csproj --configuration Release -p:WorkshopUseRepositorySources=true -p:WorkshopUseExperiencesSources=true --output _publish
 
       - name: Assemble GitHub Pages artifact and embed source provenance
+        working-directory: WebPage
         shell: bash
         env:
           SOURCE_SHA: ${{ github.sha }}
@@ -89,6 +225,7 @@ jobs:
           cp -R _publish/wwwroot/. _site/
           cp .ciai/repository.json _site/repository.json
           cp .ciai/progress.json _site/progress.json
+          cp _source-provenance.json _site/source-provenance.json
 
           python3 - <<'PY'
           import hashlib
@@ -241,6 +378,7 @@ jobs:
               "artifactKind": "blazor-webassembly-static-host",
               "artifactPayloadSha256": artifact_payload_sha256,
               "artifactDigestScope": "sorted staged file paths and bytes, excluding build.json",
+              "workshopSourceManifest": json.loads(Path("_source-provenance.json").read_text(encoding="utf-8")),
               "externalExperienceSources": [{
                   "repository": "TrentBest/TheSingularityWorkshop.Experiences",
                   "ref": os.environ["EXPERIENCES_SOURCE_REF"],
@@ -258,6 +396,9 @@ jobs:
           require_file _site/build.json
           require_file _site/repository.json
           require_file _site/progress.json
+          require_file _site/source-provenance.json
+          require_contains _site/source-provenance.json 'TrentBest/FSM_API'
+          require_contains _site/source-provenance.json 'TrentBest/TheSingularityWorkshop.Visualize'
           require_file _site/experiences/soldier-field/index.html
           require_file _site/experiences/observatory/index.html
           require_file _site/experiences/observatory/sudoku/index.html
