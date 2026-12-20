@@ -301,7 +301,7 @@ jobs:
       ciai-ref: e46c2b22676fcf0f04e6b832931d4f5ae4d92509
 
   deploy:
-    if: github.ref == 'refs/heads/development' && github.event_name == 'workflow_dispatch' && inputs.deploy == true
+    if: github.ref == 'refs/heads/development' && (github.event_name == 'push' || (github.event_name == 'workflow_dispatch' && inputs.deploy == true))
     needs: [build, ciai-repository-contract]
     permissions:
       pages: write
@@ -328,7 +328,7 @@ jobs:
           BUILD_RESULT: ${{ needs.build.result }}
           CONTRACT_RESULT: ${{ needs.ciai-repository-contract.result }}
           DEPLOY_RESULT: ${{ needs.deploy.result }}
-          DEPLOY_AUTHORIZED: ${{ github.event_name == 'workflow_dispatch' && inputs.deploy == true }}
+          DEPLOY_AUTHORIZED: ${{ github.ref == 'refs/heads/development' && (github.event_name == 'push' || (github.event_name == 'workflow_dispatch' && inputs.deploy == true)) }}
         run: |
           set -euo pipefail
           source_url="${SERVER_URL}/${REPOSITORY}/commit/${SOURCE_SHA}"
@@ -336,7 +336,7 @@ jobs:
           artifact_url="${run_url}#artifacts"
           case "${DEPLOY_RESULT}" in
             success) publication_state="Deployment action succeeded; live-route inspection is still a separate proof." ;;
-            skipped) publication_state="Not published by this run. The explicit deploy authorization gate was not satisfied." ;;
+            skipped) publication_state="Not published by this run. The run was neither a development push nor an explicitly authorized manual dispatch." ;;
             failure) publication_state="Deployment action failed. The artifact must not be described as published." ;;
             *) publication_state="Deployment state: ${DEPLOY_RESULT}. Inspect the run before making a publication claim." ;;
           esac
@@ -362,7 +362,7 @@ jobs:
             echo "|---|---|---|"
             echo "| Host build, tests and artifact assembly | **${BUILD_RESULT}** | The actual Blazor WebAssembly host is tested and packaged. |"
             echo "| CiAi repository/progress contract | **${CONTRACT_RESULT}** | The pinned CiAi contract validates the repository declarations. |"
-            echo "| Explicit deploy authorization | **${DEPLOY_AUTHORIZED}** | Only workflow_dispatch on development with deploy=true can authorize the deploy job. |"
+            echo "| Explicit deploy authorization | **${DEPLOY_AUTHORIZED}** | Pushes to development deploy automatically; manual dispatch still requires deploy=true. |"
             echo "| Pages deployment action | **${DEPLOY_RESULT}** | ${publication_state} |"
             echo "| Live-route/runtime observation | **NOT OBSERVED BY THIS WORKFLOW** | A person must inspect the published route and verify the actual experience. |"
             echo
