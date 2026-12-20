@@ -16,7 +16,10 @@ public sealed class LivingGuiExperienceMicroBundle :
 {
     public const int BundleId = 2102;
 
-    public MicroBundleDescriptor Descriptor { get; } = new((ulong)BundleId, "1.0.0");
+    public MicroBundleDescriptor Descriptor { get; } = new(
+        (ulong)BundleId,
+        "1.0.0",
+        [new MicroBundleDependency((ulong)MonikerMicroBundle.BundleId)]);
     public ulong Id => (ulong)BundleId;
 
     /// <summary>
