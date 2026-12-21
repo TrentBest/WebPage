@@ -460,6 +460,7 @@ jobs:
     needs: [build, ciai-repository-contract]
     permissions:
       actions: read
+      contents: read
       pages: write
       id-token: write
     uses: TrentBest/TheSingularityWorkshop.CiAi/.github/workflows/deploy-pages.yml@413a5f847869659226d9a6f8538d0bde62a17fb2
