@@ -463,7 +463,7 @@ jobs:
       contents: read
       pages: write
       id-token: write
-    uses: TrentBest/TheSingularityWorkshop.CiAi/.github/workflows/deploy-pages.yml@413a5f847869659226d9a6f8538d0bde62a17fb2
+    uses: TrentBest/TheSingularityWorkshop.CiAi/.github/workflows/deploy-pages.yml@43497049b2fe00a025a0d9239881ca612aea1106
 
   launch-control:
     name: Publish the Launch Control report
