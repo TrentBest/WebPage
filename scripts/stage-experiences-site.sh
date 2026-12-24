@@ -59,7 +59,7 @@ for page in pages:
 sudoku = root / "sudoku/index.html"
 html = sudoku.read_text(encoding="utf-8")
 launch = '<a class="button primary" id="webpage-sudoku-domain-play" href="./play/">Play the domain-backed game ↗</a>'
-domain_link_pattern = re.compile(r'<a\\b(?=[^>]*\\bid="webpage-sudoku-domain-lab")[^>]*>.*?</a>', re.DOTALL)
+domain_link_pattern = re.compile(r'<a\b(?=[^>]*\bid="webpage-sudoku-domain-lab")[^>]*>.*?</a>', re.DOTALL)
 domain_link_match = domain_link_pattern.search(html)
 if not domain_link_match:
     raise SystemExit("Holiday Sudoku is missing its stable Domain Lab link identity.")
