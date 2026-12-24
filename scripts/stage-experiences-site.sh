@@ -29,6 +29,7 @@ cp "$player_shell_source" "$destination/sudoku/play/index.html"
 
 python3 - "$destination" "$source_sha" <<'PY'
 from pathlib import Path
+import re
 import sys
 
 root = Path(sys.argv[1])
@@ -58,11 +59,12 @@ for page in pages:
 sudoku = root / "sudoku/index.html"
 html = sudoku.read_text(encoding="utf-8")
 launch = '<a class="button primary" id="webpage-sudoku-domain-play" href="./play/">Play the domain-backed game ↗</a>'
-domain_link = '<a class="button primary" id="webpage-sudoku-domain-lab" href="./domain/">Open the C# Domain Lab ↗</a>'
+domain_link_pattern = re.compile(r'<a\\b(?=[^>]*\\bid="webpage-sudoku-domain-lab")[^>]*>.*?</a>', re.DOTALL)
+domain_link_match = domain_link_pattern.search(html)
+if not domain_link_match:
+    raise SystemExit("Holiday Sudoku is missing its stable Domain Lab link identity.")
 if 'id="webpage-sudoku-domain-play"' not in html:
-    if domain_link not in html:
-        raise SystemExit("Holiday Sudoku is missing its expected Domain Lab handoff.")
-    html = html.replace(domain_link, launch + domain_link, 1)
+    html = html[:domain_link_match.start()] + launch + domain_link_match.group(0) + html[domain_link_match.end():]
 preview_truth = "The board above is the seasonal browser showcase. Its JavaScript interaction remains a presentation prototype; choose Play the domain-backed game to enter the live Experiences C# player session. The Domain Lab exposes explainable deductions and immutable step history."
 old_truth = "The Experiences C# domain keeps legal candidates, player pencil marks, and solver deductions separate. Its explainable techniques include naked and hidden singles, and its deduction session records immutable before/after board states. The primary board here remains a JavaScript presentation prototype; it does not yet share its player-entry state with the C# domain. The companion WebPage Domain Lab uses the actual C# <code>SudokuPuzzleDefinition</code> and <code>SudokuDeductionSession</code> on a deterministic variant, with each displayed deduction and history entry projected from the domain."
 if old_truth in html:
