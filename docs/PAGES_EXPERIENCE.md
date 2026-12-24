@@ -19,8 +19,8 @@ A Pages link is navigation, not proof of a runtime integration. The site must no
 1. Pushes and pull requests targeting `development` run the solution tests and publish the Blazor WebAssembly project.
 2. The workflow copies the actual published `wwwroot` into the Pages artifact, applies the repository subpath base URL, and creates a GitHub Pages `404.html` fallback.
 3. The workflow embeds `build.json` with the exact source ref/SHA and Actions run identity. A compact provenance hatch in the published host links to that run and the CiAi declarations.
-4. The artifact is validated and uploaded. Pull requests and ordinary pushes do not deploy.
-5. Publication requires a manual `workflow_dispatch` on `development` with `deploy=true`; the deploy job calls CiAi's reusable workflow pinned to `1f47f5b2a3e806ba0ab70fcc2d5ca53e48bdabdf`.
+4. The artifact is validated and uploaded. Pull requests do not deploy.
+5. A push to `development` automatically deploys after the `build` and `ciai-repository-contract` jobs succeed. A manual `workflow_dispatch` deploys only when `deploy=true` is supplied. The deploy job calls CiAi's reusable workflow pinned to `43497049b2fe00a025a0d9239881ca612aea1106`.
 
 The workflow's successful artifact build proves that the static WebAssembly payload was assembled and validated. It does not prove that GitHub Pages settings are enabled, that the deployment succeeded, or that every host capability works.
 
@@ -31,7 +31,7 @@ The host exposes a dedicated **Pages Publication Observatory** at `/launch-contr
 - It reads the exact `build.json` record embedded in the Pages artifact and displays the source ref/SHA, workflow run, artifact kind, and Experiences source revision.
 - The Pages workflow computes `artifactPayloadSha256` over the sorted staged file paths and file bytes, excluding `build.json` itself because that record contains the digest. The scope is explicit in `artifactDigestScope`.
 - The observatory links to the CiAi repository/progress declarations and the exact workflow run, but it does not independently claim the reusable CiAi contract job passed.
-- Owner authorization, deployment, and live-route observation remain separate gates. The artifact never represents a skipped deploy as a successful publication.
+- Publication authorization is encoded in the workflow trigger: a `development` push is authorized for deployment; a manual dispatch requires `deploy=true`. Deployment and live-route observation remain separate gates. The artifact never represents a skipped deploy as a successful publication.
 - The page reports the current browser origin as an observation of the page being served, not as proof of route parity or domain-wide health.
 
 The local development host normally has no generated `build.json`; the observatory says so rather than inventing a source revision or artifact hash.
@@ -40,14 +40,14 @@ The local development host normally has no generated `build.json`; the observato
 
 The repository still contains the earlier Azure Static Web Apps workflow. It is separate from the GitHub Pages artifact path and currently has different publication conditions: pushes to `master` deploy the production site; development pushes whose commit message contains `[deploy-public]` publish through Azure's branch environment; and non-closed pull requests targeting `master` create or update Azure pull-request preview environments (the closed event removes that preview).
 
-This is a **known governance inconsistency**, not a second recommended deployment path. The GitHub Pages workflow is the intended, repository-owned, free static-hosting path and is protected by an explicit manual dispatch plus CiAi's pinned reusable deployer. The Azure workflow has not yet been retired or gated, and its existing live endpoint must not be assumed to match the latest `development` source.
+This is a **known governance inconsistency**, not a second recommended deployment path. The GitHub Pages workflow is the intended, repository-owned, free static-hosting path and deploys automatically from `development` after its validation gates pass. The Azure workflow has not yet been retired or gated, and its existing live endpoint must not be assumed to match the latest `development` source.
 
 The existing Azure Static Web Apps endpoint is [lemon-ground-09f542010.1.azurestaticapps.net](https://lemon-ground-09f542010.1.azurestaticapps.net/). Treat this as the current hosted exhibit / legacy manifestation until the owner completes a live comparison. Identifying the URL is not a fresh runtime verification, and it does not make Azure the canonical route for future publication.
 
 ### Recommended migration sequence
 
 1. Continue building and validating the actual Blazor WebAssembly host as the GitHub Pages artifact on `development`.
-2. When the owner authorizes publication, dispatch the Pages workflow manually with `deploy=true`; do not treat artifact upload as publication.
+2. Push the validated candidate to `development`; the Pages workflow publishes automatically when its build and CiAi contract gates pass. Use manual dispatch only when an explicit one-off `deploy=true` authorization is intended; do not treat artifact upload as publication.
 3. Inspect the published `https://trentbest.github.io/WebPage/` route in a real browser: initial gateway, manifest composition, WebAssembly and asset loading, navigation, deep-link refresh/404 behavior, responsive layout, and the core browser demonstrations.
 4. Compare the live route with the currently served Azure experience. Confirm which URL is to become canonical before changing StoryBuilder's destination register.
 5. Only after the Pages route is accepted, separately authorize the Azure workflow/resource retirement or an explicit rollback/preview-only policy. Do not remove credentials, alter Azure resources, or silently leave two automatic publication paths.
@@ -75,7 +75,7 @@ dotnet test WebPage.sln --configuration Release
 dotnet publish TheSingularityWorkshop/TheSingularityWorkshop.csproj --configuration Release
 ```
 
-The GitHub Pages workflow performs the same solution test and publishes the real Blazor WebAssembly application with the `/WebPage/` base path. The GitHub Pages route remains unverified until a separately authorized deployment succeeds and the live route is inspected.
+The GitHub Pages workflow performs the same solution test and publishes the real Blazor WebAssembly application with the `/WebPage/` base path. A successful `development` deployment establishes publication; the live route remains unverified until it is inspected in a real browser.
 
 ## Native desktop host invitation
 
