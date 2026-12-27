@@ -19,7 +19,7 @@ try {
     throw new Error(`Holiday Sudoku returned HTTP ${response?.status() ?? "no response"}.`);
   }
 
-  if (await page.title() !== "Holiday Sudoku · Experiences Observatory") {
+  if (await page.title() !== "Christmas Sudoku · Experiences Observatory") {
     throw new Error("The hosted route did not serve the Experiences-owned Holiday Sudoku page.");
   }
 
