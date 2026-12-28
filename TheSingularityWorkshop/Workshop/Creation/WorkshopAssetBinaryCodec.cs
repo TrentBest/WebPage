@@ -27,6 +27,16 @@ public static class WorkshopAssetBinaryCodec
         return stream.ToArray();
     }
 
+    public static WorkshopAsset Deserialize(byte[] data)
+    {
+        ArgumentNullException.ThrowIfNull(data);
+        if (data.Length == 0)
+            throw new InvalidDataException("Workshop asset data is empty.");
+
+        using var stream = new StreamBinaryStream(new MemoryStream(data, writable: false));
+        return Read(stream);
+    }
+
     public static WorkshopAsset Deserialize(ReadOnlySpan<byte> data)
     {
         if (data.Length == 0)
