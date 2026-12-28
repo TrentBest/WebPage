@@ -62,7 +62,12 @@ launch = '<a class="button primary" id="webpage-sudoku-domain-play" href="./play
 domain_link_pattern = re.compile(r'<a\\b(?=[^>]*\\bid="webpage-sudoku-domain-lab")[^>]*>.*?</a>', re.DOTALL)
 domain_link_match = domain_link_pattern.search(html)
 if not domain_link_match:
-    raise SystemExit("Sudoku landing page is missing its stable Domain Lab link identity.")
+    domain_link_match = re.search(r'<a\\b(?=[^>]*href="./domain/")[^>]*>.*?</a>', html, re.DOTALL)
+    if not domain_link_match:
+        raise SystemExit("Sudoku landing page is missing its Domain Lab destination.")
+    domain_link = domain_link_match.group(0)
+    domain_link = re.sub(r'<a\\b', '<a id="webpage-sudoku-domain-lab"', domain_link, count=1)
+    html = html[:domain_link_match.start()] + domain_link + html[domain_link_match.end():]
 if 'id="webpage-sudoku-domain-play"' not in html:
     enter_link = re.search(r'<a\\b(?=[^>]*href="./index.html")[^>]*>.*?</a>', html, re.DOTALL)
     if not enter_link:
