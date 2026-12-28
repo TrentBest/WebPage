@@ -1,3 +1,4 @@
+using System.Buffers.Binary;
 using TheSingularityWorkshop.FSM_Serialization;
 using TheSingularityWorkshop.Workshop.IO;
 using Xunit;
@@ -64,7 +65,7 @@ public sealed class WorkshopIoTests
         public void Pack(IBinaryStream stream)
         {
             Span<byte> bytes = stackalloc byte[4];
-            BitConverter.TryWriteBytes(bytes, Value);
+            BinaryPrimitives.WriteInt32LittleEndian(bytes, Value);
             stream.Write(bytes);
         }
 
@@ -72,7 +73,7 @@ public sealed class WorkshopIoTests
         {
             Span<byte> bytes = stackalloc byte[4];
             stream.ReadExactly(bytes);
-            Value = BitConverter.ToInt32(bytes);
+            Value = BinaryPrimitives.ReadInt32LittleEndian(bytes);
         }
     }
 }
