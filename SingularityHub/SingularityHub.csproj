@@ -11,16 +11,11 @@
   <ItemGroup>
     <PackageReference Include="TheSingularityWorkshop.FSM_API" Version="1.0.13" Condition="'$(WorkshopUseRepositorySources)' != 'true'" />
     <PackageReference Include="TheSingularityWorkshop.FSM_COS" Version="0.1.0-alpha.5" />
-    <PackageReference Include="TheSingularityWorkshop.FSM_Serialization" Version="1.0.0" Condition="'$(WorkshopUseRepositorySources)' != 'true'" />
   </ItemGroup>
   <ItemGroup>
     <ProjectReference Include="..\SingularityHub.Abstractions\SingularityHub.Abstractions.csproj" />
     <ProjectReference Include="..\..\FSM_API\FSM_API\FSM_API.csproj" Condition="'$(WorkshopUseRepositorySources)' == 'true'" />
-    <ProjectReference Include="..\..\TheSingularityWorkshop.FSM_Serialization\TheSingularityWorkshop.FSM_Serialization.csproj" Condition="'$(WorkshopUseRepositorySources)' == 'true'" />
   </ItemGroup>
-  <Target Name="ValidateFsmSerializationSource" BeforeTargets="PrepareForBuild" Condition="'$(WorkshopUseRepositorySources)' == 'true'">
-    <Error Condition="!Exists('..\..\TheSingularityWorkshop.FSM_Serialization\TheSingularityWorkshop.FSM_Serialization.csproj')" Text="Workshop source mode requires sibling repository TheSingularityWorkshop.FSM_Serialization on development." />
-  </Target>
   <PropertyGroup Condition="'$(WorkshopUseRepositorySources)' == 'true'">
     <DefineConstants>$(DefineConstants);WORKSHOP_USE_REPOSITORY_SOURCES</DefineConstants>
   </PropertyGroup>
