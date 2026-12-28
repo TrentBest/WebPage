@@ -40,7 +40,7 @@ public sealed class WorkshopAssetPersistenceTests
         Assert.Equal("Closed", restored.Fsm.InitialState);
         Assert.Equal("user.activate", restored.Fsm.Transitions[0].Condition);
         Assert.Equal(restored.Name, restoredFromSpan.Name);
-        Assert.Equal(restored.Gui.Find("title").Text, restoredFromSpan.Gui.Find("title").Text);
+        Assert.Equal(restored.Gui.Find("label").Text, restoredFromSpan.Gui.Find("label").Text);
     }
 
     [Fact]
