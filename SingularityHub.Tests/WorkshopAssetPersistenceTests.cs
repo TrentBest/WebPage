@@ -27,8 +27,9 @@ public sealed class WorkshopAssetPersistenceTests
             [new FsmTransitionBlueprint("Closed", "Open", "user.activate")]);
 
         var asset = new WorkshopAsset("Front Door", gui, fsm);
-        var restored = WorkshopAssetBinaryCodec.Deserialize(
-            WorkshopAssetBinaryCodec.Serialize(asset));
+        var bytes = WorkshopAssetBinaryCodec.Serialize(asset);
+        var restored = WorkshopAssetBinaryCodec.Deserialize(bytes);
+        var restoredFromSpan = WorkshopAssetBinaryCodec.Deserialize(bytes.AsSpan());
 
         Assert.Equal("Front Door", restored.Name);
         Assert.Equal("Panel", restored.Gui.Kind);
@@ -38,6 +39,8 @@ public sealed class WorkshopAssetPersistenceTests
         Assert.Equal(["Closed", "Open"], restored.Fsm!.States);
         Assert.Equal("Closed", restored.Fsm.InitialState);
         Assert.Equal("user.activate", restored.Fsm.Transitions[0].Condition);
+        Assert.Equal(restored.Name, restoredFromSpan.Name);
+        Assert.Equal(restored.Gui.Find("title").Text, restoredFromSpan.Gui.Find("title").Text);
     }
 
     [Fact]
