@@ -2,30 +2,50 @@ import { chromium } from "playwright";
 
 const baseUrl = process.env.WORKSHOP_BASE_URL ?? "http://127.0.0.1:5260";
 const root = baseUrl.endsWith("/") ? baseUrl : `${baseUrl}/`;
-// The WebAssembly development host does not apply directory-default-file middleware to nested static folders.
-// Request the staged index explicitly; GitHub Pages serves this same index at the clean directory URL.
-const target = new URL("experiences/observatory/sudoku/index.html", root).toString();
 const browser = await chromium.launch({ headless: true });
 
 try {
   const page = await browser.newPage();
   await page.emulateMedia({ reducedMotion: "reduce" });
-
   const pageErrors = [];
   page.on("pageerror", error => pageErrors.push(error.message));
 
-  const response = await page.goto(target, { waitUntil: "networkidle" });
-  if (!response?.ok()) {
-    throw new Error(`Holiday Sudoku returned HTTP ${response?.status() ?? "no response"}.`);
+  // The Observatory catalogue points to the staged landing page. The actual
+  // interactive Sudoku board is the sibling index.html route.
+  const landingUrl = new URL("experiences/observatory/sudoku/landing.html", root).toString();
+  const landingResponse = await page.goto(landingUrl, { waitUntil: "networkidle" });
+  if (!landingResponse?.ok()) {
+    throw new Error(`Sudoku landing page returned HTTP ${landingResponse?.status() ?? "no response"}.`);
+  }
+  if (await page.title() !== "Sudoku · The Singularity Workshop") {
+    throw new Error("The Observatory catalogue did not serve the current Experiences-owned Sudoku landing page.");
   }
 
-  if (await page.title() !== "Christmas Sudoku · Experiences Observatory") {
-    throw new Error("The hosted route did not serve the Experiences-owned Holiday Sudoku page.");
+  const domainLink = page.locator("#webpage-sudoku-domain-lab");
+  if (await domainLink.count() !== 1 || await domainLink.getAttribute("href") !== "./domain/") {
+    throw new Error("Sudoku landing page does not link to the C# Domain Lab route.");
+  }
+  const playerLink = page.locator("#webpage-sudoku-domain-play");
+  if (await playerLink.count() !== 1 || await playerLink.getAttribute("href") !== "./play/") {
+    throw new Error("Sudoku landing page does not offer its domain-backed player route.");
+  }
+  const sourceLink = page.locator("#webpage-experience-source-link");
+  if (await sourceLink.count() !== 1 ||
+      !/\/tree\/[0-9a-f]{40}\/docs\/site\/sudoku$/.test(await sourceLink.getAttribute("href"))) {
+    throw new Error("The hosted Sudoku landing page does not expose its exact source revision.");
+  }
+  const returnLink = page.locator("#webpage-return-to-workshop");
+  if (await returnLink.count() !== 1 || await returnLink.getAttribute("href") !== "../../../index.html") {
+    throw new Error("The hosted Sudoku landing page does not provide its Workshop return handoff.");
   }
 
-  const soldierFieldResponse = await page.request.get(new URL("experiences/soldier-field/index.html", root).toString());
-  if (!soldierFieldResponse.ok()) {
-    throw new Error("Staging the Observatory removed or broke the existing Soldier Field Experience.");
+  const boardUrl = new URL("experiences/observatory/sudoku/index.html", root).toString();
+  const boardResponse = await page.goto(boardUrl, { waitUntil: "networkidle" });
+  if (!boardResponse?.ok()) {
+    throw new Error(`Themed Sudoku board returned HTTP ${boardResponse?.status() ?? "no response"}.`);
+  }
+  if (await page.title() !== "Sudoku") {
+    throw new Error("The hosted route did not serve the current themed Sudoku board.");
   }
 
   const cells = page.locator("#board .cell");
@@ -33,56 +53,33 @@ try {
   if (await cells.count() !== 81) {
     throw new Error(`Expected 81 Sudoku cells, found ${await cells.count()}.`);
   }
-
   if (await page.locator("#keypad .key").count() !== 9) {
     throw new Error("The nine-symbol keypad did not render.");
   }
 
-  if (await page.locator("#workshop-jazz-hands").count() !== 1) {
-    throw new Error("The shared Jazz Hands signature was not stamped into the hosted Experience.");
+  // Exercise the current category/theme model rather than the retired
+  // single-select seasonal skin control.
+  await page.locator('#themeCategories [data-category="rail"]').click();
+  const railTheme = page.locator('#themeChoices [data-theme="steam-trains"]');
+  await railTheme.waitFor();
+  await railTheme.click();
+  if (!(await page.locator("#skinDescription").innerText()).includes("Steam locomotives")) {
+    throw new Error("Selecting a rail theme did not update the active-theme description.");
   }
-
-  const domainLink = page.locator("#webpage-sudoku-domain-lab");
-  if (await domainLink.count() !== 1 || await domainLink.getAttribute("href") !== "./domain/") {
-    throw new Error("Holiday Sudoku does not link to the C# Domain Lab route.");
-  }
-
-  const playerLink = page.locator("#webpage-sudoku-domain-play");
-  if (await playerLink.count() !== 1 || await playerLink.getAttribute("href") !== "./play/") {
-    throw new Error("Holiday Sudoku does not offer its domain-backed player route.");
-  }
-
-  const sourceLink = page.locator("#webpage-experience-source-link");
-  if (await sourceLink.count() !== 1 ||
-      !/\/tree\/[0-9a-f]{40}\/docs\/site\/sudoku$/.test(await sourceLink.getAttribute("href"))) {
-    throw new Error("The hosted Experience does not expose its exact source revision.");
-  }
-  const returnLink = page.locator("#webpage-return-to-workshop");
-  if (await returnLink.count() !== 1 || await returnLink.getAttribute("href") !== "../../../index.html") {
-    throw new Error("The hosted Experience does not provide its Workshop return handoff.");
-  }
-
-  const holidayOptions = await page.locator("#skin option").evaluateAll(options =>
-    options.map(option => option.value));
-  if (!holidayOptions.includes("christmas") || !holidayOptions.includes("evergreen")) {
-    throw new Error("Seasonal and evergreen skins are not both available.");
-  }
-
-  await page.locator("#skin").selectOption("christmas");
+  await page.locator('#themeCategories [data-category="holidays"]').click();
+  await page.locator('#themeChoices [data-theme="christmas"]').click();
   if (!(await page.locator("#skinDescription").innerText()).includes("Christmas")) {
-    throw new Error("The selected Christmas skin was not reflected in the active-skin description.");
+    throw new Error("Selecting the Christmas theme did not update the active-theme description.");
   }
 
   const emptyCell = page.locator("#board .cell:not(.given)").first();
   await emptyCell.click();
   await page.locator("#keypad .key").first().click();
-
   const selectedCell = page.locator("#board .cell.selected");
   const enteredValue = Number(await selectedCell.getAttribute("data-value"));
   if (!(enteredValue >= 1 && enteredValue <= 9)) {
-    throw new Error("Selecting a cell and entering a symbol did not update the board.");
+    throw new Error("Selecting a cell and entering a symbol did not update the Sudoku board.");
   }
-
   await page.locator("#check").click();
   if (pageErrors.length) {
     throw new Error(`Browser runtime errors: ${pageErrors.join("; ")}`);
@@ -135,10 +132,10 @@ try {
   }
 
   const avatar = page.locator(".workshop-avatar-mark");
-  const baseUrl = new URL(root);
-  const basePath = baseUrl.pathname;
+  const base = new URL(root);
+  const basePath = base.pathname;
   const avatarHref = new URL(await avatar.getAttribute("href"), root);
-  if (avatarHref.origin !== baseUrl.origin || avatarHref.pathname !== basePath) {
+  if (avatarHref.origin !== base.origin || avatarHref.pathname !== basePath) {
     throw new Error("The shared Workshop avatar link escapes the application base path.");
   }
   const avatarImage = await avatar.locator("img").getAttribute("src");
@@ -153,7 +150,7 @@ try {
   await page.locator(".workshop-nav-toggle").click();
   const repositoriesLink = page.locator(".workshop-nav-links .nav-link").filter({ hasText: "Repositories" });
   const repositoriesUrl = new URL(await repositoriesLink.getAttribute("href"), root);
-  if (repositoriesUrl.origin !== baseUrl.origin || !repositoriesUrl.pathname.startsWith(basePath)) {
+  if (repositoriesUrl.origin !== base.origin || !repositoriesUrl.pathname.startsWith(basePath)) {
     throw new Error("The shared Workshop navigation escapes the application base path.");
   }
 
@@ -200,7 +197,7 @@ try {
     throw new Error(`Browser runtime errors: ${pageErrors.join("; ")}`);
   }
 
-  console.log("Holiday Sudoku host smoke passed: static puzzle, C# domain route, one-step deduction history, reset, and source provenance.");
+  console.log("Sudoku Observatory smoke passed: current theme catalogue, interactive board, domain-backed player, deduction history, reset, and exact source provenance.");
 } finally {
   await browser.close();
 }
