@@ -56,19 +56,18 @@ for page in pages:
         html = html.replace("</body>", mark + "\n</body>", 1)
     page.write_text(html, encoding="utf-8")
 
-sudoku = root / "sudoku/index.html"
-html = sudoku.read_text(encoding="utf-8")
+landing = root / "sudoku/landing.html"
+html = landing.read_text(encoding="utf-8")
 launch = '<a class="button primary" id="webpage-sudoku-domain-play" href="./play/">Play the domain-backed game ↗</a>'
-domain_link_pattern = re.compile(r'<a\b(?=[^>]*\bid="webpage-sudoku-domain-lab")[^>]*>.*?</a>', re.DOTALL)
+domain_link_pattern = re.compile(r'<a\\b(?=[^>]*\\bid="webpage-sudoku-domain-lab")[^>]*>.*?</a>', re.DOTALL)
 domain_link_match = domain_link_pattern.search(html)
 if not domain_link_match:
-    raise SystemExit("Holiday Sudoku is missing its stable Domain Lab link identity.")
+    raise SystemExit("Sudoku landing page is missing its stable Domain Lab link identity.")
 if 'id="webpage-sudoku-domain-play"' not in html:
-    html = html[:domain_link_match.start()] + launch + domain_link_match.group(0) + html[domain_link_match.end():]
-preview_truth = "The board above is the seasonal browser showcase. Its JavaScript interaction remains a presentation prototype; choose Play the domain-backed game to enter the live Experiences C# player session. The Domain Lab exposes explainable deductions and immutable step history."
-old_truth = "The Experiences C# domain keeps legal candidates, player pencil marks, and solver deductions separate. Its explainable techniques include naked and hidden singles, and its deduction session records immutable before/after board states. The primary board here remains a JavaScript presentation prototype; it does not yet share its player-entry state with the C# domain. The companion WebPage Domain Lab uses the actual C# <code>SudokuPuzzleDefinition</code> and <code>SudokuDeductionSession</code> on a deterministic variant, with each displayed deduction and history entry projected from the domain."
-if old_truth in html:
-    html = html.replace(old_truth, preview_truth, 1)
+    enter_link = re.search(r'<a\\b(?=[^>]*href="./index.html")[^>]*>.*?</a>', html, re.DOTALL)
+    if not enter_link:
+        raise SystemExit("Sudoku landing page is missing its direct game entry.")
+    html = html[:enter_link.end()] + "\\n" + launch + html[enter_link.end():]
 if 'id="webpage-experience-provenance"' not in html:
     provenance_style = """<style id="webpage-experience-provenance-style">
 #webpage-experience-provenance{display:block;margin-top:10px;padding:8px 10px;border:1px solid #8de5bd55;border-radius:8px;color:#aab8d0;font:10px/1.5 ui-monospace,Consolas,monospace}
@@ -82,10 +81,17 @@ if 'id="webpage-experience-provenance"' not in html:
         '</span>'
     )
     if "</head>" not in html or "</footer>" not in html:
-        raise SystemExit("Holiday Sudoku is missing its expected head/footer host insertion points.")
-    html = html.replace("</head>", provenance_style + "\n</head>", 1)
-    html = html.replace("</footer>", provenance + "\n</footer>", 1)
-    sudoku.write_text(html, encoding="utf-8")
+        raise SystemExit("Sudoku landing page is missing its expected head/footer host insertion points.")
+    html = html.replace("</head>", provenance_style + "\\n</head>", 1)
+    html = html.replace("</footer>", provenance + "\\n</footer>", 1)
+landing.write_text(html, encoding="utf-8")
+
+if 'id="webpage-experience-provenance"' not in landing.read_text(encoding="utf-8"):
+    raise SystemExit("Sudoku landing page is missing its exact-source host provenance.")
+if 'id="webpage-sudoku-domain-play"' not in landing.read_text(encoding="utf-8"):
+    raise SystemExit("Sudoku landing page is missing its domain-backed player handoff.")
+if 'id="webpage-sudoku-domain-lab"' not in landing.read_text(encoding="utf-8"):
+    raise SystemExit("Sudoku landing page is missing its Domain Lab handoff.")
 
 for page in pages:
     html = page.read_text(encoding="utf-8")
