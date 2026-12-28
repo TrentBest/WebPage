@@ -1,9 +1,9 @@
 using System.Collections.Generic;
 using System.Threading.Tasks;
+using TheSingularityWorkshop.FSM_Serialization;
 using TheSingularityWorkshop.Services;
 using TheSingularityWorkshop.Workshop.Creation;
 using TheSingularityWorkshop.Workshop.Gui;
-using TheSingularityWorkshop.Workshop.IO;
 using Xunit;
 
 namespace SingularityHub.Tests;
@@ -40,6 +40,22 @@ public sealed class WorkshopAssetPersistenceTests
     }
 
     [Fact]
+    public void BinaryCodecHandlesShortReadsThroughSharedStreamContract()
+    {
+        var gui = GuiBuilder.Create("Panel", "root")
+            .Child("Text", "title", title => title.Text("Short reads"))
+            .Build();
+        var asset = new WorkshopAsset("ShortRead", gui);
+        var bytes = WorkshopAssetBinaryCodec.Serialize(asset);
+
+        using var input = new ShortReadBinaryStream(new MemoryBinaryStream(bytes), maximumRead: 2);
+        var restored = WorkshopAssetBinaryCodec.Read(input);
+
+        Assert.Equal(asset.Name, restored.Name);
+        Assert.Equal(asset.Gui.Find("title").Text, restored.Gui.Find("title").Text);
+    }
+
+    [Fact]
     public async Task LibraryPersistsBinaryArtifactAndRehydratesIt()
     {
         var storage = new TestStorage();
@@ -58,6 +74,28 @@ public sealed class WorkshopAssetPersistenceTests
         Assert.Equal("Hello Workshop", restored!.Gui.Find("title").Text);
         Assert.NotNull(storage.Values["workshop.asset.Hello"]);
         Assert.DoesNotContain("Hello Workshop", storage.Values["workshop.asset.Hello"]);
+    }
+
+
+    private sealed class ShortReadBinaryStream : IBinaryStream
+    {
+        private readonly IBinaryStream _inner;
+        private readonly int _maximumRead;
+
+        public ShortReadBinaryStream(IBinaryStream inner, int maximumRead)
+        {
+            _inner = inner;
+            _maximumRead = maximumRead;
+        }
+
+        public bool CanRead => _inner.CanRead;
+        public bool CanWrite => _inner.CanWrite;
+        public long Position { get => _inner.Position; set => _inner.Position = value; }
+        public long Length => _inner.Length;
+        public int Read(Span<byte> buffer) => _inner.Read(buffer[..Math.Min(buffer.Length, _maximumRead)]);
+        public void Write(ReadOnlySpan<byte> buffer) => _inner.Write(buffer);
+        public void Flush() => _inner.Flush();
+        public void Dispose() => _inner.Dispose();
     }
 
     private sealed class TestStorage : IWorkshopStorage
