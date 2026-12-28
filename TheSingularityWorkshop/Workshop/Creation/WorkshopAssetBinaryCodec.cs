@@ -2,8 +2,8 @@ using System;
 using System.Buffers.Binary;
 using System.IO;
 using System.Text;
+using TheSingularityWorkshop.FSM_Serialization;
 using TheSingularityWorkshop.Workshop.Gui;
-using TheSingularityWorkshop.Workshop.IO;
 
 namespace TheSingularityWorkshop.Workshop.Creation;
 
@@ -31,7 +31,7 @@ public static class WorkshopAssetBinaryCodec
         if (data.Length == 0)
             throw new InvalidDataException("Workshop asset data is empty.");
 
-        using var stream = new MemoryBinaryStream(data.ToArray());
+        using var stream = new StreamBinaryStream(new MemoryStream(data.ToArray(), writable: false));
         return Read(stream);
     }
 
@@ -163,7 +163,8 @@ public static class WorkshopAssetBinaryCodec
     private static string ReadString(IBinaryStream stream)
     {
         var length = ReadCount(stream);
-        var bytes = ReadExact(stream, length);
+        var bytes = new byte[length];
+        stream.ReadExactly(bytes);
         return Encoding.UTF8.GetString(bytes);
     }
 
@@ -196,35 +197,17 @@ public static class WorkshopAssetBinaryCodec
 
     private static uint ReadUInt32(IBinaryStream stream)
     {
-        var bytes = ReadExact(stream, 4);
+        Span<byte> bytes = stackalloc byte[4];
+        stream.ReadExactly(bytes);
         return BinaryPrimitives.ReadUInt32LittleEndian(bytes);
     }
 
     private static byte ReadByte(IBinaryStream stream)
     {
         Span<byte> bytes = stackalloc byte[1];
-        if (stream.Read(bytes) != 1)
-            throw new EndOfStreamException();
+        stream.ReadExactly(bytes);
 
         return bytes[0];
     }
 
-    private static byte[] ReadExact(IBinaryStream stream, int length)
-    {
-        if (length < 0)
-            throw new InvalidDataException("Negative binary length.");
-
-        var bytes = new byte[length];
-        var offset = 0;
-        while (offset < length)
-        {
-            var read = stream.Read(bytes.AsSpan(offset));
-            if (read <= 0)
-                throw new EndOfStreamException();
-
-            offset += read;
-        }
-
-        return bytes;
-    }
 }
