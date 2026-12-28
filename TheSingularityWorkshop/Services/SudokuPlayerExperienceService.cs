@@ -32,6 +32,7 @@ public sealed class SudokuPlayerExperienceService
 #if WORKSHOP_USE_EXPERIENCES_SOURCES
     private const int InitialPuzzleSeed = 20261214;
     private int _puzzleSeed = InitialPuzzleSeed;
+    public int CurrentSeed => _puzzleSeed;
     private SudokuPuzzleDefinition _definition = null!;
     private SudokuGame _game = null!;
     private SudokuPencilMarks _pencilMarks = null!;
@@ -111,6 +112,13 @@ public sealed class SudokuPlayerExperienceService
         return Snapshot();
     }
 
+    public SudokuPlayerExperienceSnapshot SetSeed(int seed)
+    {
+        _puzzleSeed = seed;
+        CreateGame();
+        return Snapshot();
+    }
+
     private void CreateGame()
     {
         _definition = SudokuPuzzleDefinition.CreateVariant(_puzzleSeed);
@@ -127,6 +135,8 @@ public sealed class SudokuPlayerExperienceService
     public string Clear(int row, int column) => "Unavailable";
     public bool TogglePencilMark(int row, int column, int symbol) => false;
     public SudokuPlayerExperienceSnapshot Reset() => Snapshot();
+    public int CurrentSeed => 0;
     public SudokuPlayerExperienceSnapshot NewPuzzle() => Snapshot();
+    public SudokuPlayerExperienceSnapshot SetSeed(int seed) => Snapshot();
 #endif
 }
