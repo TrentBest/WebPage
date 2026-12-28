@@ -59,20 +59,20 @@ for page in pages:
 landing = root / "sudoku/landing.html"
 html = landing.read_text(encoding="utf-8")
 launch = '<a class="button primary" id="webpage-sudoku-domain-play" href="./play/">Play the domain-backed game ↗</a>'
-domain_link_pattern = re.compile(r'<a\\b(?=[^>]*\\bid="webpage-sudoku-domain-lab")[^>]*>.*?</a>', re.DOTALL)
+domain_link_pattern = re.compile(r'<a\b(?=[^>]*\bid="webpage-sudoku-domain-lab")[^>]*>.*?</a>', re.DOTALL)
 domain_link_match = domain_link_pattern.search(html)
 if not domain_link_match:
-    domain_link_match = re.search(r'<a\\b(?=[^>]*href="./domain/")[^>]*>.*?</a>', html, re.DOTALL)
+    domain_link_match = re.search(r'<a\b(?=[^>]*href="./domain/")[^>]*>.*?</a>', html, re.DOTALL)
     if not domain_link_match:
         raise SystemExit("Sudoku landing page is missing its Domain Lab destination.")
     domain_link = domain_link_match.group(0)
-    domain_link = re.sub(r'<a\\b', '<a id="webpage-sudoku-domain-lab"', domain_link, count=1)
+    domain_link = re.sub(r'<a\b', '<a id="webpage-sudoku-domain-lab"', domain_link, count=1)
     html = html[:domain_link_match.start()] + domain_link + html[domain_link_match.end():]
 if 'id="webpage-sudoku-domain-play"' not in html:
-    enter_link = re.search(r'<a\\b(?=[^>]*href="./index.html")[^>]*>.*?</a>', html, re.DOTALL)
+    enter_link = re.search(r'<a\b(?=[^>]*href="./index.html")[^>]*>.*?</a>', html, re.DOTALL)
     if not enter_link:
         raise SystemExit("Sudoku landing page is missing its direct game entry.")
-    html = html[:enter_link.end()] + "\\n" + launch + html[enter_link.end():]
+    html = html[:enter_link.end()] + "\n" + launch + html[enter_link.end():]
 if 'id="webpage-experience-provenance"' not in html:
     provenance_style = """<style id="webpage-experience-provenance-style">
 #webpage-experience-provenance{display:block;margin-top:10px;padding:8px 10px;border:1px solid #8de5bd55;border-radius:8px;color:#aab8d0;font:10px/1.5 ui-monospace,Consolas,monospace}
@@ -87,8 +87,8 @@ if 'id="webpage-experience-provenance"' not in html:
     )
     if "</head>" not in html or "</footer>" not in html:
         raise SystemExit("Sudoku landing page is missing its expected head/footer host insertion points.")
-    html = html.replace("</head>", provenance_style + "\\n</head>", 1)
-    html = html.replace("</footer>", provenance + "\\n</footer>", 1)
+    html = html.replace("</head>", provenance_style + "\n</head>", 1)
+    html = html.replace("</footer>", provenance + "\n</footer>", 1)
 landing.write_text(html, encoding="utf-8")
 
 if 'id="webpage-experience-provenance"' not in landing.read_text(encoding="utf-8"):
