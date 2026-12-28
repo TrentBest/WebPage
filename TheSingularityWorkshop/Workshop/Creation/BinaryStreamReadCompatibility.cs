@@ -17,14 +17,18 @@ internal static class BinaryStreamReadCompatibility
     {
         ArgumentNullException.ThrowIfNull(stream);
 
-        var offset = 0;
-        while (offset < destination.Length)
+        while (!destination.IsEmpty)
         {
-            var read = stream.Read(destination[offset..]);
-            if (read <= 0)
-                throw new EndOfStreamException();
+            var bytesRead = stream.Read(destination);
+            if (bytesRead == 0)
+                throw new EndOfStreamException(
+                    "The binary stream ended before the requested buffer was filled.");
 
-            offset += read;
+            if (bytesRead < 0 || bytesRead > destination.Length)
+                throw new IOException(
+                    $"The binary stream returned an invalid read count ({bytesRead}) for a buffer of {destination.Length} bytes.");
+
+            destination = destination[bytesRead..];
         }
     }
 }
