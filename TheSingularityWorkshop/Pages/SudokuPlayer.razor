@@ -2,7 +2,7 @@
 @inject SudokuPlayerExperienceService Player
 @using Microsoft.AspNetCore.Components.Web
 
-<PageTitle>Holiday Sudoku · Live Domain Game</PageTitle>
+<PageTitle>Sudoku</PageTitle>
 
 <main class="sudoku-player-page" @onkeydown="HandleKeyDown" tabindex="0">
     <nav class="player-nav" aria-label="Observatory navigation">
@@ -35,6 +35,13 @@
                         <h2>Live puzzle board</h2>
                     </div>
                     <p id="sudoku-player-progress">@_state.FilledCount / 81 FILLED</p>
+                </div>
+
+                <div class="player-seed-control">
+                    <label for="sudoku-puzzle-seed">Puzzle seed</label>
+                    <input id="sudoku-puzzle-seed" type="number" @bind="_seedInput" @bind:event="oninput" />
+                    <button type="button" class="player-button" @onclick="LoadSeed">Load seed</button>
+                    <span>Current: @_currentSeed</span>
                 </div>
 
                 <div id="sudoku-player-board" class="player-board" role="grid" aria-label="Domain-backed nine by nine Sudoku board">
@@ -147,11 +154,15 @@
     private int _selectedIndex = -1;
     private IReadOnlyList<int> _selectedCandidates = Array.Empty<int>();
     private bool _notesMode;
+    private int _seedInput = 20261214;
+    private int _currentSeed;
     private string _status = "Initializing the domain-owned puzzle session…";
 
     protected override void OnInitialized()
     {
         _state = Player.Snapshot();
+        _currentSeed = Player.CurrentSeed;
+        _seedInput = _currentSeed;
         _selectedIndex = _state.IsAvailable
             ? Enumerable.Range(0, 81).FirstOrDefault(index => _state.Givens[index] == 0, -1)
             : -1;
@@ -217,9 +228,20 @@
     private void NewPuzzle()
     {
         _state = Player.NewPuzzle();
+        _currentSeed = Player.CurrentSeed;
+        _seedInput = _currentSeed;
         _selectedIndex = Enumerable.Range(0, 81).FirstOrDefault(index => _state.Givens[index] == 0, -1);
         RefreshCandidates();
         _status = "A new deterministic, uniqueness-verified puzzle is ready.";
+    }
+
+    private void LoadSeed()
+    {
+        _state = Player.SetSeed(_seedInput);
+        _currentSeed = Player.CurrentSeed;
+        _selectedIndex = Enumerable.Range(0, 81).FirstOrDefault(index => _state.Givens[index] == 0, -1);
+        RefreshCandidates();
+        _status = $"Seed {_currentSeed} loaded. This seed deterministically reproduces this verified puzzle.";
     }
 
     private void RefreshState()
