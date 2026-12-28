@@ -426,6 +426,7 @@ jobs:
           require_file _site/experiences/soldier-field/index.html
           require_file _site/experiences/observatory/index.html
           require_file _site/experiences/observatory/sudoku/index.html
+          require_file _site/experiences/observatory/sudoku/landing.html
           require_file _site/launch-control/index.html
           require_file _site/experiences/observatory/sudoku/seasonal-calendar.mjs
           require_file _site/experiences/observatory/sudoku/domain/index.html
@@ -446,10 +447,12 @@ jobs:
           require_contains _site/launch-control/index.html 'NOT ATTESTED HERE'
           require_contains _site/repository.json 'ciai.repository.v2'
           require_contains _site/progress.json 'ciai.progress.v1'
-          require_contains _site/experiences/observatory/sudoku/index.html 'Christmas Sudoku'
-          require_contains _site/experiences/observatory/sudoku/index.html 'holiday-overture'
+          require_contains _site/experiences/observatory/sudoku/index.html '<title>Sudoku</title>'
+          require_contains _site/experiences/observatory/sudoku/index.html 'id="board"'
+          require_contains _site/experiences/observatory/sudoku/index.html 'id="themeChoices"'
           require_contains _site/experiences/observatory/sudoku/index.html 'id="workshop-jazz-hands"'
-          require_contains _site/experiences/observatory/sudoku/index.html 'id="webpage-experience-provenance"'
+          require_contains _site/experiences/observatory/sudoku/landing.html 'Sudoku · The Singularity Workshop'
+          require_contains _site/experiences/observatory/sudoku/landing.html 'id="webpage-experience-provenance"'
           require_contains _site/build.json 'TheSingularityWorkshop.Experiences'
           require_contains _site/build.json 'src/LogicPuzzles'
           require_contains _site/build.json 'domainProject'
