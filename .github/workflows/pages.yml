@@ -84,6 +84,14 @@ jobs:
           path: TheSingularityWorkshop.FSM_COS
           persist-credentials: false
 
+      - name: Check out FSM_Serialization development
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          repository: TrentBest/TheSingularityWorkshop.FSM_Serialization
+          ref: development
+          path: TheSingularityWorkshop.FSM_Serialization
+          persist-credentials: false
+
       - name: Check out GUI development
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
         with:
@@ -172,6 +180,7 @@ jobs:
               "TrentBest/TheSingularityWorkshop.Physics": "../TheSingularityWorkshop.Physics",
               "TrentBest/FSM_UserIO": "../FSM_UserIO",
               "TrentBest/TheSingularityWorkshop.FSM_COS": "../TheSingularityWorkshop.FSM_COS",
+              "TrentBest/TheSingularityWorkshop.FSM_Serialization": "../TheSingularityWorkshop.FSM_Serialization",
               "TrentBest/TheSingularityWorkshop.GUI": "../TheSingularityWorkshop.GUI",
               "TrentBest/TheSingularityWorkshop.ProtocolAi": "../TheSingularityWorkshop.ProtocolAi",
               "TrentBest/TheSingularityWorkshop.GrammarAi": "../TheSingularityWorkshop.GrammarAi",
@@ -412,6 +421,7 @@ jobs:
           require_file _site/source-provenance.json
           require_contains _site/source-provenance.json 'TrentBest/FSM_API'
           require_contains _site/source-provenance.json 'TrentBest/FSM_UserIO'
+          require_contains _site/source-provenance.json 'TrentBest/TheSingularityWorkshop.FSM_Serialization'
           require_contains _site/source-provenance.json 'TrentBest/TheSingularityWorkshop.Visualize'
           require_file _site/experiences/soldier-field/index.html
           require_file _site/experiences/observatory/index.html
