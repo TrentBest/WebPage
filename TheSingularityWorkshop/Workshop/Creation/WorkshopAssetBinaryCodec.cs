@@ -1,4 +1,5 @@
 using System;
+using System.Buffers;
 using System.Buffers.Binary;
 using System.IO;
 using System.Text;
@@ -41,11 +42,11 @@ public static class WorkshopAssetBinaryCodec
         ArgumentNullException.ThrowIfNull(stream);
 
         WriteUInt32(stream, Magic);
-        stream.Write(new[] { Version });
+        WriteByte(stream, Version);
         WriteString(stream, asset.Name);
         WriteNode(stream, asset.Gui);
 
-        stream.Write(new[] { (byte)(asset.Fsm is null ? 0 : 1) });
+        WriteByte(stream, (byte)(asset.Fsm is null ? 0 : 1));
         if (asset.Fsm is not null)
             WriteFsm(stream, asset.Fsm);
     }
@@ -146,16 +147,44 @@ public static class WorkshopAssetBinaryCodec
         return new GuiNode(kind, id, text, source, properties, children);
     }
 
+    private const int StackBufferThreshold = 512;
+
+    private static void WriteByte(IBinaryStream stream, byte value)
+    {
+        Span<byte> bytes = stackalloc byte[1];
+        bytes[0] = value;
+        stream.Write(bytes);
+    }
+
     private static void WriteString(IBinaryStream stream, string value)
     {
-        var bytes = Encoding.UTF8.GetBytes(value);
-        WriteCount(stream, bytes.Length);
-        stream.Write(bytes);
+        var byteCount = Encoding.UTF8.GetByteCount(value);
+        WriteCount(stream, byteCount);
+
+        if (byteCount <= StackBufferThreshold)
+        {
+            Span<byte> bytes = stackalloc byte[byteCount];
+            var written = Encoding.UTF8.GetBytes(value.AsSpan(), bytes);
+            stream.Write(bytes[..written]);
+            return;
+        }
+
+        var rented = ArrayPool<byte>.Shared.Rent(byteCount);
+        try
+        {
+            var bytes = rented.AsSpan(0, byteCount);
+            var written = Encoding.UTF8.GetBytes(value.AsSpan(), bytes);
+            stream.Write(bytes[..written]);
+        }
+        finally
+        {
+            ArrayPool<byte>.Shared.Return(rented);
+        }
     }
 
     private static void WriteNullableString(IBinaryStream stream, string? value)
     {
-        stream.Write(new[] { (byte)(value is null ? 0 : 1) });
+        WriteByte(stream, (byte)(value is null ? 0 : 1));
         if (value is not null)
             WriteString(stream, value);
     }
@@ -163,9 +192,24 @@ public static class WorkshopAssetBinaryCodec
     private static string ReadString(IBinaryStream stream)
     {
         var length = ReadCount(stream);
-        var bytes = new byte[length];
-        stream.ReadExactly(bytes);
-        return Encoding.UTF8.GetString(bytes);
+        if (length <= StackBufferThreshold)
+        {
+            Span<byte> bytes = stackalloc byte[length];
+            stream.ReadExactly(bytes);
+            return Encoding.UTF8.GetString(bytes);
+        }
+
+        var rented = ArrayPool<byte>.Shared.Rent(length);
+        try
+        {
+            var bytes = rented.AsSpan(0, length);
+            stream.ReadExactly(bytes);
+            return Encoding.UTF8.GetString(bytes);
+        }
+        finally
+        {
+            ArrayPool<byte>.Shared.Return(rented);
+        }
     }
 
     private static string? ReadNullableString(IBinaryStream stream)
