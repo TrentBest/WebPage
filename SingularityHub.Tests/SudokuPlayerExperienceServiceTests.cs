@@ -64,6 +64,23 @@ public sealed class SudokuPlayerExperienceServiceTests
     }
 
     [Fact]
+    public void SetSeedReproducesTheSameVerifiedPuzzle()
+    {
+        var firstService = new SudokuPlayerExperienceService();
+        var secondService = new SudokuPlayerExperienceService();
+
+        var first = firstService.SetSeed(42);
+        var second = secondService.SetSeed(42);
+
+        Assert.Equal(42, firstService.CurrentSeed);
+        Assert.Equal(42, secondService.CurrentSeed);
+        Assert.Equal(first.Givens, second.Givens);
+        Assert.Equal(first.Values, second.Values);
+        Assert.Empty(first.ConflictCells);
+        Assert.Empty(second.ConflictCells);
+    }
+
+    [Fact]
     public void NewPuzzleCreatesAnotherVerifiedDomainVariant()
     {
         var service = new SudokuPlayerExperienceService();
