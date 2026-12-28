@@ -72,7 +72,8 @@ public sealed class WorkshopIoTests
         public void Unpack(IBinaryStream stream)
         {
             Span<byte> bytes = stackalloc byte[4];
-            stream.ReadExactly(bytes);
+            if (stream.Read(bytes) != bytes.Length)
+                throw new EndOfStreamException();
             Value = BinaryPrimitives.ReadInt32LittleEndian(bytes);
         }
     }
