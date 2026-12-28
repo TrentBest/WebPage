@@ -35,6 +35,7 @@ public sealed class WorkshopIoTests
         Assert.True(files.Exists("state.bin"));
 
         using var reader = files.OpenRead("state.bin");
+        Assert.False(reader.CanWrite);
         var buffer = new byte[4];
         Assert.Equal(4, reader.Read(buffer));
         Assert.Equal(new byte[] { 1, 2, 3, 4 }, buffer);
