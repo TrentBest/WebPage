@@ -103,10 +103,10 @@ for page in pages:
     if html.count('id="workshop-jazz-hands"') != 1 or html.count('id="workshop-jazz-hands-style"') != 1:
         raise SystemExit(f"Jazz Hands signature missing or duplicated: {page}")
 
-if 'id="webpage-experience-provenance"' not in sudoku.read_text(encoding="utf-8"):
-    raise SystemExit("Holiday Sudoku is missing its exact-source host provenance.")
-if 'id="webpage-sudoku-domain-play"' not in sudoku.read_text(encoding="utf-8"):
-    raise SystemExit("Holiday Sudoku is missing its domain-backed player handoff.")
+if 'id="webpage-experience-provenance"' not in landing.read_text(encoding="utf-8"):
+    raise SystemExit("Sudoku landing page is missing its exact-source host provenance.")
+if 'id="webpage-sudoku-domain-play"' not in landing.read_text(encoding="utf-8"):
+    raise SystemExit("Sudoku landing page is missing its domain-backed player handoff.")
 
 print(f"Staged {len(pages)} Experiences Observatory HTML pages from {source_sha}.", file=sys.stderr)
 PY
