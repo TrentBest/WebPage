@@ -254,6 +254,12 @@ jobs:
           repository: TrentBest/TheSingularityWorkshop.FSM_COS
           ref: development
           path: TheSingularityWorkshop.FSM_COS
+      - name: Checkout FSM_Serialization development
+        uses: actions/checkout@v5
+        with:
+          repository: TrentBest/TheSingularityWorkshop.FSM_Serialization
+          ref: development
+          path: TheSingularityWorkshop.FSM_Serialization
       - name: Checkout FSM_UserIO development
         uses: actions/checkout@v5
         with:
