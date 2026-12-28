@@ -41,6 +41,20 @@ public sealed class WorkshopAssetPersistenceTests
     }
 
     [Fact]
+    public void BinaryCodecRoundTripsLargeTextFieldsThroughPooledBuffers()
+    {
+        var text = new string('x', 2048);
+        var gui = GuiBuilder.Create("Panel", "root")
+            .Child("Text", "title", title => title.Text(text))
+            .Build();
+        var asset = new WorkshopAsset("LargeText", gui);
+
+        var restored = WorkshopAssetBinaryCodec.Deserialize(WorkshopAssetBinaryCodec.Serialize(asset));
+
+        Assert.Equal(text, restored.Gui.Find("title").Text);
+    }
+
+    [Fact]
     public void BinaryCodecHandlesShortReadsThroughSharedStreamContract()
     {
         var gui = GuiBuilder.Create("Panel", "root")
