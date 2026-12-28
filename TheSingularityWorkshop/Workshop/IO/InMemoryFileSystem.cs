@@ -16,7 +16,9 @@ public sealed class InMemoryFileSystem : IFileSystem
     {
         if (!_files.TryGetValue(path, out var data))
             throw new FileNotFoundException("The requested virtual file does not exist.", path);
-        return new MemoryBinaryStream(data);
+        // The stored snapshot is immutable after commit. Wrap it read-only so opening
+        // a file does not copy the entire payload into a second expandable buffer.
+        return new StreamBinaryStream(new MemoryStream(data, writable: false));
     }
 
     public IBinaryStream OpenWrite(string path) => new CommitStream(this, path);
