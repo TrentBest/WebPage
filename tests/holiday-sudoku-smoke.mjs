@@ -39,56 +39,14 @@ try {
     throw new Error("The hosted Sudoku landing page does not provide its Workshop return handoff.");
   }
 
+  // The former JavaScript board URL is now a no-script handoff to the C# Blazor player.
   const boardUrl = new URL("experiences/observatory/sudoku/index.html", root).toString();
   const boardResponse = await page.goto(boardUrl, { waitUntil: "networkidle" });
-  if (!boardResponse?.ok()) {
-    throw new Error(`Themed Sudoku board returned HTTP ${boardResponse?.status() ?? "no response"}.`);
+  if (!boardResponse?.ok() || !page.url().includes("/experiences/observatory/sudoku/play/")) {
+    throw new Error("The legacy Sudoku entry did not hand off to the C# domain-backed player.");
   }
-  if (await page.title() !== "Sudoku") {
-    throw new Error("The hosted route did not serve the current themed Sudoku board.");
-  }
-
-  const cells = page.locator("#board .cell");
-  await cells.first().waitFor();
-  if (await cells.count() !== 81) {
-    throw new Error(`Expected 81 Sudoku cells, found ${await cells.count()}.`);
-  }
-  if (await page.locator("#keypad .key").count() !== 9) {
-    throw new Error("The nine-symbol keypad did not render.");
-  }
-
-  // Exercise the current category/theme model rather than the retired
-  // single-select seasonal skin control.
-  await page.locator('#themeCategories [data-category="rail"]').click();
-  const railTheme = page.locator('#themeChoices [data-theme="steam-trains"]');
-  await railTheme.waitFor();
-  await railTheme.click();
-  if (!(await page.locator("#skinDescription").innerText()).includes("Steam locomotives")) {
-    throw new Error("Selecting a rail theme did not update the active-theme description.");
-  }
-  await page.locator('#themeCategories [data-category="holidays"]').click();
-  await page.locator('#themeChoices [data-theme="christmas"]').click();
-  if (!(await page.locator("#skinDescription").innerText()).includes("Christmas")) {
-    throw new Error("Selecting the Christmas theme did not update the active-theme description.");
-  }
-
-  const emptyCell = page.locator("#board .cell:not(.given)").first();
-  await emptyCell.click();
-  await page.locator("#keypad .key").first().click();
-  const selectedCell = page.locator("#board .cell.selected");
-  const enteredValue = Number(await selectedCell.getAttribute("data-value"));
-  if (!(enteredValue >= 1 && enteredValue <= 9)) {
-    throw new Error("Selecting a cell and entering a symbol did not update the Sudoku board.");
-  }
-  await page.locator("#check").click();
-  if (pageErrors.length) {
-    throw new Error(`Browser runtime errors: ${pageErrors.join("; ")}`);
-  }
-
-  const playerUrl = new URL("experiences/observatory/sudoku/play/", root).toString();
-  const playerResponse = await page.goto(playerUrl, { waitUntil: "networkidle" });
-  if (!playerResponse?.ok()) {
-    throw new Error(`Domain-backed Sudoku player returned HTTP ${playerResponse?.status() ?? "no response"}.`);
+  if (await page.locator("script").count() !== 0) {
+    throw new Error("The retired static Sudoku entry must not contain browser-side game logic.");
   }
 
   const playerCells = page.locator("#sudoku-player-board .player-cell");
@@ -96,6 +54,22 @@ try {
   if (await playerCells.count() !== 81) {
     throw new Error(`Expected 81 domain-backed player cells, found ${await playerCells.count()}.`);
   }
+
+  const themeCategory = page.locator(".player-theme-controls select").nth(0);
+  const themeChoice = page.locator(".player-theme-controls select").nth(1);
+  await themeCategory.selectOption("rail");
+  await themeChoice.selectOption("steam-trains");
+  const steamSymbol = await page.locator("#sudoku-player-board .player-cell[data-value='1']").first().innerText();
+  if (steamSymbol.trim() !== "🚂") {
+    throw new Error("The C# player did not project the canonical steam-train symbol theme.");
+  }
+  await themeCategory.selectOption("holidays");
+  await themeChoice.selectOption("christmas");
+  const holidaySymbol = await page.locator("#sudoku-player-board .player-cell[data-value='1']").first().innerText();
+  if (holidaySymbol.trim() !== "🍪") {
+    throw new Error("The C# player did not project the canonical Christmas symbol theme.");
+  }
+
   const playerFilled = async () =>
     Number.parseInt(await page.locator("#sudoku-player-progress").innerText(), 10);
   const initialPlayerFilled = await playerFilled();
