@@ -46,7 +46,7 @@ try {
   if (!boardResponse.ok() || !/<meta[^>]+http-equiv=["']refresh["'][^>]+url=\.\/play\//i.test(boardHtml)) {
     throw new Error("The legacy Sudoku entry did not provide its no-script handoff to the C# player.");
   }
-  if (/<script\\b/i.test(boardHtml)) {
+  if (/<script\b/i.test(boardHtml)) {
     throw new Error("The retired static Sudoku entry must not contain browser-side game logic.");
   }
 
