@@ -7,13 +7,13 @@
 <main class="sudoku-player-page" @onkeydown="HandleKeyDown" tabindex="0">
     <nav class="player-nav" aria-label="Observatory navigation">
         <a href="../">← OBSERVATORY</a>
-        <span>HOLIDAY SUDOKU / LIVE DOMAIN SESSION</span>
+        <span>THEMED SUDOKU / LIVE DOMAIN SESSION</span>
         <a href="../domain/">DOMAIN LAB ↗</a>
     </nav>
 
     <header class="player-hero">
         <p class="player-kicker">EXPERIENCES LOGICPUZZLES · AUTHORITATIVE PLAYER STATE</p>
-        <h1>Holiday Sudoku</h1>
+        <h1>Sudoku</h1>
         <p>The board, legal candidates, entry rules, conflicts, and player notes are projected from the Experiences C# domain. This is the live game session—not a second JavaScript copy of the rules.</p>
     </header>
 
@@ -27,7 +27,7 @@
     }
     else
     {
-        <section class="player-layout" aria-label="Domain-backed Holiday Sudoku">
+        <section class="player-layout" aria-label="Domain-backed themed Sudoku">
             <div class="player-board-panel">
                 <div class="player-board-heading">
                     <div>
@@ -144,7 +144,7 @@
                     <h3>Player pencil marks</h3>
                     <p class="player-muted">Notes are annotations, not candidate proofs. They are never silently recalculated when the board changes.</p>
                     <p id="sudoku-player-notes" class="player-notes">
-                        @(_state.PencilMarks[_selectedIndex].Count == 0 ? "No notes" : string.Join(" · ", _state.PencilMarks[_selectedIndex]))
+                        @(_state.PencilMarks[_selectedIndex].Count == 0 ? "No notes" : string.Join(" · ", _state.PencilMarks[_selectedIndex].Select(SymbolFor)))
                     </p>
                 }
                 else
