@@ -41,12 +41,19 @@ try {
 
   // The former JavaScript board URL is now a no-script handoff to the C# Blazor player.
   const boardUrl = new URL("experiences/observatory/sudoku/index.html", root).toString();
-  const boardResponse = await page.goto(boardUrl, { waitUntil: "networkidle" });
-  if (!boardResponse?.ok() || !page.url().includes("/experiences/observatory/sudoku/play/")) {
-    throw new Error("The legacy Sudoku entry did not hand off to the C# domain-backed player.");
+  const boardResponse = await page.request.get(boardUrl);
+  const boardHtml = await boardResponse.text();
+  if (!boardResponse.ok() || !/<meta[^>]+http-equiv=["']refresh["'][^>]+url=\.\/play\//i.test(boardHtml)) {
+    throw new Error("The legacy Sudoku entry did not provide its no-script handoff to the C# player.");
   }
-  if (await page.locator("script").count() !== 0) {
+  if (/<script\\b/i.test(boardHtml)) {
     throw new Error("The retired static Sudoku entry must not contain browser-side game logic.");
+  }
+
+  const playerUrl = new URL("experiences/observatory/sudoku/play/", root).toString();
+  const playerResponse = await page.goto(playerUrl, { waitUntil: "networkidle" });
+  if (!playerResponse?.ok()) {
+    throw new Error(`Domain-backed Sudoku player returned HTTP ${playerResponse?.status() ?? "no response"}.`);
   }
 
   const playerCells = page.locator("#sudoku-player-board .player-cell");
