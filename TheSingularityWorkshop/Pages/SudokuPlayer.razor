@@ -37,6 +37,27 @@
                     <p id="sudoku-player-progress">@_state.FilledCount / 81 FILLED</p>
                 </div>
 
+                <div class="player-theme-controls" aria-label="Sudoku theme selection">
+                    <label>
+                        Theme category
+                        <select value="@_selectedCategoryId" @onchange="ChangeThemeCategory">
+                            @foreach (var category in Player.ThemeCategories)
+                            {
+                                <option value="@category.Id">@category.Name</option>
+                            }
+                        </select>
+                    </label>
+                    <label>
+                        Theme
+                        <select value="@_selectedThemeId" @onchange="ChangeTheme">
+                            @foreach (var theme in AvailableThemes)
+                            {
+                                <option value="@theme.Id">@theme.Name</option>
+                            }
+                        </select>
+                    </label>
+                </div>
+
                 <div class="player-seed-control">
                     <label for="sudoku-puzzle-seed">Puzzle seed</label>
                     <input id="sudoku-puzzle-seed" type="number" @bind="_seedInput" @bind:event="oninput" />
@@ -67,11 +88,11 @@
                                     @onclick="() => SelectCell(selectedRow, selectedColumn)">
                                 @if (value != 0)
                                 {
-                                    <span>@value</span>
+                                    <span>@SymbolFor(value)</span>
                                 }
                                 else if (marks.Count > 0)
                                 {
-                                    <span class="player-pencil-marks">@string.Join(" ", marks)</span>
+                                    <span class="player-pencil-marks">@string.Join(" ", marks.Select(SymbolFor))</span>
                                 }
                                 else
                                 {
@@ -93,7 +114,7 @@
                     @for (var symbol = 1; symbol <= 9; symbol++)
                     {
                         var selectedSymbol = symbol;
-                        <button type="button" class="player-key" @onclick="() => EnterSymbol(selectedSymbol)">@selectedSymbol</button>
+                        <button type="button" class="player-key" @onclick="() => EnterSymbol(selectedSymbol)" aria-label="Enter symbol @selectedSymbol">@SymbolFor(selectedSymbol)</button>
                     }
                 </div>
                 <p id="sudoku-player-status" class="player-status" role="status" aria-live="polite">@_status</p>
@@ -112,7 +133,7 @@
                         <div id="sudoku-player-candidates" class="player-candidates">
                             @foreach (var candidate in _selectedCandidates)
                             {
-                                <button type="button" @onclick="() => EnterSymbol(candidate)">@candidate</button>
+                                <button type="button" @onclick="() => EnterSymbol(candidate)" aria-label="Enter candidate @candidate">@SymbolFor(candidate)</button>
                             }
                         </div>
                     }
@@ -156,12 +177,16 @@
     private bool _notesMode;
     private int _seedInput = 20261214;
     private int _currentSeed;
+    private string _selectedCategoryId = string.Empty;
+    private string _selectedThemeId = string.Empty;
     private string _status = "Initializing the domain-owned puzzle session…";
 
     protected override void OnInitialized()
     {
         _state = Player.Snapshot();
         _currentSeed = Player.CurrentSeed;
+        _selectedCategoryId = Player.ThemeCategories.FirstOrDefault()?.Id ?? string.Empty;
+        _selectedThemeId = AvailableThemes.FirstOrDefault()?.Id ?? string.Empty;
         _seedInput = _currentSeed;
         _selectedIndex = _state.IsAvailable
             ? Enumerable.Range(0, 81).FirstOrDefault(index => _state.Givens[index] == 0, -1)
@@ -170,6 +195,38 @@
         _status = _state.IsAvailable
             ? "Choose an empty cell. Every entry is checked by the Experiences domain."
             : "The Experiences LogicPuzzles source is unavailable in this host build.";
+    }
+
+    private IEnumerable<SudokuThemeOption> AvailableThemes
+    {
+        get
+        {
+            var category = Player.ThemeCategories.FirstOrDefault(item => item.Id == _selectedCategoryId);
+            return category is null
+                ? Enumerable.Empty<SudokuThemeOption>()
+                : category.ThemeIds
+                    .Where(Player.Themes.ContainsKey)
+                    .Select(id => Player.Themes[id]);
+        }
+    }
+
+    private string SymbolFor(int symbol) =>
+        Player.Themes.TryGetValue(_selectedThemeId, out var theme) &&
+        symbol is >= 1 and <= 9 && theme.Symbols.Count == 9
+            ? theme.Symbols[symbol - 1]
+            : symbol.ToString();
+
+    private void ChangeThemeCategory(ChangeEventArgs args)
+    {
+        _selectedCategoryId = args.Value?.ToString() ?? string.Empty;
+        _selectedThemeId = AvailableThemes.FirstOrDefault()?.Id ?? string.Empty;
+    }
+
+    private void ChangeTheme(ChangeEventArgs args)
+    {
+        var requested = args.Value?.ToString() ?? string.Empty;
+        if (Player.Themes.ContainsKey(requested))
+            _selectedThemeId = requested;
     }
 
     private void SelectCell(int row, int column)
