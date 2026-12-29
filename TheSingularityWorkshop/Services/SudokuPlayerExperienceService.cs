@@ -8,6 +8,15 @@ namespace TheSingularityWorkshop.Services;
 /// Immutable browser projection of the authoritative Experiences Sudoku player game.
 /// Legal candidates and player-authored pencil marks remain separate collections.
 /// </summary>
+public sealed record SudokuThemeCategoryOption(string Id, string Name, IReadOnlyList<string> ThemeIds);
+
+public sealed record SudokuThemeOption(
+    string Id,
+    string Name,
+    string? Description,
+    string? Accent,
+    IReadOnlyList<string> Symbols);
+
 public sealed record SudokuPlayerExperienceSnapshot(
     bool IsAvailable,
     IReadOnlyList<int> Givens,
@@ -36,8 +45,30 @@ public sealed class SudokuPlayerExperienceService
     private SudokuPuzzleDefinition _definition = null!;
     private SudokuGame _game = null!;
     private SudokuPencilMarks _pencilMarks = null!;
+    private SudokuThemeCatalog _themeCatalog = null!;
 
-    public SudokuPlayerExperienceService() => CreateGame();
+    public IReadOnlyList<SudokuThemeCategoryOption> ThemeCategories { get; private set; } =
+        Array.Empty<SudokuThemeCategoryOption>();
+    public IReadOnlyDictionary<string, SudokuThemeOption> Themes { get; private set; } =
+        new Dictionary<string, SudokuThemeOption>();
+
+    public SudokuPlayerExperienceService()
+    {
+        _themeCatalog = SudokuThemeCatalog.LoadDefault();
+        ThemeCategories = _themeCatalog.Categories
+            .Select(category => new SudokuThemeCategoryOption(category.Id, category.Name, category.ThemeIds))
+            .ToArray();
+        Themes = _themeCatalog.Themes.ToDictionary(
+            pair => pair.Key,
+            pair => new SudokuThemeOption(
+                pair.Value.Id,
+                pair.Value.Name,
+                pair.Value.Description,
+                pair.Value.Accent,
+                pair.Value.Symbols),
+            StringComparer.Ordinal);
+        CreateGame();
+    }
 
     public SudokuPlayerExperienceSnapshot Snapshot()
     {
@@ -128,6 +159,8 @@ public sealed class SudokuPlayerExperienceService
         _pencilMarks = new SudokuPencilMarks();
     }
 #else
+    public IReadOnlyList<SudokuThemeCategoryOption> ThemeCategories => Array.Empty<SudokuThemeCategoryOption>();
+    public IReadOnlyDictionary<string, SudokuThemeOption> Themes => new Dictionary<string, SudokuThemeOption>();
     public SudokuPlayerExperienceService() { }
     public SudokuPlayerExperienceSnapshot Snapshot() => SudokuPlayerExperienceSnapshot.Unavailable;
     public IReadOnlyList<int> CandidatesAt(int row, int column) => Array.Empty<int>();
