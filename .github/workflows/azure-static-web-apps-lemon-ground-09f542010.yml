@@ -25,6 +25,19 @@ jobs:
           submodules: true
           lfs: false
 
+      - name: Check out Experiences Observatory source
+        uses: actions/checkout@v7
+        with:
+          repository: TrentBest/TheSingularityWorkshop.Experiences
+          ref: development
+          path: ExperiencesSource
+          persist-credentials: false
+
+      - name: Stage Experiences Observatory into the Azure WebPage payload
+        run: |
+          source_sha="$(bash scripts/stage-experiences-site.sh)"
+          echo "Staged Experiences Observatory source: $source_sha"
+
       - name: Restore WebPage
         run: dotnet restore TheSingularityWorkshop/TheSingularityWorkshop.csproj
 
