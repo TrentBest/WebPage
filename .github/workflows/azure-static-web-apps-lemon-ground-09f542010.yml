@@ -74,6 +74,10 @@ jobs:
           echo "=== Evaluated source-mode build properties ==="
           dotnet msbuild "$project" -getProperty:DefineConstants -getItem:ProjectReference -p:WorkshopUseExperiencesSources=true
 
+          echo "=== Built LogicPuzzles reference assembly ==="
+          find "TheSingularityWorkshop/bin/Release/net10.0" -maxdepth 2 -type f -iname '*LogicPuzzles*.dll' -print
+          test -s "TheSingularityWorkshop/bin/Release/net10.0/TheSingularityWorkshop.Experiences.LogicPuzzles.dll"
+
           echo "=== Published LogicPuzzles files ==="
           find "$publish_dir" -type f -iname '*LogicPuzzles*' -print || true
 
