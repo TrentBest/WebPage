@@ -50,6 +50,16 @@
     <ProjectReference Include="..\SingularityHub\SingularityHub.csproj" />
   </ItemGroup>
 
+  <!--
+    The Observatory pages are discovered by the Blazor Router and resolve their domain
+    adapters through DI. Keep the source-owned domain assembly in the WebAssembly payload
+    when that route-driven source integration is enabled; trimming must not discard the
+    domain assembly required by the routed experience surface.
+  -->
+  <ItemGroup Condition="'$(WorkshopUseExperiencesSources)' == 'true'">
+    <TrimmerRootAssembly Include="TheSingularityWorkshop.Experiences.LogicPuzzles" />
+  </ItemGroup>
+
   <ItemGroup>
     <Content Update="wwwroot\Images\TheSingularityWorkshopLogo.png">
       <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
