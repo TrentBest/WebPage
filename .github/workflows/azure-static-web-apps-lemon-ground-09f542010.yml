@@ -62,13 +62,36 @@ jobs:
           --no-restore
           -p:WorkshopUseExperiencesSources=true
 
-      - name: Verify the published Sudoku domain assembly
+      - name: Diagnose and verify the published Sudoku domain assembly
         shell: bash
         run: |
           set -euo pipefail
+          project="TheSingularityWorkshop/TheSingularityWorkshop.csproj"
           publish_dir="TheSingularityWorkshop/bin/Release/net10.0/publish/wwwroot"
-          test -s "$publish_dir/_framework/blazor.boot.json"
-          if ! grep -q 'TheSingularityWorkshop.Experiences.LogicPuzzles' "$publish_dir/_framework/blazor.boot.json"; then
+          boot_manifest="$publish_dir/_framework/blazor.boot.json"
+          test -s "$boot_manifest"
+
+          echo "=== Evaluated source-mode build properties ==="
+          dotnet msbuild "$project" -getProperty:DefineConstants -getItem:ProjectReference -p:WorkshopUseExperiencesSources=true
+
+          echo "=== Published LogicPuzzles files ==="
+          find "$publish_dir" -type f -iname '*LogicPuzzles*' -print || true
+
+          echo "=== LogicPuzzles entries in Blazor boot manifest ==="
+          python3 - "$boot_manifest" <<'PY'
+          import json
+          import sys
+          from pathlib import Path
+
+          manifest = json.loads(Path(sys.argv[1]).read_text(encoding="utf-8"))
+          for section, entries in manifest.get("resources", {}).items():
+              if isinstance(entries, dict):
+                  for name in entries:
+                      if "LogicPuzzles" in name:
+                          print(f"{section}: {name}")
+          PY
+
+          if ! grep -q 'TheSingularityWorkshop.Experiences.LogicPuzzles' "$boot_manifest"; then
             echo "::error::Published Blazor boot manifest does not include the Experiences LogicPuzzles assembly."
             exit 1
           fi
