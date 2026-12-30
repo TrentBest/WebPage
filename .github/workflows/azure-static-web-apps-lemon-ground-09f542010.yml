@@ -25,7 +25,7 @@ jobs:
           submodules: true
           lfs: false
 
-      - name: Check out Experiences Observatory source
+      - name: Check out Experiences Observatory and LogicPuzzles domain source
         uses: actions/checkout@v7
         with:
           repository: TrentBest/TheSingularityWorkshop.Experiences
@@ -33,19 +33,46 @@ jobs:
           path: ExperiencesSource
           persist-credentials: false
 
-      - name: Stage Experiences Observatory into the Azure WebPage payload
+      - name: Verify and record Experiences source revision
+        shell: bash
         run: |
+          set -euo pipefail
+          test -s ExperiencesSource/src/LogicPuzzles/TheSingularityWorkshop.Experiences.LogicPuzzles.csproj
+          experiences_sha="$(git -C ExperiencesSource rev-parse HEAD)"
+          echo "Experiences LogicPuzzles source revision: $experiences_sha"
+          echo "EXPERIENCES_SOURCE_SHA=$experiences_sha" >> "$GITHUB_ENV"
+
+      - name: Stage Experiences Observatory into the Azure WebPage payload
+        shell: bash
+        run: |
+          set -euo pipefail
           source_sha="$(bash scripts/stage-experiences-site.sh)"
           echo "Staged Experiences Observatory source: $source_sha"
+          test "$source_sha" = "$EXPERIENCES_SOURCE_SHA"
 
-      - name: Restore WebPage
-        run: dotnet restore TheSingularityWorkshop/TheSingularityWorkshop.csproj
+      - name: Restore WebPage with Experiences domain source
+        run: >
+          dotnet restore TheSingularityWorkshop/TheSingularityWorkshop.csproj
+          -p:WorkshopUseExperiencesSources=true
 
-      - name: Publish WebPage
+      - name: Publish WebPage with Experiences domain source
         run: >
           dotnet publish TheSingularityWorkshop/TheSingularityWorkshop.csproj
           --configuration Release
           --no-restore
+          -p:WorkshopUseExperiencesSources=true
+
+      - name: Verify the published Sudoku domain assembly
+        shell: bash
+        run: |
+          set -euo pipefail
+          publish_dir="TheSingularityWorkshop/bin/Release/net10.0/publish/wwwroot"
+          test -s "$publish_dir/_framework/blazor.boot.json"
+          if ! grep -q 'TheSingularityWorkshop.Experiences.LogicPuzzles' "$publish_dir/_framework/blazor.boot.json"; then
+            echo "::error::Published Blazor boot manifest does not include the Experiences LogicPuzzles assembly."
+            exit 1
+          fi
+          echo "Verified Experiences LogicPuzzles is included in the published WebAssembly runtime."
 
       - name: Deploy prebuilt WebPage
         id: builddeploy
