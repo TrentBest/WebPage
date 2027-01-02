@@ -180,10 +180,10 @@
             .Property("class", "sudoku-gui-actions")
             .Child(GuiBuilders.Button("sudoku-load-seed", "Load")
                 .Property("class", "player-button")
-                .WithOnClick("sudoku.load-seed"))
+                .Property("onClickCommand", "sudoku.load-seed"))
             .Child(GuiBuilders.Button("sudoku-new-game", "New game")
                 .Property("class", "player-button primary")
-                .WithOnClick("sudoku.new-game"))
+                .Property("onClickCommand", "sudoku.new-game"))
             .Build();
         _guiActionBar = BlazorGuiRenderer.Render(actions, commandId =>
             _ = InvokeAsync(() =>
