@@ -60,6 +60,76 @@ jobs:
           path: TheSingularityWorkshop.GUI
           persist-credentials: false
 
+      - name: Checkout Physics development
+        uses: actions/checkout@v5
+        with:
+          repository: TrentBest/TheSingularityWorkshop.Physics
+          ref: development
+          path: TheSingularityWorkshop.Physics
+
+      - name: Checkout Singularity Laboratories development
+        uses: actions/checkout@v5
+        with:
+          repository: TrentBest/TheSingularityWorkshop.SingularityLaboratories
+          ref: development
+          path: TheSingularityWorkshop.SingularityLaboratories
+
+      - name: Checkout Singularity City development
+        uses: actions/checkout@v5
+        with:
+          repository: TrentBest/TheSingularityWorkshop.SingularityCity
+          ref: development
+          path: TheSingularityWorkshop.SingularityCity
+
+      - name: Checkout FSM_COS development
+        uses: actions/checkout@v5
+        with:
+          repository: TrentBest/TheSingularityWorkshop.FSM_COS
+          ref: development
+          path: TheSingularityWorkshop.FSM_COS
+
+      - name: Checkout FSM_Serialization development
+        uses: actions/checkout@v5
+        with:
+          repository: TrentBest/TheSingularityWorkshop.FSM_Serialization
+          ref: development
+          path: TheSingularityWorkshop.FSM_Serialization
+
+      - name: Checkout FSM_UserIO development
+        uses: actions/checkout@v5
+        with:
+          repository: TrentBest/TheSingularityWorkshop.FSM_UserIO
+          ref: development
+          path: TheSingularityWorkshop.FSM_UserIO
+
+      - name: Checkout ProtocolAi development
+        uses: actions/checkout@v5
+        with:
+          repository: TrentBest/TheSingularityWorkshop.ProtocolAi
+          ref: development
+          path: TheSingularityWorkshop.ProtocolAi
+
+      - name: Checkout GrammarAi development
+        uses: actions/checkout@v5
+        with:
+          repository: TrentBest/TheSingularityWorkshop.GrammarAi
+          ref: development
+          path: TheSingularityWorkshop.GrammarAi
+
+      - name: Checkout Economy development
+        uses: actions/checkout@v5
+        with:
+          repository: TrentBest/TheSingularityWorkshop.Economy
+          ref: development
+          path: TheSingularityWorkshop.Economy
+
+      - name: Checkout Renderer development
+        uses: actions/checkout@v5
+        with:
+          repository: TrentBest/TheSingularityWorkshop.Renderer
+          ref: development
+          path: TheSingularityWorkshop.Renderer
+
       - name: Stage Experiences Observatory for browser verification
         shell: bash
         run: |
@@ -97,19 +167,16 @@ jobs:
 
       - name: Restore
         run: |
-          dotnet restore SingularityHub.Tests/SingularityHub.Tests.csproj -p:WorkshopUseExperiencesSources=true
+          dotnet restore SingularityHub.Tests/SingularityHub.Tests.csproj -p:WorkshopUseRepositorySources=true -p:WorkshopUseFsmApiRepositorySource=true -p:WorkshopUseExperiencesSources=true -p:WorkshopUseSudokuFsmApi=true -p:WorkshopSourceRoot=$GITHUB_WORKSPACE/
           dotnet restore Experiences/LivingGuiExperience.Tests/LivingGuiExperience.Tests.csproj
           dotnet restore Experiences/PongExperience.Tests/PongExperience.Tests.csproj
-
-      - name: Restore MicroBundleDomain source for Visualize
-        run: dotnet restore TheSingularityWorkshop.MicroBundleDomain/TheSingularityWorkshop.MicroBundleDomain.csproj
 
       # Compile the browser host against the pinned public FSM_COS package and the exact
       # Experiences development source for the C# LogicPuzzles domain adapter.
       - name: Restore and build WebPage browser host
         run: |
-          dotnet restore TheSingularityWorkshop/TheSingularityWorkshop.csproj -p:WorkshopUseExperiencesSources=true -p:WorkshopUseVisualizeSource=true -p:WorkshopUseGuiSource=true -p:WorkshopSourceRoot=$GITHUB_WORKSPACE/
-          dotnet build TheSingularityWorkshop/TheSingularityWorkshop.csproj --configuration Release --no-restore -p:WorkshopUseExperiencesSources=true -p:WorkshopUseVisualizeSource=true -p:WorkshopUseGuiSource=true -p:WorkshopSourceRoot=$GITHUB_WORKSPACE/
+          dotnet restore TheSingularityWorkshop/TheSingularityWorkshop.csproj -p:WorkshopUseRepositorySources=true -p:WorkshopUseFsmApiRepositorySource=true -p:WorkshopUseExperiencesSources=true -p:WorkshopUseSudokuFsmApi=true -p:WorkshopSourceRoot=$GITHUB_WORKSPACE/
+          dotnet build TheSingularityWorkshop/TheSingularityWorkshop.csproj --configuration Release --no-restore -p:WorkshopUseRepositorySources=true -p:WorkshopUseFsmApiRepositorySource=true -p:WorkshopUseExperiencesSources=true -p:WorkshopUseSudokuFsmApi=true -p:WorkshopSourceRoot=$GITHUB_WORKSPACE/
 
       # Playwright exercises the Workshop-native C# Sudoku player and the C# Domain Lab route,
       # including non-mutating deduction preview, one-step history/reset, and base-path links.
@@ -120,7 +187,7 @@ jobs:
         shell: bash
         run: |
           set -euo pipefail
-          ASPNETCORE_ENVIRONMENT=Development dotnet run --project TheSingularityWorkshop/TheSingularityWorkshop.csproj --configuration Release -p:WorkshopUseExperiencesSources=true -p:WorkshopUseVisualizeSource=true -p:WorkshopUseGuiSource=true -p:WorkshopSourceRoot=$GITHUB_WORKSPACE/ --urls http://127.0.0.1:5260 > /tmp/webpage-host.log 2>&1 &
+          ASPNETCORE_ENVIRONMENT=Development dotnet run --project TheSingularityWorkshop/TheSingularityWorkshop.csproj --configuration Release -p:WorkshopUseRepositorySources=true -p:WorkshopUseFsmApiRepositorySource=true -p:WorkshopUseExperiencesSources=true -p:WorkshopUseSudokuFsmApi=true -p:WorkshopSourceRoot=$GITHUB_WORKSPACE/ --urls http://127.0.0.1:5260 > /tmp/webpage-host.log 2>&1 &
           host_pid=$!
           cleanup() {
             local status=$?
@@ -184,7 +251,7 @@ jobs:
           grep -q 'function fireDemonstration' /tmp/soldier-research-simulation.mjs
           grep -q 'partConditions' /tmp/soldier-research-simulation.mjs
           echo "WebPage host served the Soldier Field lab, semantic part records, cut-sheet module, research catalog/schema, trial schema, and persistent simulation state."
-          WORKSHOP_BASE_URL=http://127.0.0.1:5260 node tests/holiday-sudoku-smoke.mjs
+          WORKSHOP_BASE_URL=http://127.0.0.1:5260 SUDOKU_EXPECT_FSM_API=true node tests/holiday-sudoku-smoke.mjs
           WORKSHOP_BASE_URL=http://127.0.0.1:5260 node tests/soldier-field-smoke.mjs
 
           echo "WebPage host served its landing HTML and .NET 10 Blazor WebAssembly bootstrap script."
@@ -210,7 +277,7 @@ jobs:
       - name: Build
         if: ${{ success() || steps.browser_smoke.outcome == 'failure' }}
         run: |
-          dotnet build SingularityHub.Tests/SingularityHub.Tests.csproj --configuration Release --no-restore -p:WorkshopUseExperiencesSources=true
+          dotnet build SingularityHub.Tests/SingularityHub.Tests.csproj --configuration Release --no-restore -p:WorkshopUseRepositorySources=true -p:WorkshopUseFsmApiRepositorySource=true -p:WorkshopUseExperiencesSources=true -p:WorkshopUseSudokuFsmApi=true -p:WorkshopSourceRoot=$GITHUB_WORKSPACE/
           dotnet build Experiences/LivingGuiExperience.Tests/LivingGuiExperience.Tests.csproj --configuration Release --no-restore
           dotnet build Experiences/PongExperience.Tests/PongExperience.Tests.csproj --configuration Release --no-restore
 
@@ -218,7 +285,7 @@ jobs:
         if: ${{ success() || steps.browser_smoke.outcome == 'failure' }}
         timeout-minutes: 6
         run: |
-          dotnet test SingularityHub.Tests/SingularityHub.Tests.csproj --configuration Release --no-build -p:WorkshopUseExperiencesSources=true --blame-hang --blame-hang-timeout 2m --blame-hang-dump-type mini --collect:"XPlat Code Coverage" --results-directory ./TestResults/SingularityHub --logger "trx;LogFileName=SingularityHub.Tests.trx"
+          dotnet test SingularityHub.Tests/SingularityHub.Tests.csproj --configuration Release --no-build -p:WorkshopUseRepositorySources=true -p:WorkshopUseFsmApiRepositorySource=true -p:WorkshopUseExperiencesSources=true -p:WorkshopUseSudokuFsmApi=true -p:WorkshopSourceRoot=$GITHUB_WORKSPACE/ --blame-hang --blame-hang-timeout 2m --blame-hang-dump-type mini --collect:"XPlat Code Coverage" --results-directory ./TestResults/SingularityHub --logger "trx;LogFileName=SingularityHub.Tests.trx"
 
       - name: Test LivingGui Experience with TRX and coverage
         if: ${{ success() || steps.browser_smoke.outcome == 'failure' }}
