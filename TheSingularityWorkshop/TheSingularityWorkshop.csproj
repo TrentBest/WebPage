@@ -96,7 +96,7 @@
 
 
   <Target Name="ValidateExperiencesSources" BeforeTargets="PrepareForBuild" Condition="'$(WorkshopUseExperiencesSources)' == 'true'">
-    <Error Condition="!Exists('$(MSBuildThisFileDirectory)..\ExperiencesSource\src\LogicPuzzles\TheSingularityWorkshop.Experiences.LogicPuzzles.csproj')" Text="Experiences source mode requires TheSingularityWorkshop.Experiences checked out as ExperiencesSource on development." />
+    <Error Condition="!Exists('$(WorkshopSourceRoot)ExperiencesSource\src\LogicPuzzles\TheSingularityWorkshop.Experiences.LogicPuzzles.csproj')" Text="Experiences source mode requires TheSingularityWorkshop.Experiences checked out as ExperiencesSource on development." />
   </Target>
 
   <Target Name="ValidateWorkshopRepositorySources" BeforeTargets="PrepareForBuild" Condition="'$(WorkshopUseRepositorySources)' == 'true'">
