@@ -97,8 +97,8 @@ jobs:
       # Experiences development source for the C# LogicPuzzles domain adapter.
       - name: Restore and build WebPage browser host
         run: |
-          dotnet restore TheSingularityWorkshop/TheSingularityWorkshop.csproj -p:WorkshopUseExperiencesSources=true -p:WorkshopUseVisualizeSource=true
-          dotnet build TheSingularityWorkshop/TheSingularityWorkshop.csproj --configuration Release --no-restore -p:WorkshopUseExperiencesSources=true -p:WorkshopUseVisualizeSource=true
+          dotnet restore TheSingularityWorkshop/TheSingularityWorkshop.csproj -p:WorkshopUseExperiencesSources=true -p:WorkshopUseVisualizeSource=true -p:WorkshopUseSudokuFsmApi=true
+          dotnet build TheSingularityWorkshop/TheSingularityWorkshop.csproj --configuration Release --no-restore -p:WorkshopUseExperiencesSources=true -p:WorkshopUseVisualizeSource=true -p:WorkshopUseSudokuFsmApi=true
 
       # Playwright exercises the static Holiday Sudoku page and the C# Domain Lab route,
       # including non-mutating deduction preview, one-step history/reset, and base-path links.
@@ -109,7 +109,7 @@ jobs:
         shell: bash
         run: |
           set -euo pipefail
-          ASPNETCORE_ENVIRONMENT=Development dotnet run --project TheSingularityWorkshop/TheSingularityWorkshop.csproj --configuration Release -p:WorkshopUseExperiencesSources=true -p:WorkshopUseVisualizeSource=true --urls http://127.0.0.1:5260 > /tmp/webpage-host.log 2>&1 &
+          ASPNETCORE_ENVIRONMENT=Development dotnet run --project TheSingularityWorkshop/TheSingularityWorkshop.csproj --configuration Release -p:WorkshopUseExperiencesSources=true -p:WorkshopUseVisualizeSource=true -p:WorkshopUseSudokuFsmApi=true --urls http://127.0.0.1:5260 > /tmp/webpage-host.log 2>&1 &
           host_pid=$!
           cleanup() {
             local status=$?
