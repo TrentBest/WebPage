@@ -101,6 +101,9 @@ jobs:
           dotnet restore Experiences/LivingGuiExperience.Tests/LivingGuiExperience.Tests.csproj
           dotnet restore Experiences/PongExperience.Tests/PongExperience.Tests.csproj
 
+      - name: Restore MicroBundleDomain source for Visualize
+        run: dotnet restore TheSingularityWorkshop.MicroBundleDomain/TheSingularityWorkshop.MicroBundleDomain.csproj
+
       # Compile the browser host against the pinned public FSM_COS package and the exact
       # Experiences development source for the C# LogicPuzzles domain adapter.
       - name: Restore and build WebPage browser host
