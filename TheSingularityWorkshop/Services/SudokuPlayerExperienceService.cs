@@ -1,6 +1,10 @@
 #if WORKSHOP_USE_EXPERIENCES_SOURCES
 using TheSingularityWorkshop.Experiences.LogicPuzzles;
 #endif
+#if WORKSHOP_USE_SUDOKU_FSM_API
+using TheSingularityWorkshop.Experiences.LogicPuzzles.FsmApi;
+using IntegerFsmApi = TheSingularityWorkshop.FSM_API.IntegerBacked.FsmApi;
+#endif
 
 namespace TheSingularityWorkshop.Services;
 
@@ -36,7 +40,7 @@ public sealed record SudokuPlayerExperienceSnapshot(
 /// Thin WebPage adapter over Experiences.LogicPuzzles.SudokuGame and SudokuPencilMarks.
 /// It never calculates candidates, validates Sudoku constraints, or stores a second board.
 /// </summary>
-public sealed class SudokuPlayerExperienceService
+public sealed class SudokuPlayerExperienceService : IDisposable
 {
 #if WORKSHOP_USE_EXPERIENCES_SOURCES
     private const int InitialPuzzleSeed = 20261214;
@@ -46,6 +50,14 @@ public sealed class SudokuPlayerExperienceService
     private SudokuGame _game = null!;
     private SudokuPencilMarks _pencilMarks = null!;
     private SudokuThemeCatalog _themeCatalog = null!;
+#if WORKSHOP_USE_SUDOKU_FSM_API
+    // Reserved for the Observatory Sudoku semantic cycle; kept outside adapter test IDs.
+    private const int SudokuSemanticFsmId = 981_001;
+    private const int SudokuSemanticProcessingGroupId = 981_002;
+    private SudokuSemanticGroupFsm? _semanticCycle;
+    private IReadOnlyList<int> _activeSemanticCells = Array.Empty<int>();
+    public IReadOnlyList<int> ActiveSemanticCells => _activeSemanticCells;
+#endif
 
     public IReadOnlyList<SudokuThemeCategoryOption> ThemeCategories { get; private set; } =
         Array.Empty<SudokuThemeCategoryOption>();
@@ -150,13 +162,58 @@ public sealed class SudokuPlayerExperienceService
         return Snapshot();
     }
 
+#if WORKSHOP_USE_SUDOKU_FSM_API
+    /// <summary>Recreates the nine-state FSM_API semantic cycle for the requested full-cycle duration.</summary>
+    public void ConfigureSemanticCycle(TimeSpan fullCycleDuration)
+    {
+        if (fullCycleDuration <= TimeSpan.Zero) throw new ArgumentOutOfRangeException(nameof(fullCycleDuration));
+        _semanticCycle?.Dispose();
+        _semanticCycle = new SudokuSemanticGroupFsm(
+            SudokuSemanticFsmId,
+            SudokuSemanticProcessingGroupId,
+            _game,
+            TimeSpan.FromTicks(Math.Max(1, fullCycleDuration.Ticks / 9)));
+        _activeSemanticCells = Array.Empty<int>();
+    }
+
+    /// <summary>Advances the FSM_API processing group and returns the active symbol's board-cell indices.</summary>
+    public IReadOnlyList<int> AdvanceSemanticCycle(TimeSpan elapsed)
+    {
+        if (_semanticCycle is null) return _activeSemanticCells;
+        _semanticCycle.AccumulateElapsed(elapsed);
+        IntegerFsmApi.Interaction.Update(_semanticCycle.ProcessingGroupId);
+        var frame = _semanticCycle.CurrentFrame;
+        if (frame is not null)
+            _activeSemanticCells = frame.Members
+                .Select(cell => cell.Row * 9 + cell.Column)
+                .ToArray();
+        return _activeSemanticCells;
+    }
+#endif
+
+    public void Dispose()
+    {
+#if WORKSHOP_USE_SUDOKU_FSM_API
+        _semanticCycle?.Dispose();
+        _semanticCycle = null;
+#endif
+    }
+
     private void CreateGame()
     {
+#if WORKSHOP_USE_SUDOKU_FSM_API
+        _semanticCycle?.Dispose();
+        _semanticCycle = null;
+        _activeSemanticCells = Array.Empty<int>();
+#endif
         _definition = SudokuPuzzleDefinition.CreateVariant(_puzzleSeed);
         if (!_definition.HasUniqueSolution())
             throw new InvalidOperationException("The Observatory player fixture must have exactly one solution.");
         _game = new SudokuGame(_definition);
         _pencilMarks = new SudokuPencilMarks();
+#if WORKSHOP_USE_SUDOKU_FSM_API
+        ConfigureSemanticCycle(TimeSpan.FromSeconds(9));
+#endif
     }
 #else
     public IReadOnlyList<SudokuThemeCategoryOption> ThemeCategories => Array.Empty<SudokuThemeCategoryOption>();
