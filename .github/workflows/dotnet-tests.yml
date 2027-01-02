@@ -52,6 +52,14 @@ jobs:
           path: TheSingularityWorkshop.Visualize
           persist-credentials: false
 
+      - name: Checkout GUI source for semantic Sudoku controls
+        uses: actions/checkout@v5
+        with:
+          repository: TrentBest/TheSingularityWorkshop.GUI
+          ref: development
+          path: TheSingularityWorkshop.GUI
+          persist-credentials: false
+
       - name: Stage Experiences Observatory for browser verification
         shell: bash
         run: |
@@ -97,7 +105,7 @@ jobs:
       # Experiences development source for the C# LogicPuzzles domain adapter.
       - name: Restore and build WebPage browser host
         run: |
-          dotnet restore TheSingularityWorkshop/TheSingularityWorkshop.csproj -p:WorkshopUseExperiencesSources=true -p:WorkshopUseVisualizeSource=true -p:WorkshopUseSudokuFsmApi=true -p:WorkshopSourceRoot=$GITHUB_WORKSPACE/
+          dotnet restore TheSingularityWorkshop/TheSingularityWorkshop.csproj -p:WorkshopUseExperiencesSources=true -p:WorkshopUseVisualizeSource=true -p:WorkshopUseSudokuFsmApi=true -p:WorkshopUseGuiSource=true -p:WorkshopSourceRoot=$GITHUB_WORKSPACE/
           dotnet build TheSingularityWorkshop/TheSingularityWorkshop.csproj --configuration Release --no-restore -p:WorkshopUseExperiencesSources=true -p:WorkshopUseVisualizeSource=true -p:WorkshopUseSudokuFsmApi=true -p:WorkshopSourceRoot=$GITHUB_WORKSPACE/
 
       # Playwright exercises the static Holiday Sudoku page and the C# Domain Lab route,
