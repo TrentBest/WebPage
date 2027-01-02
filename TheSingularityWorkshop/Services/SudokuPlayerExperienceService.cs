@@ -54,6 +54,7 @@ public sealed class SudokuPlayerExperienceService
     private SudokuGame _game = null!;
     private SudokuPencilMarks _pencilMarks = null!;
     private SudokuThemeCatalog _themeCatalog = null!;
+    private SudokuLocaleCatalog _localeCatalog = null!;
 #if WORKSHOP_USE_SUDOKU_FSM_API
     // Reserved for the Observatory Sudoku semantic cycle; kept outside adapter test IDs.
     private static int _nextSemanticFsmId = 981_000;
@@ -64,12 +65,15 @@ public sealed class SudokuPlayerExperienceService
 
     public IReadOnlyList<SudokuThemeCategoryOption> ThemeCategories { get; private set; } =
         Array.Empty<SudokuThemeCategoryOption>();
+    public IReadOnlyList<SudokuLocaleDefinition> Locales => _localeCatalog.Locales;
+    public string Translate(string localeId, string key) => _localeCatalog.Translate(localeId, key);
     public IReadOnlyDictionary<string, SudokuThemeOption> Themes { get; private set; } =
         new Dictionary<string, SudokuThemeOption>();
 
     public SudokuPlayerExperienceService()
     {
         _themeCatalog = SudokuThemeCatalog.LoadDefault();
+        _localeCatalog = SudokuLocaleCatalog.LoadDefault();
         ThemeCategories = _themeCatalog.Categories
             .Select(category => new SudokuThemeCategoryOption(category.Id, category.Name, category.ThemeIds))
             .ToArray();
@@ -229,6 +233,8 @@ public sealed class SudokuPlayerExperienceService
 #else
     public IReadOnlyList<SudokuThemeCategoryOption> ThemeCategories => Array.Empty<SudokuThemeCategoryOption>();
     public IReadOnlyDictionary<string, SudokuThemeOption> Themes => new Dictionary<string, SudokuThemeOption>();
+    public IReadOnlyList<SudokuLocaleDefinition> Locales => Array.Empty<SudokuLocaleDefinition>();
+    public string Translate(string localeId, string key) => key;
     public SudokuPlayerExperienceService() { }
     public SudokuPlayerExperienceSnapshot Snapshot() => SudokuPlayerExperienceSnapshot.Unavailable;
     public IReadOnlyList<int> CandidatesAt(int row, int column) => Array.Empty<int>();
