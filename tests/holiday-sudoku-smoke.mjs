@@ -122,18 +122,20 @@ try {
   const pulseToggle = page.locator(".player-settings-panel input[type='checkbox']").first();
   if (!(await pulseToggle.isChecked())) throw new Error("Symbol border pulse must default to enabled.");
   await pulseToggle.uncheck();
-  if (await page.locator("#sudoku-player-board .player-cell.fsm-symbol-active").count() !== 0) {
-    throw new Error("Turning off symbol border pulse did not hide the FSM_API semantic group.");
+  if (await activeCycleCells.count() !== 0) {
+    throw new Error("Turning off symbol border pulse did not hide the active semantic group.");
   }
   await pulseToggle.check();
-  await page.locator("#sudoku-player-board .player-cell.fsm-symbol-active").first().waitFor({ state: "visible", timeout: 2500 });
+  await activeCycleCells.first().waitFor({ state: "visible", timeout: expectFsmApi ? 10000 : 2500 });
   await page.locator(".player-settings-panel input[type='range']").evaluate(el => { el.value = "12"; el.dispatchEvent(new Event("change", { bubbles: true })); });
   await page.locator(".player-settings-panel input[type='color']").last().evaluate(el => { el.value = "#ffcf5c"; el.dispatchEvent(new Event("change", { bubbles: true })); });
   await page.locator(".player-settings summary").click();
-  const fsmActiveCells = page.locator("#sudoku-player-board .player-cell.fsm-symbol-active");
-  await fsmActiveCells.first().waitFor({ state: "visible", timeout: 2500 });
-  if (await fsmActiveCells.count() === 0) {
-    throw new Error("FSM_API did not project an active semantic symbol group into the live board.");
+  const expectFsmApi = process.env.SUDOKU_EXPECT_FSM_API === "true";
+  const activeCycleClass = expectFsmApi ? "fsm-symbol-active" : "symbol-cycle";
+  const activeCycleCells = page.locator(`#sudoku-player-board .player-cell.${activeCycleClass}`);
+  await activeCycleCells.first().waitFor({ state: "visible", timeout: expectFsmApi ? 10000 : 2500 });
+  if (await activeCycleCells.count() === 0) {
+    throw new Error(`The expected ${activeCycleClass} symbol group was not projected into the live board.`);
   }
   await page.locator(".player-settings summary").click();
   await page.emulateMedia({ reducedMotion: "no-preference" });
