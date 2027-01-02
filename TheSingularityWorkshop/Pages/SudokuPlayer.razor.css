@@ -48,3 +48,9 @@
 .player-cell.selected{box-shadow:inset 0 0 0 2px var(--selection-color),0 0 18px color-mix(in srgb,var(--selection-color) 35%,transparent)}
 @keyframes sudoku-symbol-border-pulse{0%,5.5%{opacity:.88}7%,100%{opacity:0}}
 @media(prefers-reduced-motion:reduce){.player-cell.symbol-cycle::after{animation:none;opacity:.22}.player-cell.selected{box-shadow:inset 0 0 0 2px var(--selection-color)}}
+
+.player-cell.fsm-symbol-active{position:relative;isolation:isolate}
+.player-cell.fsm-symbol-active::after{content:"";position:absolute;inset:1px;z-index:0;pointer-events:none;border:2px solid var(--symbol-color);border-radius:2px;box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--symbol-color) 38%,transparent),0 0 10px color-mix(in srgb,var(--symbol-color) 42%,transparent);animation:sudoku-fsm-active-pulse 1.2s ease-in-out infinite}
+.player-cell.fsm-symbol-active>span{position:relative;z-index:1}
+@keyframes sudoku-fsm-active-pulse{0%,100%{opacity:.42}50%{opacity:1}}
+@media(prefers-reduced-motion:reduce){.player-cell.fsm-symbol-active::after{animation:none;opacity:.65}}
