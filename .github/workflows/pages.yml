@@ -151,6 +151,11 @@ jobs:
           path: WebPage/ExperiencesSource
           persist-credentials: false
 
+      # The site-staging script consumes the nested checkout, while MSBuild resolves
+      # sibling repositories from the workspace root. Expose one checkout at both paths.
+      - name: Expose Experiences source to the Workshop sibling resolver
+        run: ln -s "$GITHUB_WORKSPACE/WebPage/ExperiencesSource" "$GITHUB_WORKSPACE/ExperiencesSource"
+
       - name: Stage Experiences Observatory and record source revision
         id: experiences_source
         working-directory: WebPage
