@@ -206,7 +206,7 @@
     {
         if (symbol is < 1 or > 9) return string.Empty;
         var color = _customHighlightEnabled ? _highlightColor : SymbolHighlightColors[symbol - 1];
-        var delay = (symbol - 1) * _cycleDurationSeconds / 9d;
+        var delay = symbol == 1 ? 0 : _cycleDurationSeconds - ((symbol - 1) * _cycleDurationSeconds / 9d);
         return $"--symbol-color:{color};--cycle-delay:-{delay:0.###}s;";
     }
 
