@@ -98,9 +98,9 @@ jobs:
       - name: Checkout FSM_UserIO development
         uses: actions/checkout@v5
         with:
-          repository: TrentBest/TheSingularityWorkshop.FSM_UserIO
+          repository: TrentBest/FSM_UserIO
           ref: development
-          path: TheSingularityWorkshop.FSM_UserIO
+          path: FSM_UserIO
 
       - name: Checkout ProtocolAi development
         uses: actions/checkout@v5
