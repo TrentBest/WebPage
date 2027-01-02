@@ -254,8 +254,8 @@ jobs:
           dotnet test SingularityHub.Tests/SingularityHub.Tests.csproj --configuration Release -p:WorkshopUseRepositorySources=true -p:WorkshopUseExperiencesSources=true -p:WorkshopUseGuiSource=true -p:WorkshopUseFsmApiRepositorySource=true -p:WorkshopUseSudokuFsmApi=true -p:WorkshopSourceRoot=$GITHUB_WORKSPACE/
           # These legacy Experience test projects still pin FSM_COS by package; keep their
           # package-mode contract separate from the source-mode host tests above.
-          dotnet test Experiences/LivingGuiExperience.Tests/LivingGuiExperience.Tests.csproj --configuration Release -p:WorkshopUseExperiencesSources=true
-          dotnet test Experiences/PongExperience.Tests/PongExperience.Tests.csproj --configuration Release -p:WorkshopUseExperiencesSources=true
+          dotnet test Experiences/LivingGuiExperience.Tests/LivingGuiExperience.Tests.csproj --configuration Release -p:WorkshopUseExperiencesSources=true -p:WorkshopUseGuiSource=true
+          dotnet test Experiences/PongExperience.Tests/PongExperience.Tests.csproj --configuration Release -p:WorkshopUseExperiencesSources=true -p:WorkshopUseGuiSource=true
 
       - name: Publish the actual Blazor WebAssembly host against Workshop development sources
         working-directory: WebPage
