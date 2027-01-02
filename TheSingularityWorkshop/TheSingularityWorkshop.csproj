@@ -62,7 +62,7 @@
     <ProjectReference Include="$(MSBuildThisFileDirectory)..\ExperiencesSource\src\LogicPuzzles.FsmApi\TheSingularityWorkshop.Experiences.LogicPuzzles.FsmApi.csproj"
                       Condition="'$(WorkshopUseSudokuFsmApi)' == 'true'"
                       AdditionalProperties="WorkshopUseFsmApiRepositorySource=true;WorkshopSourceRoot=$(WorkshopSourceRoot)" />
-    <ProjectReference Include="..\..\TheSingularityWorkshop.Visualize\TheSingularityWorkshop.Visualize.csproj" Condition="'$(WorkshopUseVisualizeSource)' == 'true'" AdditionalProperties="WorkshopUseRepositorySources=true;WorkshopSourceRoot=$(MSBuildThisFileDirectory)..\..\" />
+    <ProjectReference Include="$(WorkshopSourceRoot)TheSingularityWorkshop.Visualize\TheSingularityWorkshop.Visualize.csproj" Condition="'$(WorkshopUseVisualizeSource)' == 'true'" AdditionalProperties="WorkshopUseRepositorySources=true;WorkshopSourceRoot=$(WorkshopSourceRoot)" />
     <ProjectReference Include="..\SingularityHub\SingularityHub.csproj" />
   </ItemGroup>
 
