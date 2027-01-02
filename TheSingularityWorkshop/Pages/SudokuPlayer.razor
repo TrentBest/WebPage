@@ -178,12 +178,14 @@
     {
         var actions = GuiBuilder.Create("Panel", "sudoku-gui-actions")
             .Property("class", "sudoku-gui-actions")
-            .Child(GuiBuilders.Button("sudoku-load-seed", "Load")
+            .Child(GuiBuilder.Create("Button", "sudoku-load-seed")
+                .Text("Load")
                 .Property("class", "player-button")
-                .Property("onClickCommand", "sudoku.load-seed"))
-            .Child(GuiBuilders.Button("sudoku-new-game", "New game")
+                .WithOnClick("sudoku.load-seed"))
+            .Child(GuiBuilder.Create("Button", "sudoku-new-game")
+                .Text("New game")
                 .Property("class", "player-button primary")
-                .Property("onClickCommand", "sudoku.new-game"))
+                .WithOnClick("sudoku.new-game"))
             .Build();
         _guiActionBar = BlazorGuiRenderer.Render(actions, commandId =>
             _ = InvokeAsync(() =>
@@ -195,9 +197,9 @@
 
         var pulse = GuiBuilder.Create("Panel", "sudoku-gui-pulse-control")
             .Property("class", "sudoku-gui-pulse-control")
-            .Child("Text", "sudoku-gui-pulse-label", label => label.Text("Symbol border pulse"))
-            .Child(GuiBuilders.Toggle("sudoku-gui-pulse-toggle",
-                new ToggleDefinition(_highlightEnabled, "sudoku.pulse.changed"))
+            .Child(GuiBuilder.Create("Text", "sudoku-gui-pulse-label").Text("Symbol border pulse"))
+            .Child(GuiBuilder.Create("Toggle", "sudoku-gui-pulse-toggle")
+                .WithControl(new ToggleDefinition(_highlightEnabled, "sudoku.pulse.changed"))
                 .Property("class", "player-gui-toggle"))
             .Build();
         _guiPulseControl = BlazorGuiRenderer.RenderWithValueDispatcher(pulse, this, DispatchGuiValue);
