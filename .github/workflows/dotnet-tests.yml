@@ -529,8 +529,15 @@ jobs:
           fi
 
           mkdir -p TestResults/Browser
+          set +e
           WORKSHOP_BASE_URL=http://127.0.0.1:5261 WORKSHOP_SCREENSHOT=TestResults/Browser/renderer-source-smoke.png CITY_PIPELINE_SCREENSHOT=TestResults/Browser/singularity-city-pipeline.png node tests/renderer-source-smoke.mjs
-          WORKSHOP_BASE_URL=http://127.0.0.1:5261 SUDOKU_EXPECT_FSM_API=true WORKSHOP_SCREENSHOT_DIR=TestResults/Browser node tests/holiday-sudoku-smoke.mjs
+          renderer_status=$?
+          WORKSHOP_BASE_URL=http://127.0.0.1:5261 SUDOKU_EXPECT_FSM_API=true WORKSHOP_SCREENSHOT=TestResults/Browser/sudoku-player-christmas.png node tests/holiday-sudoku-smoke.mjs
+          sudoku_status=$?
+          set -e
+          if [ "$renderer_status" -ne 0 ]; then echo "Renderer source smoke failed."; fi
+          if [ "$sudoku_status" -ne 0 ]; then echo "Sudoku FSM_API browser smoke failed."; fi
+          if [ "$renderer_status" -ne 0 ] || [ "$sudoku_status" -ne 0 ]; then exit 1; fi
 
       - name: Upload city rendering proof screenshot
         if: always()
