@@ -50,14 +50,12 @@ public sealed class SudokuWorkshopSkinService
         }
 
         // The frame ornaments are authored primitives too—not a separate image or CSS illustration.
-        primitives.Add(new VisualizerSvgText("skin-title", size / 2, 27, "THE SINGULARITY WORKSHOP", "#e8d4a5", 13, "serif", "bold", "middle"));
-        primitives.Add(new VisualizerSvgText("skin-subtitle", size / 2, 888, "OBSERVATORY  •  LOGIC LABORATORY", "#91c4ad", 10, "serif", "normal", "middle"));
+        primitives.Add(new VisualizerSvgText("skin-title", 250, 27, "THE SINGULARITY WORKSHOP", "#e8d4a5", 13, "serif", "bold"));
+        primitives.Add(new VisualizerSvgText("skin-subtitle", 250, 888, "OBSERVATORY  •  LOGIC LABORATORY", "#91c4ad", 10, "serif", "normal"));
         primitives.Add(new VisualizerSvgCircle("skin-northwest-rivet", 23, 23, 4, "#e8d4a5"));
         primitives.Add(new VisualizerSvgCircle("skin-northeast-rivet", 877, 23, 4, "#e8d4a5"));
         primitives.Add(new VisualizerSvgCircle("skin-southwest-rivet", 23, 877, 4, "#e8d4a5"));
         primitives.Add(new VisualizerSvgCircle("skin-southeast-rivet", 877, 877, 4, "#e8d4a5"));
-        primitives.Add(new VisualizerSvgText("skin-left-sigil", 23, 455, "✦", "#d7b979", 18, "serif", "normal", "middle"));
-        primitives.Add(new VisualizerSvgText("skin-right-sigil", 877, 455, "✦", "#d7b979", 18, "serif", "normal", "middle"));
 
         var svg = new VisualizerSvgDocument(size, size, primitives, "#0b1c1c", "img").ToSvg();
         return $"background-image:url(\"data:image/svg+xml,{Uri.EscapeDataString(svg)}\");background-size:100% 100%;";
