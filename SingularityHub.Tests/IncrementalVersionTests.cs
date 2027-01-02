@@ -686,4 +686,25 @@ public sealed class IncrementalVersionTests
         Assert.Contains("The deploy job was skipped", docs);
     }
 
+
+    [ArchitectureTest(0, 0, 222)] [Fact(DisplayName = "V0.0.222 — Sudoku_Player_Presents_Only_The_Compact_Game_Surface")]
+    public void V0_0_222SudokuPlayerPresentsOnlyTheCompactGameSurface()
+    {
+        var root = Path.GetFullPath(Path.Combine(AppContext.BaseDirectory, "..", "..", "..", ".."));
+        var page = File.ReadAllText(Path.Combine(root, "TheSingularityWorkshop", "Pages", "SudokuPlayer.razor"));
+        var style = File.ReadAllText(Path.Combine(root, "TheSingularityWorkshop", "Pages", "SudokuPlayer.razor.css"));
+
+        Assert.Contains("class=\"player-toolbar\"", page);
+        Assert.Contains("class=\"player-board\"", page);
+        Assert.Contains("class=\"player-keypad\"", page);
+        Assert.Contains("New game", page);
+        Assert.Contains("Clear", page);
+        Assert.Contains("class=\"player-settings\"", page);
+        Assert.Contains("id=\"sudoku-puzzle-seed\"", page);
+        Assert.DoesNotContain("player-hero", page);
+        Assert.DoesNotContain("player-inspector", page);
+        Assert.DoesNotContain("DOMAIN INTEGRITY", page);
+        Assert.Contains("min(76vh,760px)", style.Replace(" ", ""));
+    }
+
 }

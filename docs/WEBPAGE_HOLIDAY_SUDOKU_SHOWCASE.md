@@ -85,3 +85,8 @@ The WebPage artifact must pass:
 Build and artifact validation are not deployment. The WebPage Pages workflow retains its separate manual authorization gate; no deployment is implied by a green build.
 
 When reporting status, always identify the exact WebPage SHA and the exact Experiences source SHA embedded in the artifact. If either workflow is still queued or failing, report that plainly.
+
+
+## Compact player presentation
+
+The live Blazor player is intentionally a game surface rather than an explanatory page. Its compact toolbar keeps the seed, load, new-game, clear, and expandable theme/pencil-mark settings within reach. The 9×9 board receives the available viewport area; symbol entry sits immediately below it. Explanatory hero copy, navigation banners, the separate inspector column, and persistent technical footers are not part of the player surface. Domain rules and state remain in Experiences; WebPage is only the host and presentation adapter.
