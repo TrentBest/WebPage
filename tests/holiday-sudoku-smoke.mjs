@@ -155,9 +155,11 @@ try {
   if (await activeCycleCells.count() === 0) {
     throw new Error(`The expected ${activeCycleClass} symbol group was not projected into the live board.`);
   }
-  await page.locator(".player-settings summary").click();
+  // Capture the actual game surface, not the expanded settings popover. A taller
+  // desktop viewport keeps the complete board and Workshop keypad in the evidence.
+  await page.setViewportSize({ width: 1600, height: 1100 });
   await page.emulateMedia({ reducedMotion: "no-preference" });
-  await page.waitForTimeout(150);
+  await page.waitForTimeout(250);
   await page.screenshot({ path: `${screenshotDir}/sudoku-player-christmas.png`, fullPage: true });
   await page.emulateMedia({ reducedMotion: "reduce" });
 
