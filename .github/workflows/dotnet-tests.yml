@@ -27,6 +27,31 @@ jobs:
           path: ExperiencesSource
           persist-credentials: false
 
+      # The Sudoku board's authored vector skin is compiled from Visualize's typed SVG model.
+      - name: Checkout FSM_API source for Visualize
+        uses: actions/checkout@v5
+        with:
+          repository: TrentBest/FSM_API
+          ref: development
+          path: FSM_API
+          persist-credentials: false
+
+      - name: Checkout MicroBundleDomain source for Visualize
+        uses: actions/checkout@v5
+        with:
+          repository: TrentBest/TheSingularityWorkshop.MicroBundleDomain
+          ref: development
+          path: TheSingularityWorkshop.MicroBundleDomain
+          persist-credentials: false
+
+      - name: Checkout Visualize source for Sudoku Workshop skin
+        uses: actions/checkout@v5
+        with:
+          repository: TrentBest/TheSingularityWorkshop.Visualize
+          ref: development
+          path: TheSingularityWorkshop.Visualize
+          persist-credentials: false
+
       - name: Stage Experiences Observatory for browser verification
         shell: bash
         run: |
@@ -72,8 +97,8 @@ jobs:
       # Experiences development source for the C# LogicPuzzles domain adapter.
       - name: Restore and build WebPage browser host
         run: |
-          dotnet restore TheSingularityWorkshop/TheSingularityWorkshop.csproj -p:WorkshopUseExperiencesSources=true
-          dotnet build TheSingularityWorkshop/TheSingularityWorkshop.csproj --configuration Release --no-restore -p:WorkshopUseExperiencesSources=true
+          dotnet restore TheSingularityWorkshop/TheSingularityWorkshop.csproj -p:WorkshopUseExperiencesSources=true -p:WorkshopUseVisualizeSource=true
+          dotnet build TheSingularityWorkshop/TheSingularityWorkshop.csproj --configuration Release --no-restore -p:WorkshopUseExperiencesSources=true -p:WorkshopUseVisualizeSource=true
 
       # Playwright exercises the static Holiday Sudoku page and the C# Domain Lab route,
       # including non-mutating deduction preview, one-step history/reset, and base-path links.
@@ -84,7 +109,7 @@ jobs:
         shell: bash
         run: |
           set -euo pipefail
-          ASPNETCORE_ENVIRONMENT=Development dotnet run --project TheSingularityWorkshop/TheSingularityWorkshop.csproj --configuration Release -p:WorkshopUseExperiencesSources=true --urls http://127.0.0.1:5260 > /tmp/webpage-host.log 2>&1 &
+          ASPNETCORE_ENVIRONMENT=Development dotnet run --project TheSingularityWorkshop/TheSingularityWorkshop.csproj --configuration Release -p:WorkshopUseExperiencesSources=true -p:WorkshopUseVisualizeSource=true --urls http://127.0.0.1:5260 > /tmp/webpage-host.log 2>&1 &
           host_pid=$!
           cleanup() {
             local status=$?
