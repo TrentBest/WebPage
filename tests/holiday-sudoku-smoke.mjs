@@ -67,9 +67,9 @@ try {
   }
   if (await playerCells.count() !== 81) {
     throw new Error(`Expected 81 domain-backed player cells, found ${await playerCells.count()}.`);
-  }  if (await page.locator("#sudoku-gui-actions #sudoku-load-seed").count() !== 1 ||
-      await page.locator("#sudoku-gui-actions #sudoku-new-game").count() !== 1 ||
-      await page.locator("#sudoku-gui-pulse-toggle").count() !== 1) {
+  }  if (await page.locator('[data-gui-id="sudoku-gui-actions"] [data-gui-id="sudoku-load-seed"]').count() !== 1 ||
+      await page.locator('[data-gui-id="sudoku-gui-actions"] [data-gui-id="sudoku-new-game"]').count() !== 1 ||
+      await page.locator('[data-gui-id="sudoku-gui-pulse-toggle"]').count() !== 1) {
     throw new Error("The Sudoku action and pulse controls were not manifested from the Workshop GUI semantic tree.");
   }
   const workshopSkin = await page.locator("#sudoku-player-board").evaluate(element => getComputedStyle(element).backgroundImage);
