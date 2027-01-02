@@ -74,9 +74,14 @@ try {
       await page.locator("#sudoku-gui-pulse-toggle").count() !== 1) {
     throw new Error("The Sudoku action and pulse controls were not manifested from the Workshop GUI semantic tree.");
   }
-  const workshopSkin = await page.locator("#sudoku-player-board").evaluate(element => getComputedStyle(element).backgroundImage);
-  if (!workshopSkin.includes("data:image/svg+xml")) {
-    throw new Error("The live Sudoku board is not using the Visualize-authored Workshop skin.");
+  const workshopSkin = await page.locator("#sudoku-player-board").evaluate(element => ({
+    inlineStyle: element.getAttribute("style") ?? "",
+    computedBackground: getComputedStyle(element).backgroundImage
+  }));
+  if (!workshopSkin.inlineStyle.includes("data:image/svg+xml;base64,") ||
+      !workshopSkin.computedBackground.includes("data:image/svg+xml;base64,")) {
+    throw new Error("The live Sudoku board is not using the Visualize-authored Workshop skin. " +
+      `Inline style: ${workshopSkin.inlineStyle.slice(0, 180)}; computed background: ${workshopSkin.computedBackground.slice(0, 180)}`);
   }
 
   await page.locator(".player-settings summary").click();
