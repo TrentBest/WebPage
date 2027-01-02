@@ -22,50 +22,51 @@
             <a class="player-brand" href="../" aria-label="Return to Experiences">Sudoku</a>
             <div class="player-toolbar-actions">
                 <label class="player-seed">
-                    <span>Seed</span>
+                    <span>@Text("seed")</span>
                     <input id="sudoku-puzzle-seed" type="number" @bind="_seedInput" @bind:event="oninput" />
                 </label>
                 @_guiActionBar
-                <button type="button" class="player-button" @onclick="ClearSelected" disabled="@(_selectedIndex < 0)">Clear</button>
+                <button type="button" class="player-button" @onclick="ClearSelected" disabled="@(_selectedIndex < 0)">@Text("clear")</button>
                 <details class="player-settings">
-                    <summary>Settings</summary>
+                    <summary>@Text("settings")</summary>
                     <div class="player-settings-panel">
                         <label>
-                            Theme category
+                            @Text("themeCategory")
                             <select value="@_selectedCategoryId" @onchange="ChangeThemeCategory">
                                 @foreach (var category in Player.ThemeCategories)
                                 {
-                                    <option value="@category.Id">@category.Name</option>
+                                    <option value="@category.Id">@CategoryName(category)</option>
                                 }
                             </select>
                         </label>
                         <label>
-                            Symbols / theme
+                            @Text("symbolsTheme")
                             <select value="@_selectedThemeId" @onchange="ChangeTheme">
                                 @foreach (var theme in AvailableThemes)
                                 {
-                                    <option value="@theme.Id">@theme.Name</option>
+                                    <option value="@theme.Id">@ThemeName(theme)</option>
                                 }
                             </select>
                         </label>
-                        <button type="button" class="player-button" @onclick="Reset">Reset puzzle</button>
-                                                <button type="button" class="player-button" @onclick="ToggleNotes" aria-pressed="@_notesMode">Pencil marks: @(_notesMode ? "On" : "Off")</button>
+                        @_guiLocaleControl
+                        <button type="button" class="player-button" @onclick="Reset">@Text("resetPuzzle")</button>
+                                                <button type="button" class="player-button" @onclick="ToggleNotes" aria-pressed="@_notesMode">@Text("pencilMarks"): @(_notesMode ? Text("on") : Text("off"))</button>
                         @_guiPulseControl
                         <label>
-                            Cycle speed
+                            @Text("cycleSpeed")
                             <input type="range" min="6" max="18" step="1" value="@_cycleDurationSeconds" @onchange="ChangeCycleSpeed" />
                             <span>@_cycleDurationSeconds s per full cycle</span>
                         </label>
                         <label class="player-setting-toggle">
                             <input type="checkbox" checked="@_customHighlightEnabled" @onchange="ChangeCustomHighlightEnabled" />
-                            Use custom highlight color
+                            @Text("customHighlightEnabled")
                         </label>
                         <label>
-                            Custom highlight
+                            @Text("customHighlight")
                             <input type="color" value="@_highlightColor" @onchange="ChangeHighlightColor" disabled="@(!_customHighlightEnabled)" />
                         </label>
                         <label>
-                            Cell selection color
+                            @Text("selectionColor")
                             <input type="color" value="@_selectionColor" @onchange="ChangeSelectionColor" />
                         </label>
                         <div class="player-cycle-preview">
@@ -79,7 +80,7 @@
         <section class="player-game" aria-label="Sudoku game">
             <div class="player-board-meta">
                 <span>@_state.FilledCount / 81</span>
-                <span>@(_state.IsComplete ? "Complete" : $"{_state.RemainingCount} remaining")</span>
+                <span>@(_state.IsComplete ? Text("complete") : string.Format(Text("remaining"), _state.RemainingCount))</span>
             </div>
             <div id="sudoku-player-board" class="player-board" role="grid" aria-label="Nine by nine Sudoku board" style="@BoardStyle">
                 @for (var row = 0; row < 9; row++)
@@ -121,7 +122,7 @@
                 }
             </div>
 
-            <div id="sudoku-player-candidates" class="player-keypad" aria-label="Enter a symbol">
+            <div id="sudoku-player-candidates" class="player-keypad" aria-label="@Text("enterSymbol")">
                 @for (var symbol = 1; symbol <= 9; symbol++)
                 {
                     var selectedSymbol = symbol;
@@ -147,9 +148,11 @@
     private int _currentSeed;
     private string _selectedCategoryId = string.Empty;
     private string _selectedThemeId = string.Empty;
+    private string _selectedLocaleId = "en";
     private string _status = "Ready.";
     private RenderFragment? _guiActionBar;
     private RenderFragment? _guiPulseControl;
+    private RenderFragment? _guiLocaleControl;
 #if WORKSHOP_USE_SUDOKU_FSM_API
     private readonly HashSet<int> _activeCycleCells = [];
     private CancellationTokenSource? _cycleCancellation;
@@ -179,11 +182,11 @@
         var actions = GuiBuilder.Create("Panel", "sudoku-gui-actions")
             .Property("class", "sudoku-gui-actions")
             .Child(GuiBuilder.Create("Button", "sudoku-load-seed")
-                .Text("Load")
+                .Text(Text("load"))
                 .Property("class", "player-button")
                 .WithOnClick("sudoku.load-seed"))
             .Child(GuiBuilder.Create("Button", "sudoku-new-game")
-                .Text("New game")
+                .Text(Text("newGame"))
                 .Property("class", "player-button primary")
                 .WithOnClick("sudoku.new-game"))
             .Build();
@@ -197,19 +200,66 @@
 
         var pulse = GuiBuilder.Create("Panel", "sudoku-gui-pulse-control")
             .Property("class", "sudoku-gui-pulse-control")
-            .Child(GuiBuilder.Create("Text", "sudoku-gui-pulse-label").Text("Symbol border pulse"))
+            .Child(GuiBuilder.Create("Text", "sudoku-gui-pulse-label").Text(Text("symbolPulse")))
             .Child(GuiBuilder.Create("Toggle", "sudoku-gui-pulse-toggle")
                 .WithControl(new ToggleDefinition(_highlightEnabled, "sudoku.pulse.changed"))
                 .Property("class", "player-gui-toggle"))
             .Build();
         _guiPulseControl = BlazorGuiRenderer.RenderWithValueDispatcher(pulse, this, DispatchGuiValue);
+
+        var localeOptions = Player.Locales
+            .Select(locale => new GuiSelectOption(locale.Id, locale.NativeName))
+            .ToArray();
+        _guiLocaleControl = localeOptions.Length == 0
+            ? null
+            : BlazorGuiRenderer.RenderWithValueDispatcher(
+                GuiBuilder.Create("Select", "sudoku-gui-locale-select")
+                    .Text(Text("language"))
+                    .WithControl(new SelectDefinition(localeOptions, _selectedLocaleId, "sudoku.locale.changed"))
+                    .Property("class", "player-gui-select")
+                    .Build(),
+                this,
+                DispatchGuiValue);
     }
 
     private void DispatchGuiValue(string commandId, string? value)
     {
+        if (commandId == "sudoku.locale.changed" && value is not null &&
+            Player.Locales.Any(locale => locale.Id == value))
+        {
+            _selectedLocaleId = value;
+            BuildGuiFragments();
+            StateHasChanged();
+            return;
+        }
+
         if (commandId != "sudoku.pulse.changed" || !bool.TryParse(value, out var enabled)) return;
         _highlightEnabled = enabled;
         BuildGuiFragments();
+        StateHasChanged();
+    }
+
+    private string Text(string key) => Player.Translate(_selectedLocaleId, key);
+
+    private string CategoryName(SudokuThemeCategoryOption category) =>
+        category.Id == "number-systems" ? Text("numberSystem") : category.Name;
+
+    private string ThemeName(SudokuThemeOption theme)
+    {
+        var key = theme.Id switch
+        {
+            "numeric" => "themeNumeric",
+            "roman-numerals" => "themeRoman",
+            "arabic-indic" => "themeArabicIndic",
+            "devanagari" => "themeDevanagari",
+            "thai" => "themeThai",
+            "chinese" => "themeChinese",
+            "japanese-formal" => "themeJapanese",
+            "hebrew" => "themeHebrew",
+            "greek" => "themeGreek",
+            _ => null
+        };
+        return key is null ? theme.Name : Text(key);
     }
 
     private IEnumerable<SudokuThemeOption> AvailableThemes
