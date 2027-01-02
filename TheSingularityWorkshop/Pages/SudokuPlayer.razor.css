@@ -54,3 +54,7 @@
 .player-cell.fsm-symbol-active>span{position:relative;z-index:1}
 @keyframes sudoku-fsm-active-pulse{0%,100%{opacity:.42}50%{opacity:1}}
 @media(prefers-reduced-motion:reduce){.player-cell.fsm-symbol-active::after{animation:none;opacity:.65}}
+.sudoku-gui-actions{display:flex;align-items:center;gap:.45rem}
+.sudoku-gui-pulse-control{display:flex;align-items:center;justify-content:space-between;gap:.6rem;color:#8de5ff;font-size:.6rem;font-weight:800;letter-spacing:.07em;text-transform:uppercase}
+.sudoku-gui-pulse-control .player-gui-toggle{width:1.1rem;height:1.1rem;accent-color:#64dff2}
+@media(max-width:600px){.sudoku-gui-actions{flex-wrap:wrap}}
