@@ -35,3 +35,16 @@
 @media(max-width:600px){.sudoku-player-page{padding:.45rem}.player-toolbar{align-items:flex-start}.player-toolbar-actions{justify-content:flex-start}.player-settings-panel{position:fixed;top:4rem;right:.5rem;left:.5rem;width:auto;grid-template-columns:1fr 1fr}.player-board-meta,.player-board,.player-keypad,.player-progress{width:min(100%,calc(100vw - .9rem))}.player-cell{font-size:clamp(.7rem,4.5vw,1.3rem)}}
 @media(max-height:700px) and (min-width:601px){.player-board{width:min(100%,68vh,650px)}.player-board-meta,.player-keypad,.player-progress{width:min(100%,68vh,650px)}}
 @media(prefers-reduced-motion:reduce){.player-progress span{transition:none}}
+
+.player-setting-toggle{display:flex!important;grid-template-columns:auto 1fr!important;align-items:center;gap:.5rem!important}
+.player-settings-panel input[type=range]{width:100%;accent-color:#64dff2}
+.player-settings-panel input[type=color]{width:100%;height:2rem;padding:2px;border:1px solid rgba(0,234,255,.35);border-radius:.3rem;background:#020711}
+.player-settings-panel input:disabled{opacity:.35}
+.player-cycle-preview{grid-column:1/-1;display:flex;justify-content:center;max-height:10rem;overflow:hidden;border-top:1px solid rgba(0,234,255,.14);padding-top:.5rem}
+.player-cycle-preview img{display:block;width:min(100%,20rem);height:auto;object-fit:contain}
+.player-cell.symbol-cycle{position:relative;isolation:isolate}
+.player-cell.symbol-cycle::after{content:"";position:absolute;inset:1px;z-index:0;pointer-events:none;border:2px solid var(--symbol-color);border-radius:2px;opacity:0;box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--symbol-color) 38%,transparent),0 0 10px color-mix(in srgb,var(--symbol-color) 42%,transparent);animation-name:sudoku-symbol-border-pulse;animation-duration:var(--cycle-duration);animation-delay:var(--cycle-delay);animation-timing-function:linear;animation-iteration-count:infinite}
+.player-cell.symbol-cycle>span{position:relative;z-index:1}
+.player-cell.selected{box-shadow:inset 0 0 0 2px var(--selection-color),0 0 18px color-mix(in srgb,var(--selection-color) 35%,transparent)}
+@keyframes sudoku-symbol-border-pulse{0%,5.5%{opacity:.88}7%,100%{opacity:0}}
+@media(prefers-reduced-motion:reduce){.player-cell.symbol-cycle::after{animation:none;opacity:.22}.player-cell.selected{box-shadow:inset 0 0 0 2px var(--selection-color)}}

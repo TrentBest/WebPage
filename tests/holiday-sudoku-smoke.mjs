@@ -1,7 +1,10 @@
 import { chromium } from "playwright";
+import { mkdir } from "node:fs/promises";
 
 const baseUrl = process.env.WORKSHOP_BASE_URL ?? "http://127.0.0.1:5260";
 const root = baseUrl.endsWith("/") ? baseUrl : `${baseUrl}/`;
+const screenshotDir = process.env.WORKSHOP_SCREENSHOT_DIR ?? "TestResults/Browser";
+await mkdir(screenshotDir, { recursive: true });
 const browser = await chromium.launch({ headless: true });
 
 try {
@@ -62,8 +65,9 @@ try {
     throw new Error(`Expected 81 domain-backed player cells, found ${await playerCells.count()}.`);
   }
 
-  const themeCategory = page.locator(".player-theme-controls select").nth(0);
-  const themeChoice = page.locator(".player-theme-controls select").nth(1);
+  await page.locator(".player-settings summary").click();
+  const themeCategory = page.locator(".player-settings-panel select").nth(0);
+  const themeChoice = page.locator(".player-settings-panel select").nth(1);
   await themeCategory.selectOption("rail");
   await themeChoice.selectOption("steam-trains");
   const steamSymbol = await page.locator("#sudoku-player-board .player-cell[data-value='1']").first().innerText();
@@ -77,23 +81,44 @@ try {
     throw new Error("The C# player did not project the canonical Christmas symbol theme.");
   }
 
+
+  const cyclePreview = page.locator("#sudoku-symbol-cycle-preview");
+  await cyclePreview.waitFor({ state: "visible" });
+  const cyclePreviewUrl = new URL(await cyclePreview.getAttribute("src"), root);
+  const cyclePreviewResponse = await page.request.get(cyclePreviewUrl.toString());
+  if (!cyclePreviewResponse.ok() || !(await cyclePreviewResponse.text()).includes("symbol-cycle")) {
+    throw new Error("The current nine-symbol SVG preview is missing or stale.");
+  }
+  const pulseToggle = page.locator(".player-settings-panel input[type='checkbox']").first();
+  if (!(await pulseToggle.isChecked())) throw new Error("Symbol border pulse must default to enabled.");
+  await pulseToggle.uncheck();
+  if (await page.locator("#sudoku-player-board .player-cell.symbol-cycle").count() !== 0) {
+    throw new Error("Turning off symbol border pulse did not remove cycle effects.");
+  }
+  await pulseToggle.check();
+  await page.locator(".player-settings-panel input[type='range']").fill("12");
+  await page.locator(".player-settings-panel input[type='color']").last().fill("#ffcf5c");
+  await page.locator(".player-settings summary").click();
+  await page.screenshot({ path: `${screenshotDir}/sudoku-player-christmas.png`, fullPage: true });
+
   const playerFilled = async () =>
-    Number.parseInt(await page.locator("#sudoku-player-progress").innerText(), 10);
+    Number.parseInt((await page.locator(".player-board-meta span").first().innerText()).split("/")[0], 10);
+  await page.locator(".player-settings summary").click();
   const initialPlayerFilled = await playerFilled();
-  const legalCandidate = page.locator("#sudoku-player-candidates button").first();
+  const legalCandidate = page.locator("#sudoku-player-candidates button:not([disabled])").first();
   await legalCandidate.waitFor();
   await legalCandidate.click();
   if (await playerFilled() !== initialPlayerFilled + 1) {
     throw new Error("A legal candidate did not update the authoritative C# player board.");
   }
-  await page.locator(".player-actions button").filter({ hasText: "Reset puzzle" }).click();
+  await page.locator(".player-settings-panel button").filter({ hasText: "Reset puzzle" }).click();
   if (await playerFilled() !== initialPlayerFilled) {
     throw new Error("Reset did not restore the domain-backed player board.");
   }
-  await page.locator(".player-actions button").filter({ hasText: "Pencil marks: OFF" }).click();
+  await page.locator(".player-settings-panel button").filter({ hasText: "Pencil marks: OFF" }).click();
   await page.locator("#sudoku-player-board .player-cell:not(.given)[data-value='0']").first().click();
   await page.locator(".player-keypad .player-key").first().click();
-  if ((await page.locator("#sudoku-player-notes").innerText()).trim() === "No notes") {
+  if (await page.locator("#sudoku-player-board .player-pencil-marks").count() === 0) {
     throw new Error("A player pencil mark was not projected from the Experiences domain.");
   }
   await page.locator(".player-actions button").filter({ hasText: "Reset puzzle" }).click();

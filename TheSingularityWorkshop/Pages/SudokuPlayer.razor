@@ -46,7 +46,31 @@
                             </select>
                         </label>
                         <button type="button" class="player-button" @onclick="Reset">Reset puzzle</button>
-                        <button type="button" class="player-button" @onclick="ToggleNotes" aria-pressed="@_notesMode">Pencil marks: @(_notesMode ? "On" : "Off")</button>
+                                                <button type="button" class="player-button" @onclick="ToggleNotes" aria-pressed="@_notesMode">Pencil marks: @(_notesMode ? "On" : "Off")</button>
+                        <label class="player-setting-toggle">
+                            <input type="checkbox" checked="@_highlightEnabled" @onchange="ChangeHighlightEnabled" />
+                            Symbol border pulse
+                        </label>
+                        <label>
+                            Cycle speed
+                            <input type="range" min="6" max="18" step="1" value="@_cycleDurationSeconds" @onchange="ChangeCycleSpeed" />
+                            <span>@_cycleDurationSeconds s per full cycle</span>
+                        </label>
+                        <label class="player-setting-toggle">
+                            <input type="checkbox" checked="@_customHighlightEnabled" @onchange="ChangeCustomHighlightEnabled" />
+                            Use custom highlight color
+                        </label>
+                        <label>
+                            Custom highlight
+                            <input type="color" value="@_highlightColor" @onchange="ChangeHighlightColor" disabled="@(!_customHighlightEnabled)" />
+                        </label>
+                        <label>
+                            Cell selection color
+                            <input type="color" value="@_selectionColor" @onchange="ChangeSelectionColor" />
+                        </label>
+                        <div class="player-cycle-preview">
+                            <img id="sudoku-symbol-cycle-preview" src="Images/SudokuSymbolCycle.svg" alt="Nine symbol groups cycling through their matching cell-border colors" />
+                        </div>
                     </div>
                 </details>
             </div>
@@ -57,7 +81,7 @@
                 <span>@_state.FilledCount / 81</span>
                 <span>@(_state.IsComplete ? "Complete" : $"{_state.RemainingCount} remaining")</span>
             </div>
-            <div id="sudoku-player-board" class="player-board" role="grid" aria-label="Nine by nine Sudoku board">
+            <div id="sudoku-player-board" class="player-board" role="grid" aria-label="Nine by nine Sudoku board" style="@BoardStyle">
                 @for (var row = 0; row < 9; row++)
                 {
                     @for (var column = 0; column < 9; column++)
@@ -70,8 +94,10 @@
                         var isConflict = _state.ConflictCells.Contains(index);
                         var marks = _state.PencilMarks[index];
                         <button type="button"
-                                class="@CellClass(row, column, isGiven, isConflict)"
+                                class="@CellClass(row, column, value, isGiven, isConflict)"
+                                style="@CellStyle(value)"
                                 role="gridcell"
+                                data-symbol="@value"
                                 data-row="@row"
                                 data-column="@column"
                                 data-value="@value"
@@ -95,7 +121,7 @@
                 }
             </div>
 
-            <div class="player-keypad" aria-label="Enter a symbol">
+            <div id="sudoku-player-candidates" class="player-keypad" aria-label="Enter a symbol">
                 @for (var symbol = 1; symbol <= 9; symbol++)
                 {
                     var selectedSymbol = symbol;
@@ -112,6 +138,11 @@
     private SudokuPlayerExperienceSnapshot _state = SudokuPlayerExperienceSnapshot.Unavailable;
     private int _selectedIndex = -1;
     private bool _notesMode;
+    private bool _highlightEnabled = true;
+    private bool _customHighlightEnabled;
+    private int _cycleDurationSeconds = 9;
+    private string _highlightColor = "#ffffff";
+    private string _selectionColor = "#00eaff";
     private int _seedInput = 20261214;
     private int _currentSeed;
     private string _selectedCategoryId = string.Empty;
@@ -160,6 +191,49 @@
         var requested = args.Value?.ToString() ?? string.Empty;
         if (Player.Themes.ContainsKey(requested))
             _selectedThemeId = requested;
+    }
+
+
+    private static readonly string[] SymbolHighlightColors =
+    [
+        "#ff6b6b", "#ff9f43", "#ffd166", "#70d6a6", "#45d6d0",
+        "#64a5ff", "#9b8cff", "#ed82c5", "#d8e4ef"
+    ];
+
+    private string BoardStyle => $"--selection-color:{_selectionColor};--cycle-duration:{_cycleDurationSeconds}s;";
+
+    private string CellStyle(int symbol)
+    {
+        if (symbol is < 1 or > 9) return string.Empty;
+        var color = _customHighlightEnabled ? _highlightColor : SymbolHighlightColors[symbol - 1];
+        var delay = (symbol - 1) * _cycleDurationSeconds / 9d;
+        return $"--symbol-color:{color};--cycle-delay:-{delay:0.###}s;";
+    }
+
+    private void ChangeHighlightEnabled(ChangeEventArgs args) =>
+        _highlightEnabled = args.Value is bool enabled && enabled;
+
+    private void ChangeCustomHighlightEnabled(ChangeEventArgs args) =>
+        _customHighlightEnabled = args.Value is bool enabled && enabled;
+
+    private void ChangeCycleSpeed(ChangeEventArgs args)
+    {
+        if (int.TryParse(args.Value?.ToString(), out var seconds))
+            _cycleDurationSeconds = Math.Clamp(seconds, 6, 18);
+    }
+
+    private void ChangeHighlightColor(ChangeEventArgs args)
+    {
+        var color = args.Value?.ToString();
+        if (color is { Length: 7 } && color[0] == '#')
+            _highlightColor = color;
+    }
+
+    private void ChangeSelectionColor(ChangeEventArgs args)
+    {
+        var color = args.Value?.ToString();
+        if (color is { Length: 7 } && color[0] == '#')
+            _selectionColor = color;
     }
 
     private void SelectCell(int row, int column)
@@ -266,6 +340,7 @@
         if (isGiven) classes.Add("given");
         if (index == _selectedIndex) classes.Add("selected");
         if (isConflict) classes.Add("conflict");
+        if (_highlightEnabled && value is >= 1 and <= 9) classes.Add("symbol-cycle");
         if (column is 2 or 5) classes.Add("box-right");
         if (row is 2 or 5) classes.Add("box-bottom");
         return string.Join(" ", classes);

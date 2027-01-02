@@ -90,3 +90,12 @@ When reporting status, always identify the exact WebPage SHA and the exact Exper
 ## Compact player presentation
 
 The live Blazor player is intentionally a game surface rather than an explanatory page. Its compact toolbar keeps the seed, load, new-game, clear, and expandable theme/pencil-mark settings within reach. The 9×9 board receives the available viewport area; symbol entry sits immediately below it. Explanatory hero copy, navigation banners, the separate inspector column, and persistent technical footers are not part of the player surface. Domain rules and state remain in Experiences; WebPage is only the host and presentation adapter.
+
+
+## Nine-symbol border cycle and current visual proof
+
+The compact player cycles a soft, color-coded border pulse across all nine symbol groups. Cells containing the same symbol pulse together; the nine groups advance in order over one complete cycle. The cycle can be disabled, its duration adjusted, and its tint overridden. The selected-cell border has an independent color control. Reduced-motion preferences suppress the moving pulse and retain only a quiet static cue.
+
+The settings panel includes the current wwwroot/Images/SudokuSymbolCycle.svg reference. It is an animated nine-by-nine illustration of the same nine-group color sequence, not a substitute for the live board. The Playwright smoke test fetches the SVG from the running host, verifies the pulse controls, and captures the actual Christmas-themed player to the browser-test artifact directory. That screenshot is generated from the built host on each test run rather than maintained as a stale hand-edited image.
+
+The Pages workflow now builds and verifies on pushes but only deploys after a manual workflow_dispatch with deploy=true. A successful push build is not publication authorization.

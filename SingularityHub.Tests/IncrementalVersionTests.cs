@@ -707,4 +707,27 @@ public sealed class IncrementalVersionTests
         Assert.Contains("min(76vh,760px)", style.Replace(" ", ""));
     }
 
+
+    [ArchitectureTest(0, 0, 223)] [Fact(DisplayName = "V0.0.223 — Sudoku_Symbol_Highlights_Cycle_Through_The_Nine_Groups_And_Are_Previewed")]
+    public void V0_0_223SudokuSymbolHighlightsCycleThroughNineGroupsAndArePreviewed()
+    {
+        var root = Path.GetFullPath(Path.Combine(AppContext.BaseDirectory, "..", "..", "..", ".."));
+        var page = File.ReadAllText(Path.Combine(root, "TheSingularityWorkshop", "Pages", "SudokuPlayer.razor"));
+        var style = File.ReadAllText(Path.Combine(root, "TheSingularityWorkshop", "Pages", "SudokuPlayer.razor.css"));
+        var svg = File.ReadAllText(Path.Combine(root, "TheSingularityWorkshop", "wwwroot", "Images", "SudokuSymbolCycle.svg"));
+        var workflow = File.ReadAllText(Path.Combine(root, ".github", "workflows", "pages.yml"));
+
+        Assert.Contains("SudokuSemanticGroupFsm", File.ReadAllText(Path.Combine(root, "ExperiencesSource", "src", "LogicPuzzles.FsmApi", "SudokuSemanticGroupFsm.cs")));
+        Assert.Contains("SymbolHighlightColors", page);
+        Assert.Contains("Symbol border pulse", page);
+        Assert.Contains("ChangeCycleSpeed", page);
+        Assert.Contains("ChangeSelectionColor", page);
+        Assert.Contains("sudoku-symbol-border-pulse", style);
+        Assert.Contains("sudoku-symbol-cycle", svg);
+        Assert.Contains("data-symbol", page);
+        Assert.Contains("github.event_name == 'workflow_dispatch' && inputs.deploy == true", workflow);
+        Assert.DoesNotContain("github.event_name == 'push' ||", workflow);
+    }
+
+
 }
