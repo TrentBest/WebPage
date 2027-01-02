@@ -285,7 +285,7 @@ jobs:
         if: ${{ success() || steps.browser_smoke.outcome == 'failure' }}
         timeout-minutes: 6
         run: |
-          dotnet test SingularityHub.Tests/SingularityHub.Tests.csproj --configuration Release --no-build -p:WorkshopUseRepositorySources=true -p:WorkshopUseFsmApiRepositorySource=true -p:WorkshopUseExperiencesSources=true -p:WorkshopUseSudokuFsmApi=true -p:WorkshopSourceRoot=$GITHUB_WORKSPACE/ --blame-hang --blame-hang-timeout 2m --blame-hang-dump-type mini --collect:"XPlat Code Coverage" --results-directory ./TestResults/SingularityHub --logger "trx;LogFileName=SingularityHub.Tests.trx"
+          dotnet test SingularityHub.Tests/SingularityHub.Tests.csproj --configuration Release --no-restore -p:WorkshopUseRepositorySources=true -p:WorkshopUseFsmApiRepositorySource=true -p:WorkshopUseExperiencesSources=true -p:WorkshopUseSudokuFsmApi=true -p:WorkshopSourceRoot=$GITHUB_WORKSPACE/ --blame-hang --blame-hang-timeout 2m --blame-hang-dump-type mini --collect:"XPlat Code Coverage" --results-directory ./TestResults/SingularityHub --logger "trx;LogFileName=SingularityHub.Tests.trx"
 
       - name: Test LivingGui Experience with TRX and coverage
         if: ${{ success() || steps.browser_smoke.outcome == 'failure' }}
