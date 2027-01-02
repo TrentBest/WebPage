@@ -64,10 +64,30 @@ try {
   if (await playerCells.count() !== 81) {
     throw new Error(`Expected 81 domain-backed player cells, found ${await playerCells.count()}.`);
   }
+  const workshopSkin = await page.locator("#sudoku-player-board").evaluate(element => getComputedStyle(element).backgroundImage);
+  if (!workshopSkin.includes("data:image/svg+xml")) {
+    throw new Error("The live Sudoku board is not using the Visualize-authored Workshop skin.");
+  }
 
   await page.locator(".player-settings summary").click();
   const themeCategory = page.locator(".player-settings-panel select").nth(0);
   const themeChoice = page.locator(".player-settings-panel select").nth(1);
+  await themeCategory.selectOption("number-systems");
+  await themeChoice.selectOption("numeric");
+  const numericSymbol = await page.locator("#sudoku-player-board .player-cell[data-value='1']").first().innerText();
+  if (numericSymbol.trim() !== "1") {
+    throw new Error("The C# player did not project standard numeric digits from the canonical Experiences catalogue.");
+  }
+  await themeChoice.selectOption("roman-numerals");
+  const romanSymbol = await page.locator("#sudoku-player-board .player-cell[data-value='1']").first().innerText();
+  if (romanSymbol.trim() !== "I") {
+    throw new Error("The C# player did not project Roman numerals from the canonical Experiences catalogue.");
+  }
+  await themeChoice.selectOption("arabic-indic");
+  const arabicIndicSymbol = await page.locator("#sudoku-player-board .player-cell[data-value='1']").first().innerText();
+  if (arabicIndicSymbol.trim() !== "١") {
+    throw new Error("The C# player did not project Arabic-Indic numerals from the canonical Experiences catalogue.");
+  }
   await themeCategory.selectOption("rail");
   await themeChoice.selectOption("steam-trains");
   const steamSymbol = await page.locator("#sudoku-player-board .player-cell[data-value='1']").first().innerText();
