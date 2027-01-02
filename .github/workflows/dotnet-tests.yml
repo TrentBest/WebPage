@@ -168,8 +168,8 @@ jobs:
       - name: Restore
         run: |
           dotnet restore SingularityHub.Tests/SingularityHub.Tests.csproj -p:WorkshopUseRepositorySources=true -p:WorkshopUseGuiSource=true -p:WorkshopUseFsmApiRepositorySource=true -p:WorkshopUseExperiencesSources=true -p:WorkshopUseSudokuFsmApi=true -p:WorkshopSourceRoot=$GITHUB_WORKSPACE/
-          dotnet restore Experiences/LivingGuiExperience.Tests/LivingGuiExperience.Tests.csproj -p:WorkshopUseGuiSource=true
-          dotnet restore Experiences/PongExperience.Tests/PongExperience.Tests.csproj -p:WorkshopUseGuiSource=true
+          dotnet restore Experiences/LivingGuiExperience.Tests/LivingGuiExperience.Tests.csproj -p:WorkshopUseGuiSource=true -p:WorkshopSourceRoot=$GITHUB_WORKSPACE/
+          dotnet restore Experiences/PongExperience.Tests/PongExperience.Tests.csproj -p:WorkshopUseGuiSource=true -p:WorkshopSourceRoot=$GITHUB_WORKSPACE/
 
       # Compile the browser host against the pinned public FSM_COS package and the exact
       # Experiences development source for the C# LogicPuzzles domain adapter.
@@ -278,8 +278,8 @@ jobs:
         if: ${{ success() || steps.browser_smoke.outcome == 'failure' }}
         run: |
           dotnet build SingularityHub.Tests/SingularityHub.Tests.csproj --configuration Release --no-restore -p:WorkshopUseRepositorySources=true -p:WorkshopUseGuiSource=true -p:WorkshopUseFsmApiRepositorySource=true -p:WorkshopUseExperiencesSources=true -p:WorkshopUseSudokuFsmApi=true -p:WorkshopSourceRoot=$GITHUB_WORKSPACE/
-          dotnet build Experiences/LivingGuiExperience.Tests/LivingGuiExperience.Tests.csproj --configuration Release --no-restore -p:WorkshopUseGuiSource=true
-          dotnet build Experiences/PongExperience.Tests/PongExperience.Tests.csproj --configuration Release --no-restore -p:WorkshopUseGuiSource=true
+          dotnet build Experiences/LivingGuiExperience.Tests/LivingGuiExperience.Tests.csproj --configuration Release --no-restore -p:WorkshopUseGuiSource=true -p:WorkshopSourceRoot=$GITHUB_WORKSPACE/
+          dotnet build Experiences/PongExperience.Tests/PongExperience.Tests.csproj --configuration Release --no-restore -p:WorkshopUseGuiSource=true -p:WorkshopSourceRoot=$GITHUB_WORKSPACE/
 
       - name: Test SingularityHub with TRX, coverage, and hang diagnostics
         if: ${{ success() || steps.browser_smoke.outcome == 'failure' }}
@@ -291,13 +291,13 @@ jobs:
         if: ${{ success() || steps.browser_smoke.outcome == 'failure' }}
         timeout-minutes: 5
         run: |
-          dotnet test Experiences/LivingGuiExperience.Tests/LivingGuiExperience.Tests.csproj --configuration Release --no-build -p:WorkshopUseGuiSource=true --collect:"XPlat Code Coverage" --results-directory ./TestResults/LivingGui --logger "trx;LogFileName=LivingGuiExperience.Tests.trx"
+          dotnet test Experiences/LivingGuiExperience.Tests/LivingGuiExperience.Tests.csproj --configuration Release --no-build -p:WorkshopUseGuiSource=true -p:WorkshopSourceRoot=$GITHUB_WORKSPACE/ --collect:"XPlat Code Coverage" --results-directory ./TestResults/LivingGui --logger "trx;LogFileName=LivingGuiExperience.Tests.trx"
 
       - name: Test Pong Experience with TRX and coverage
         if: ${{ success() || steps.browser_smoke.outcome == 'failure' }}
         timeout-minutes: 5
         run: |
-          dotnet test Experiences/PongExperience.Tests/PongExperience.Tests.csproj --configuration Release --no-build -p:WorkshopUseGuiSource=true --collect:"XPlat Code Coverage" --results-directory ./TestResults/Pong --logger "trx;LogFileName=PongExperience.Tests.trx"
+          dotnet test Experiences/PongExperience.Tests/PongExperience.Tests.csproj --configuration Release --no-build -p:WorkshopUseGuiSource=true -p:WorkshopSourceRoot=$GITHUB_WORKSPACE/ --collect:"XPlat Code Coverage" --results-directory ./TestResults/Pong --logger "trx;LogFileName=PongExperience.Tests.trx"
 
       - name: Upload test results and coverage
         if: always()
