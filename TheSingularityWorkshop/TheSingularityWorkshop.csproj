@@ -40,7 +40,7 @@
     <PackageReference Include="TheSingularityWorkshop.MicroBundleDomain" Version="1.0.1" Condition="'$(WorkshopUseRepositorySources)' != 'true'" />
     <PackageReference Include="TheSingularityWorkshop.FSM_COS" Version="0.1.0-alpha.6" Condition="'$(WorkshopUseRepositorySources)' != 'true'" />
     <PackageReference Include="TheSingularityWorkshop.FSM_Serialization" Version="1.0.0" Condition="'$(WorkshopUseRepositorySources)' != 'true'" />
-    <PackageReference Include="TheSingularityWorkshop.GUI.Blazor" Version="0.1.0-alpha.8" Condition="'$(WorkshopUseRepositorySources)' != 'true' and '$(WorkshopUseGuiSource)' != 'true'" />
+    <PackageReference Include="TheSingularityWorkshop.GUI.Blazor" Version="0.1.0-alpha.8" Condition="'$(WorkshopUseRepositorySources)' != 'true'" />
     <PackageReference Include="TheSingularityWorkshop.ProtocolAi" Version="0.1.0-alpha.2" Condition="'$(WorkshopUseRepositorySources)' != 'true'" />
     <PackageReference Include="TheSingularityWorkshop.GrammarAi" Version="0.1.0-alpha.2" Condition="'$(WorkshopUseRepositorySources)' != 'true'" />
 
@@ -62,8 +62,10 @@
     <ProjectReference Include="$(MSBuildThisFileDirectory)..\ExperiencesSource\src\LogicPuzzles.FsmApi\TheSingularityWorkshop.Experiences.LogicPuzzles.FsmApi.csproj"
                       Condition="'$(WorkshopUseSudokuFsmApi)' == 'true'"
                       AdditionalProperties="WorkshopUseFsmApiRepositorySource=true;WorkshopSourceRoot=$(WorkshopSourceRoot)" />
+    <ProjectReference Include="$(WorkshopSourceRoot)FSM_API\FSM_API\FSM_API.csproj"
+                      Condition="'$(WorkshopUseSudokuFsmApi)' == 'true'"
+                      AdditionalProperties="WorkshopUseFsmApiRepositorySource=true;WorkshopSourceRoot=$(WorkshopSourceRoot)" />
     <ProjectReference Include="$(WorkshopSourceRoot)TheSingularityWorkshop.Visualize\TheSingularityWorkshop.Visualize.csproj" Condition="'$(WorkshopUseVisualizeSource)' == 'true'" AdditionalProperties="WorkshopUseRepositorySources=true;WorkshopSourceRoot=$(WorkshopSourceRoot)" />
-    <ProjectReference Include="$(WorkshopSourceRoot)TheSingularityWorkshop.GUI\src\Blazor\TheSingularityWorkshop.GUI.Blazor.csproj" Condition="'$(WorkshopUseGuiSource)' == 'true'" />
     <ProjectReference Include="..\SingularityHub\SingularityHub.csproj" />
   </ItemGroup>
 
