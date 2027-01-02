@@ -98,6 +98,18 @@ try {
   if (arabicIndicSymbol.trim() !== "١") {
     throw new Error("The C# player did not project Arabic-Indic numerals from the canonical Experiences catalogue.");
   }
+  const localeChoice = page.locator("#sudoku-gui-locale-select");
+  await localeChoice.selectOption("es");
+  const localizedLoad = await page.locator("#sudoku-gui-actions #sudoku-load-seed").innerText();
+  const localizedPulse = await page.locator("#sudoku-gui-pulse-label").innerText();
+  const languageIndependentSymbol = await page.locator("#sudoku-player-board .player-cell[data-value='1']").first().innerText();
+  if (localizedLoad.trim() !== "Cargar" || localizedPulse.trim() !== "Pulso del borde del símbolo" || languageIndependentSymbol.trim() !== "١") {
+    throw new Error("Spanish localization changed the numeral alphabet or failed to translate GUI-owned controls.");
+  }
+  await localeChoice.selectOption("en");
+  if ((await page.locator("#sudoku-gui-actions #sudoku-load-seed").innerText()).trim() !== "Load") {
+    throw new Error("Switching the Sudoku interface language back to English did not restore its labels.");
+  }
   await themeCategory.selectOption("rail");
   await themeChoice.selectOption("steam-trains");
   const steamSymbol = await page.locator("#sudoku-player-board .player-cell[data-value='1']").first().innerText();
