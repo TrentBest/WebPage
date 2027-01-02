@@ -60,7 +60,11 @@ try {
   }
 
   const playerCells = page.locator("#sudoku-player-board .player-cell");
-  await playerCells.first().waitFor();
+  try {
+    await playerCells.first().waitFor({ state: "visible", timeout: 10000 });
+  } catch (error) {
+    throw new Error(`Sudoku player did not render its 81-cell board. Body: ${(await page.locator("body").innerText()).slice(0, 1600)}. Browser errors: ${pageErrors.join("; ")}. Original: ${error.message}`);
+  }
   if (await playerCells.count() !== 81) {
     throw new Error(`Expected 81 domain-backed player cells, found ${await playerCells.count()}.`);
   }  if (await page.locator("#sudoku-gui-actions #sudoku-load-seed").count() !== 1 ||
