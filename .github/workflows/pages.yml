@@ -160,6 +160,38 @@ jobs:
           source_sha="$(bash scripts/stage-experiences-site.sh)"
           echo "sha=$source_sha" >> "$GITHUB_OUTPUT"
 
+      - name: Verify every Workshop sibling checkout resolves from development
+        working-directory: WebPage
+        shell: bash
+        run: |
+          set -euo pipefail
+          repositories=(
+            ../FSM_API
+            ../TheSingularityWorkshop.SingularityLaboratories
+            ../TheSingularityWorkshop.MicroBundleDomain
+            ../TheSingularityWorkshop.Physics
+            ../FSM_UserIO
+            ../TheSingularityWorkshop.FSM_COS
+            ../TheSingularityWorkshop.FSM_Serialization
+            ../TheSingularityWorkshop.GUI
+            ../TheSingularityWorkshop.ProtocolAi
+            ../TheSingularityWorkshop.GrammarAi
+            ../TheSingularityWorkshop.Economy
+            ../TheSingularityWorkshop.Renderer
+            ../TheSingularityWorkshop.Visualize
+            ExperiencesSource
+          )
+          for repository_path in "${repositories[@]}"; do
+            test -e "$repository_path/.git" || { echo "::error::Missing required source checkout: $repository_path"; exit 1; }
+            expected_sha="$(git -C "$repository_path" rev-parse --verify 'refs/remotes/origin/development^{commit}')"
+            actual_sha="$(git -C "$repository_path" rev-parse HEAD)"
+            if [[ "$actual_sha" != "$expected_sha" ]]; then
+              echo "::error::Source checkout is not the fetched development revision: $repository_path (HEAD=$actual_sha, origin/development=$expected_sha)"
+              exit 1
+            fi
+            echo "Verified development source: $repository_path @ $actual_sha"
+          done
+
       - name: Capture exact Workshop source revisions
         id: source_manifest
         working-directory: WebPage
