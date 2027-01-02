@@ -60,13 +60,10 @@
     <ProjectReference Include="..\..\TheSingularityWorkshop.Economy\TheSingularityWorkshop.Economy.csproj" Condition="'$(WorkshopUseRepositorySources)' == 'true'" AdditionalProperties="TargetFramework=net10.0" />
     <ProjectReference Include="..\..\TheSingularityWorkshop.Renderer\TheSingularityWorkshop.Renderer.csproj" Condition="'$(WorkshopUseRepositorySources)' == 'true'" />
     <ProjectReference Include="$(WorkshopSourceRoot)TheSingularityWorkshop.Visualize\TheSingularityWorkshop.Visualize.csproj" Condition="'$(WorkshopUseRepositorySources)' == 'true'" />
-    <ProjectReference Include="..\..\TheSingularityWorkshop.Visualize\integrations\RendererAdapter\TheSingularityWorkshop.Renderer.VisualizeAdapter.csproj" Condition="'$(WorkshopUseRepositorySources)' == 'true'" AdditionalProperties="WorkshopUseRepositorySources=true;WorkshopSourceRoot=$(WorkshopSourceRoot)" />
+    <ProjectReference Include="..\..\TheSingularityWorkshop.Visualize\integrations\RendererAdapter\TheSingularityWorkshop.Renderer.VisualizeAdapter.csproj" Condition="'$(WorkshopUseRepositorySources)' == 'true'" AdditionalProperties="WorkshopUseRepositorySources=false;WorkshopSourceRoot=$(WorkshopSourceRoot)" />
     <ProjectReference Include="..\..\TheSingularityWorkshop.Visualize\integrations\GuiSvg\TheSingularityWorkshop.Visualize.GUI.SVG.csproj" Condition="'$(WorkshopUseRepositorySources)' == 'true'" AdditionalProperties="WorkshopUseRepositorySources=true;WorkshopSourceRoot=$(WorkshopSourceRoot)" />
-    <ProjectReference Include="$(MSBuildThisFileDirectory)..\ExperiencesSource\src\LogicPuzzles\TheSingularityWorkshop.Experiences.LogicPuzzles.csproj" Condition="'$(WorkshopUseExperiencesSources)' == 'true'" />
-    <ProjectReference Include="$(MSBuildThisFileDirectory)..\ExperiencesSource\src\LogicPuzzles.FsmApi\TheSingularityWorkshop.Experiences.LogicPuzzles.FsmApi.csproj"
-                      Condition="'$(WorkshopUseSudokuFsmApi)' == 'true'"
-                      AdditionalProperties="WorkshopUseFsmApiRepositorySource=true;WorkshopSourceRoot=$(WorkshopSourceRoot)" />
-    <ProjectReference Include="$(WorkshopSourceRoot)FSM_API\FSM_API\FSM_API.csproj"
+    <ProjectReference Include="$(WorkshopSourceRoot)ExperiencesSource\src\LogicPuzzles\TheSingularityWorkshop.Experiences.LogicPuzzles.csproj" Condition="'$(WorkshopUseExperiencesSources)' == 'true'" />
+    <ProjectReference Include="$(WorkshopSourceRoot)ExperiencesSource\src\LogicPuzzles.FsmApi\TheSingularityWorkshop.Experiences.LogicPuzzles.FsmApi.csproj"
                       Condition="'$(WorkshopUseSudokuFsmApi)' == 'true'"
                       AdditionalProperties="WorkshopUseFsmApiRepositorySource=true;WorkshopSourceRoot=$(WorkshopSourceRoot)" />
     <ProjectReference Include="$(WorkshopSourceRoot)TheSingularityWorkshop.Visualize\TheSingularityWorkshop.Visualize.csproj" Condition="'$(WorkshopUseVisualizeSource)' == 'true'" AdditionalProperties="WorkshopUseRepositorySources=true;WorkshopSourceRoot=$(WorkshopSourceRoot)" />
