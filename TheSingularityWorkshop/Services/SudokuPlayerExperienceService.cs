@@ -56,8 +56,7 @@ public sealed class SudokuPlayerExperienceService
     private SudokuThemeCatalog _themeCatalog = null!;
 #if WORKSHOP_USE_SUDOKU_FSM_API
     // Reserved for the Observatory Sudoku semantic cycle; kept outside adapter test IDs.
-    private const int SudokuSemanticFsmId = 981_001;
-    private const int SudokuSemanticProcessingGroupId = 981_002;
+    private static int _nextSemanticFsmId = 981_000;
     private SudokuSemanticGroupFsm? _semanticCycle;
     private IReadOnlyList<int> _activeSemanticCells = Array.Empty<int>();
     public IReadOnlyList<int> ActiveSemanticCells => _activeSemanticCells;
@@ -172,14 +171,25 @@ public sealed class SudokuPlayerExperienceService
     {
         if (fullCycleDuration <= TimeSpan.Zero) throw new ArgumentOutOfRangeException(nameof(fullCycleDuration));
         _semanticCycle?.Dispose();
+        var (fsmId, processingGroupId) = ReserveSemanticIds();
         _semanticCycle = new SudokuSemanticGroupFsm(
-            SudokuSemanticFsmId,
-            SudokuSemanticProcessingGroupId,
+            fsmId,
+            processingGroupId,
             _game,
             TimeSpan.FromTicks(Math.Max(1, fullCycleDuration.Ticks / 9)));
         _activeSemanticCells = Array.Empty<int>();
     }
 
+    private static (int FsmId, int ProcessingGroupId) ReserveSemanticIds()
+    {
+        while (true)
+        {
+            var fsmId = Interlocked.Increment(ref _nextSemanticFsmId);
+            var processingGroupId = checked(fsmId + 1_000_000);
+            if (!IntegerFsmApi.Runtime.Contains(fsmId) && !IntegerFsmApi.Runtime.Contains(processingGroupId))
+                return (fsmId, processingGroupId);
+        }
+    }
     /// <summary>Advances the FSM_API processing group and returns the active symbol's board-cell indices.</summary>
     public IReadOnlyList<int> AdvanceSemanticCycle(TimeSpan elapsed)
     {
@@ -215,9 +225,6 @@ public sealed class SudokuPlayerExperienceService
             throw new InvalidOperationException("The Observatory player fixture must have exactly one solution.");
         _game = new SudokuGame(_definition);
         _pencilMarks = new SudokuPencilMarks();
-#if WORKSHOP_USE_SUDOKU_FSM_API
-        ConfigureSemanticCycle(TimeSpan.FromSeconds(9));
-#endif
     }
 #else
     public IReadOnlyList<SudokuThemeCategoryOption> ThemeCategories => Array.Empty<SudokuThemeCategoryOption>();
