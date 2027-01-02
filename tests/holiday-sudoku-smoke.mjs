@@ -11,7 +11,9 @@ try {
   const page = await browser.newPage();
   await page.emulateMedia({ reducedMotion: "reduce" });
   const pageErrors = [];
+  const consoleErrors = [];
   page.on("pageerror", error => pageErrors.push(error.message));
+  page.on("console", message => { if (message.type() === "error") consoleErrors.push(message.text()); });
 
   // The Observatory catalogue points to the staged landing page. The actual
   // interactive Sudoku board is the sibling index.html route.
@@ -63,7 +65,7 @@ try {
   try {
     await playerCells.first().waitFor({ state: "visible", timeout: 10000 });
   } catch (error) {
-    throw new Error(`Sudoku player did not render its 81-cell board. Body: ${(await page.locator("body").innerText()).slice(0, 1600)}. Browser errors: ${pageErrors.join("; ")}. Original: ${error.message}`);
+    throw new Error(`Sudoku player did not render its 81-cell board. Body: ${(await page.locator("body").innerText()).slice(0, 1600)}. Browser errors: ${pageErrors.join("; ")}. Console errors: ${consoleErrors.join("; ")}. Original: ${error.message}`);
   }
   if (await playerCells.count() !== 81) {
     throw new Error(`Expected 81 domain-backed player cells, found ${await playerCells.count()}.`);
