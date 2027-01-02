@@ -40,7 +40,11 @@ public sealed record SudokuPlayerExperienceSnapshot(
 /// Thin WebPage adapter over Experiences.LogicPuzzles.SudokuGame and SudokuPencilMarks.
 /// It never calculates candidates, validates Sudoku constraints, or stores a second board.
 /// </summary>
+#if WORKSHOP_USE_EXPERIENCES_SOURCES
 public sealed class SudokuPlayerExperienceService : IDisposable
+#else
+public sealed class SudokuPlayerExperienceService
+#endif
 {
 #if WORKSHOP_USE_EXPERIENCES_SOURCES
     private const int InitialPuzzleSeed = 20261214;
