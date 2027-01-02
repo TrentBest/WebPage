@@ -106,7 +106,7 @@ jobs:
       - name: Restore and build WebPage browser host
         run: |
           dotnet restore TheSingularityWorkshop/TheSingularityWorkshop.csproj -p:WorkshopUseExperiencesSources=true -p:WorkshopUseVisualizeSource=true -p:WorkshopUseSudokuFsmApi=true -p:WorkshopUseGuiSource=true -p:WorkshopSourceRoot=$GITHUB_WORKSPACE/
-          dotnet build TheSingularityWorkshop/TheSingularityWorkshop.csproj --configuration Release --no-restore -p:WorkshopUseExperiencesSources=true -p:WorkshopUseVisualizeSource=true -p:WorkshopUseSudokuFsmApi=true -p:WorkshopUseGuiSource=true -p:WorkshopSourceRoot=$GITHUB_WORKSPACE/ -p:WorkshopSourceRoot=$GITHUB_WORKSPACE/
+          dotnet build TheSingularityWorkshop/TheSingularityWorkshop.csproj --configuration Release --no-restore -p:WorkshopUseExperiencesSources=true -p:WorkshopUseVisualizeSource=true -p:WorkshopUseSudokuFsmApi=true -p:WorkshopUseGuiSource=true -p:WorkshopSourceRoot=$GITHUB_WORKSPACE/
 
       # Playwright exercises the Workshop-native C# Sudoku player and the C# Domain Lab route,
       # including non-mutating deduction preview, one-step history/reset, and base-path links.
