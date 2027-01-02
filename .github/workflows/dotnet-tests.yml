@@ -67,6 +67,14 @@ jobs:
           source_sha="$(bash scripts/stage-experiences-site.sh)"
           echo "Staged Experiences source $source_sha"
 
+      - name: Stage Experiences Observatory for full-source Sudoku proof
+        working-directory: WebPage
+        shell: bash
+        run: |
+          set -euo pipefail
+          source_sha="$(bash scripts/stage-experiences-site.sh)"
+          echo "Staged Experiences source $source_sha"
+
       - name: Setup .NET
         uses: actions/setup-dotnet@v5
         with:
@@ -257,6 +265,14 @@ jobs:
         uses: actions/checkout@v5
         with:
           path: WebPage
+
+      - name: Checkout Experiences Observatory development
+        uses: actions/checkout@v5
+        with:
+          repository: TrentBest/TheSingularityWorkshop.Experiences
+          ref: development
+          path: ExperiencesSource
+          persist-credentials: false
           # On pull requests, validate the proposed WebPage code against sibling development sources.
           # On a development push or manual run, validate the current development branch.
           ref: ${{ github.event.pull_request.head.sha || 'development' }}
@@ -375,10 +391,10 @@ jobs:
           '
       - name: Restore WebPage from checked-out Workshop source
         working-directory: WebPage
-        run: dotnet restore TheSingularityWorkshop/TheSingularityWorkshop.csproj -p:WorkshopUseRepositorySources=true -p:WorkshopUseFsmApiRepositorySource=true
+        run: dotnet restore TheSingularityWorkshop/TheSingularityWorkshop.csproj -p:WorkshopUseRepositorySources=true -p:WorkshopUseFsmApiRepositorySource=true -p:WorkshopUseExperiencesSources=true -p:WorkshopUseSudokuFsmApi=true
       - name: Build WebPage from checked-out Workshop source
         working-directory: WebPage
-        run: dotnet build TheSingularityWorkshop/TheSingularityWorkshop.csproj --configuration Release --no-restore -m:1 -p:WorkshopUseRepositorySources=true -p:WorkshopUseFsmApiRepositorySource=true
+        run: dotnet build TheSingularityWorkshop/TheSingularityWorkshop.csproj --configuration Release --no-restore -m:1 -p:WorkshopUseRepositorySources=true -p:WorkshopUseFsmApiRepositorySource=true -p:WorkshopUseExperiencesSources=true -p:WorkshopUseSudokuFsmApi=true
       - name: Restore source-mode spatial adapter tests
         working-directory: WebPage
         run: dotnet restore SingularityHub.Tests/SingularityHub.Tests.csproj -p:WorkshopUseRepositorySources=true -p:WorkshopUseFsmApiRepositorySource=true
@@ -405,7 +421,7 @@ jobs:
         shell: bash
         run: |
           set -euo pipefail
-          ASPNETCORE_ENVIRONMENT=Development dotnet run --project TheSingularityWorkshop/TheSingularityWorkshop.csproj --configuration Release --no-build -p:WorkshopUseRepositorySources=true -p:WorkshopUseFsmApiRepositorySource=true --urls http://127.0.0.1:5261 > /tmp/webpage-renderer-source.log 2>&1 &
+          ASPNETCORE_ENVIRONMENT=Development dotnet run --project TheSingularityWorkshop/TheSingularityWorkshop.csproj --configuration Release --no-build -p:WorkshopUseRepositorySources=true -p:WorkshopUseFsmApiRepositorySource=true -p:WorkshopUseExperiencesSources=true -p:WorkshopUseSudokuFsmApi=true --urls http://127.0.0.1:5261 > /tmp/webpage-renderer-source.log 2>&1 &
           host_pid=$!
           cleanup() {
             kill "$host_pid" 2>/dev/null || true
@@ -434,6 +450,7 @@ jobs:
 
           mkdir -p TestResults/Browser
           WORKSHOP_BASE_URL=http://127.0.0.1:5261 WORKSHOP_SCREENSHOT=TestResults/Browser/renderer-source-smoke.png CITY_PIPELINE_SCREENSHOT=TestResults/Browser/singularity-city-pipeline.png node tests/renderer-source-smoke.mjs
+          WORKSHOP_BASE_URL=http://127.0.0.1:5261 SUDOKU_EXPECT_FSM_API=true WORKSHOP_SCREENSHOT_DIR=TestResults/Browser node tests/holiday-sudoku-smoke.mjs
 
       - name: Upload city rendering proof screenshot
         if: always()
@@ -442,5 +459,14 @@ jobs:
           name: singularity-city-renderer-visualize-proof
           path: |
             WebPage/TestResults/Browser/singularity-city-pipeline.png
+          retention-days: 14
+          if-no-files-found: warn
+
+      - name: Upload full-source Sudoku Workshop visual proof
+        if: always()
+        uses: actions/upload-artifact@v6
+        with:
+          name: sudoku-workshop-full-source-visual-proof
+          path: WebPage/TestResults/Browser/sudoku-player-christmas.png
           retention-days: 14
           if-no-files-found: warn
