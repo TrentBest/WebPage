@@ -401,7 +401,19 @@
         }
     }
 
-    public async ValueTask DisposeAsync()
+#endif
+
+    public ValueTask DisposeAsync()
+    {
+#if WORKSHOP_USE_SUDOKU_FSM_API
+        return DisposeSemanticCycleAsync();
+#else
+        return ValueTask.CompletedTask;
+#endif
+    }
+
+#if WORKSHOP_USE_SUDOKU_FSM_API
+    private async ValueTask DisposeSemanticCycleAsync()
     {
         if (_cycleCancellation is null) return;
         await _cycleCancellation.CancelAsync();
