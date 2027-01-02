@@ -167,7 +167,7 @@ jobs:
 
       - name: Restore
         run: |
-          dotnet restore SingularityHub.Tests/SingularityHub.Tests.csproj -p:WorkshopUseRepositorySources=true -p:WorkshopUseFsmApiRepositorySource=true -p:WorkshopUseExperiencesSources=true -p:WorkshopUseSudokuFsmApi=true -p:WorkshopSourceRoot=$GITHUB_WORKSPACE/
+          dotnet restore SingularityHub.Tests/SingularityHub.Tests.csproj -p:WorkshopUseRepositorySources=true -p:WorkshopUseGuiSource=true -p:WorkshopUseFsmApiRepositorySource=true -p:WorkshopUseExperiencesSources=true -p:WorkshopUseSudokuFsmApi=true -p:WorkshopSourceRoot=$GITHUB_WORKSPACE/
           dotnet restore Experiences/LivingGuiExperience.Tests/LivingGuiExperience.Tests.csproj
           dotnet restore Experiences/PongExperience.Tests/PongExperience.Tests.csproj
 
@@ -175,8 +175,8 @@ jobs:
       # Experiences development source for the C# LogicPuzzles domain adapter.
       - name: Restore and build WebPage browser host
         run: |
-          dotnet restore TheSingularityWorkshop/TheSingularityWorkshop.csproj -p:WorkshopUseRepositorySources=true -p:WorkshopUseFsmApiRepositorySource=true -p:WorkshopUseExperiencesSources=true -p:WorkshopUseSudokuFsmApi=true -p:WorkshopSourceRoot=$GITHUB_WORKSPACE/
-          dotnet build TheSingularityWorkshop/TheSingularityWorkshop.csproj --configuration Release --no-restore -p:WorkshopUseRepositorySources=true -p:WorkshopUseFsmApiRepositorySource=true -p:WorkshopUseExperiencesSources=true -p:WorkshopUseSudokuFsmApi=true -p:WorkshopSourceRoot=$GITHUB_WORKSPACE/
+          dotnet restore TheSingularityWorkshop/TheSingularityWorkshop.csproj -p:WorkshopUseRepositorySources=true -p:WorkshopUseGuiSource=true -p:WorkshopUseFsmApiRepositorySource=true -p:WorkshopUseExperiencesSources=true -p:WorkshopUseSudokuFsmApi=true -p:WorkshopSourceRoot=$GITHUB_WORKSPACE/
+          dotnet build TheSingularityWorkshop/TheSingularityWorkshop.csproj --configuration Release --no-restore -p:WorkshopUseRepositorySources=true -p:WorkshopUseGuiSource=true -p:WorkshopUseFsmApiRepositorySource=true -p:WorkshopUseExperiencesSources=true -p:WorkshopUseSudokuFsmApi=true -p:WorkshopSourceRoot=$GITHUB_WORKSPACE/
 
       # Playwright exercises the Workshop-native C# Sudoku player and the C# Domain Lab route,
       # including non-mutating deduction preview, one-step history/reset, and base-path links.
@@ -187,7 +187,7 @@ jobs:
         shell: bash
         run: |
           set -euo pipefail
-          ASPNETCORE_ENVIRONMENT=Development dotnet run --project TheSingularityWorkshop/TheSingularityWorkshop.csproj --configuration Release -p:WorkshopUseRepositorySources=true -p:WorkshopUseFsmApiRepositorySource=true -p:WorkshopUseExperiencesSources=true -p:WorkshopUseSudokuFsmApi=true -p:WorkshopSourceRoot=$GITHUB_WORKSPACE/ --urls http://127.0.0.1:5260 > /tmp/webpage-host.log 2>&1 &
+          ASPNETCORE_ENVIRONMENT=Development dotnet run --project TheSingularityWorkshop/TheSingularityWorkshop.csproj --configuration Release -p:WorkshopUseRepositorySources=true -p:WorkshopUseGuiSource=true -p:WorkshopUseFsmApiRepositorySource=true -p:WorkshopUseExperiencesSources=true -p:WorkshopUseSudokuFsmApi=true -p:WorkshopSourceRoot=$GITHUB_WORKSPACE/ --urls http://127.0.0.1:5260 > /tmp/webpage-host.log 2>&1 &
           host_pid=$!
           cleanup() {
             local status=$?
@@ -277,7 +277,7 @@ jobs:
       - name: Build
         if: ${{ success() || steps.browser_smoke.outcome == 'failure' }}
         run: |
-          dotnet build SingularityHub.Tests/SingularityHub.Tests.csproj --configuration Release --no-restore -p:WorkshopUseRepositorySources=true -p:WorkshopUseFsmApiRepositorySource=true -p:WorkshopUseExperiencesSources=true -p:WorkshopUseSudokuFsmApi=true -p:WorkshopSourceRoot=$GITHUB_WORKSPACE/
+          dotnet build SingularityHub.Tests/SingularityHub.Tests.csproj --configuration Release --no-restore -p:WorkshopUseRepositorySources=true -p:WorkshopUseGuiSource=true -p:WorkshopUseFsmApiRepositorySource=true -p:WorkshopUseExperiencesSources=true -p:WorkshopUseSudokuFsmApi=true -p:WorkshopSourceRoot=$GITHUB_WORKSPACE/
           dotnet build Experiences/LivingGuiExperience.Tests/LivingGuiExperience.Tests.csproj --configuration Release --no-restore
           dotnet build Experiences/PongExperience.Tests/PongExperience.Tests.csproj --configuration Release --no-restore
 
@@ -285,7 +285,7 @@ jobs:
         if: ${{ success() || steps.browser_smoke.outcome == 'failure' }}
         timeout-minutes: 6
         run: |
-          dotnet test SingularityHub.Tests/SingularityHub.Tests.csproj --configuration Release --no-restore -p:WorkshopUseRepositorySources=true -p:WorkshopUseFsmApiRepositorySource=true -p:WorkshopUseExperiencesSources=true -p:WorkshopUseSudokuFsmApi=true -p:WorkshopSourceRoot=$GITHUB_WORKSPACE/ --blame-hang --blame-hang-timeout 2m --blame-hang-dump-type mini --collect:"XPlat Code Coverage" --results-directory ./TestResults/SingularityHub --logger "trx;LogFileName=SingularityHub.Tests.trx"
+          dotnet test SingularityHub.Tests/SingularityHub.Tests.csproj --configuration Release --no-restore -p:WorkshopUseRepositorySources=true -p:WorkshopUseGuiSource=true -p:WorkshopUseFsmApiRepositorySource=true -p:WorkshopUseExperiencesSources=true -p:WorkshopUseSudokuFsmApi=true -p:WorkshopSourceRoot=$GITHUB_WORKSPACE/ --blame-hang --blame-hang-timeout 2m --blame-hang-dump-type mini --collect:"XPlat Code Coverage" --results-directory ./TestResults/SingularityHub --logger "trx;LogFileName=SingularityHub.Tests.trx"
 
       - name: Test LivingGui Experience with TRX and coverage
         if: ${{ success() || steps.browser_smoke.outcome == 'failure' }}
@@ -471,16 +471,16 @@ jobs:
           '
       - name: Restore WebPage from checked-out Workshop source
         working-directory: WebPage
-        run: dotnet restore TheSingularityWorkshop/TheSingularityWorkshop.csproj -p:WorkshopUseRepositorySources=true -p:WorkshopUseFsmApiRepositorySource=true -p:WorkshopUseExperiencesSources=true -p:WorkshopUseSudokuFsmApi=true
+        run: dotnet restore TheSingularityWorkshop/TheSingularityWorkshop.csproj -p:WorkshopUseRepositorySources=true -p:WorkshopUseGuiSource=true -p:WorkshopUseFsmApiRepositorySource=true -p:WorkshopUseExperiencesSources=true -p:WorkshopUseSudokuFsmApi=true
       - name: Build WebPage from checked-out Workshop source
         working-directory: WebPage
-        run: dotnet build TheSingularityWorkshop/TheSingularityWorkshop.csproj --configuration Release --no-restore -m:1 -p:WorkshopUseRepositorySources=true -p:WorkshopUseFsmApiRepositorySource=true -p:WorkshopUseExperiencesSources=true -p:WorkshopUseSudokuFsmApi=true
+        run: dotnet build TheSingularityWorkshop/TheSingularityWorkshop.csproj --configuration Release --no-restore -m:1 -p:WorkshopUseRepositorySources=true -p:WorkshopUseGuiSource=true -p:WorkshopUseFsmApiRepositorySource=true -p:WorkshopUseExperiencesSources=true -p:WorkshopUseSudokuFsmApi=true
       - name: Restore source-mode spatial adapter tests
         working-directory: WebPage
-        run: dotnet restore SingularityHub.Tests/SingularityHub.Tests.csproj -p:WorkshopUseRepositorySources=true -p:WorkshopUseFsmApiRepositorySource=true -p:WorkshopUseExperiencesSources=true -p:WorkshopUseSudokuFsmApi=true -p:WorkshopSourceRoot=$GITHUB_WORKSPACE/
+        run: dotnet restore SingularityHub.Tests/SingularityHub.Tests.csproj -p:WorkshopUseRepositorySources=true -p:WorkshopUseGuiSource=true -p:WorkshopUseFsmApiRepositorySource=true -p:WorkshopUseExperiencesSources=true -p:WorkshopUseSudokuFsmApi=true -p:WorkshopSourceRoot=$GITHUB_WORKSPACE/
       - name: Test source-mode Physics coordinate adapter
         working-directory: WebPage
-        run: dotnet test SingularityHub.Tests/SingularityHub.Tests.csproj --configuration Release --no-restore -p:WorkshopUseRepositorySources=true -p:WorkshopUseFsmApiRepositorySource=true -p:WorkshopUseExperiencesSources=true -p:WorkshopUseSudokuFsmApi=true -p:WorkshopSourceRoot=$GITHUB_WORKSPACE/ --filter "FullyQualifiedName~SpatialCoordinateAdapter2dTests|FullyQualifiedName~LaboratoryCampusOverviewGuiBuilderTests|FullyQualifiedName~LaboratoryExperimentTemplateGuiBuilderTests|FullyQualifiedName~LaboratoryExperimentResultGuiBuilderTests|FullyQualifiedName~LaboratoryCampaignExecutionGuiBuilderTests"
+        run: dotnet test SingularityHub.Tests/SingularityHub.Tests.csproj --configuration Release --no-restore -p:WorkshopUseRepositorySources=true -p:WorkshopUseGuiSource=true -p:WorkshopUseFsmApiRepositorySource=true -p:WorkshopUseExperiencesSources=true -p:WorkshopUseSudokuFsmApi=true -p:WorkshopSourceRoot=$GITHUB_WORKSPACE/ --filter "FullyQualifiedName~SpatialCoordinateAdapter2dTests|FullyQualifiedName~LaboratoryCampusOverviewGuiBuilderTests|FullyQualifiedName~LaboratoryExperimentTemplateGuiBuilderTests|FullyQualifiedName~LaboratoryExperimentResultGuiBuilderTests|FullyQualifiedName~LaboratoryCampaignExecutionGuiBuilderTests"
 
       - name: Regenerate and verify Singularity Studios stage plan from source
         working-directory: WebPage
@@ -501,7 +501,7 @@ jobs:
         shell: bash
         run: |
           set -euo pipefail
-          ASPNETCORE_ENVIRONMENT=Development dotnet run --project TheSingularityWorkshop/TheSingularityWorkshop.csproj --configuration Release --no-build -p:WorkshopUseRepositorySources=true -p:WorkshopUseFsmApiRepositorySource=true -p:WorkshopUseExperiencesSources=true -p:WorkshopUseSudokuFsmApi=true --urls http://127.0.0.1:5261 > /tmp/webpage-renderer-source.log 2>&1 &
+          ASPNETCORE_ENVIRONMENT=Development dotnet run --project TheSingularityWorkshop/TheSingularityWorkshop.csproj --configuration Release --no-build -p:WorkshopUseRepositorySources=true -p:WorkshopUseGuiSource=true -p:WorkshopUseFsmApiRepositorySource=true -p:WorkshopUseExperiencesSources=true -p:WorkshopUseSudokuFsmApi=true --urls http://127.0.0.1:5261 > /tmp/webpage-renderer-source.log 2>&1 &
           host_pid=$!
           cleanup() {
             kill "$host_pid" 2>/dev/null || true
