@@ -58,7 +58,8 @@ public sealed class SudokuWorkshopSkinService
         primitives.Add(new VisualizerSvgCircle("skin-southeast-rivet", 877, 877, 4, "#e8d4a5"));
 
         var svg = new VisualizerSvgDocument(size, size, primitives, "#0b1c1c", "img").ToSvg();
-        return $"background-image:url(\"data:image/svg+xml,{Uri.EscapeDataString(svg)}\");background-size:100% 100%;";
+        var encoded = Convert.ToBase64String(System.Text.Encoding.UTF8.GetBytes(svg));
+        return $"background-image:url(\"data:image/svg+xml;base64,{encoded}\");background-size:100% 100%;";
     }
 #else
     /// <summary>Returns no generated skin when repository-source Visualize integration is not enabled.</summary>
