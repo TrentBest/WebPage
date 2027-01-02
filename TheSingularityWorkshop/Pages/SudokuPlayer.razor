@@ -309,6 +309,10 @@
     private void NewPuzzle()
     {
         _state = Player.NewPuzzle();
+#if WORKSHOP_USE_SUDOKU_FSM_API
+        Player.ConfigureSemanticCycle(TimeSpan.FromSeconds(_cycleDurationSeconds));
+        _activeCycleCells.Clear();
+#endif
         _currentSeed = Player.CurrentSeed;
         _seedInput = _currentSeed;
         _selectedIndex = Enumerable.Range(0, 81).FirstOrDefault(index => _state.Givens[index] == 0, -1);
@@ -318,6 +322,10 @@
     private void LoadSeed()
     {
         _state = Player.SetSeed(_seedInput);
+#if WORKSHOP_USE_SUDOKU_FSM_API
+        Player.ConfigureSemanticCycle(TimeSpan.FromSeconds(_cycleDurationSeconds));
+        _activeCycleCells.Clear();
+#endif
         _currentSeed = Player.CurrentSeed;
         _selectedIndex = Enumerable.Range(0, 81).FirstOrDefault(index => _state.Givens[index] == 0, -1);
         _status = $"Seed {_currentSeed} loaded.";
