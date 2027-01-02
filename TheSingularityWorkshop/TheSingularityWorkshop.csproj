@@ -13,6 +13,10 @@
     <DefineConstants>$(DefineConstants);WORKSHOP_USE_EXPERIENCES_SOURCES</DefineConstants>
   </PropertyGroup>
 
+  <PropertyGroup Condition="'$(WorkshopUseVisualizeSource)' == 'true'">
+    <DefineConstants>$(DefineConstants);WORKSHOP_USE_VISUALIZE_SOURCE</DefineConstants>
+  </PropertyGroup>
+
   <PropertyGroup Condition="'$(WorkshopUseRepositorySources)' == 'true'">
     <DefineConstants>$(DefineConstants);WORKSHOP_USE_REPOSITORY_SOURCES;WORKSHOP_USE_RENDERER_SOURCE</DefineConstants>
     <WorkshopSourceRoot>$(MSBuildThisFileDirectory)..\..\</WorkshopSourceRoot>
@@ -47,6 +51,7 @@
     <ProjectReference Include="..\..\TheSingularityWorkshop.Visualize\integrations\RendererAdapter\TheSingularityWorkshop.Renderer.VisualizeAdapter.csproj" Condition="'$(WorkshopUseRepositorySources)' == 'true'" AdditionalProperties="WorkshopUseRepositorySources=true;WorkshopSourceRoot=$(WorkshopSourceRoot)" />
     <ProjectReference Include="..\..\TheSingularityWorkshop.Visualize\integrations\GuiSvg\TheSingularityWorkshop.Visualize.GUI.SVG.csproj" Condition="'$(WorkshopUseRepositorySources)' == 'true'" AdditionalProperties="WorkshopUseRepositorySources=true;WorkshopSourceRoot=$(WorkshopSourceRoot)" />
     <ProjectReference Include="$(MSBuildThisFileDirectory)..\ExperiencesSource\src\LogicPuzzles\TheSingularityWorkshop.Experiences.LogicPuzzles.csproj" Condition="'$(WorkshopUseExperiencesSources)' == 'true'" />
+    <ProjectReference Include="..\..\TheSingularityWorkshop.Visualize\TheSingularityWorkshop.Visualize.csproj" Condition="'$(WorkshopUseVisualizeSource)' == 'true'" AdditionalProperties="WorkshopUseRepositorySources=true;WorkshopSourceRoot=$(MSBuildThisFileDirectory)..\..\" />
     <ProjectReference Include="..\SingularityHub\SingularityHub.csproj" />
   </ItemGroup>
 
