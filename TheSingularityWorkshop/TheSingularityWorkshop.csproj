@@ -54,7 +54,7 @@
     <ProjectReference Include="$(WorkshopSourceRoot)TheSingularityWorkshop.Physics\TheSingularityWorkshop.Physics.csproj" Condition="'$(WorkshopUseRepositorySources)' == 'true'" />
     <ProjectReference Include="$(WorkshopSourceRoot)TheSingularityWorkshop.FSM_COS\src\FSM_COS\FSM_COS.csproj" Condition="'$(WorkshopUseRepositorySources)' == 'true'" />
     <ProjectReference Include="$(WorkshopSourceRoot)TheSingularityWorkshop.FSM_Serialization\TheSingularityWorkshop.FSM_Serialization.csproj" Condition="'$(WorkshopUseRepositorySources)' == 'true'" />
-    <ProjectReference Include="$(WorkshopSourceRoot)TheSingularityWorkshop.GUI\src\Blazor\TheSingularityWorkshop.GUI.Blazor.csproj" Condition="'$(WorkshopUseRepositorySources)' == 'true'" />
+    <ProjectReference Include="$(WorkshopSourceRoot)TheSingularityWorkshop.GUI\src\Blazor\TheSingularityWorkshop.GUI.Blazor.csproj" Condition="'$(WorkshopUseRepositorySources)' == 'true' and '$(WorkshopUseGuiSource)' != 'true'" />
     <ProjectReference Include="$(WorkshopSourceRoot)TheSingularityWorkshop.ProtocolAi\TheSingularityWorkshop.ProtocolAi.csproj" Condition="'$(WorkshopUseRepositorySources)' == 'true'" />
     <ProjectReference Include="$(WorkshopSourceRoot)TheSingularityWorkshop.GrammarAi\TheSingularityWorkshop.GrammarAi.csproj" Condition="'$(WorkshopUseRepositorySources)' == 'true'" />
     <ProjectReference Include="$(WorkshopSourceRoot)TheSingularityWorkshop.Economy\TheSingularityWorkshop.Economy.csproj" Condition="'$(WorkshopUseRepositorySources)' == 'true'" AdditionalProperties="TargetFramework=net10.0" />
