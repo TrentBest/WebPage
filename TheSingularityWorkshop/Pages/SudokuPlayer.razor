@@ -201,7 +201,7 @@
         "#64a5ff", "#9b8cff", "#ed82c5", "#d8e4ef"
     ];
 
-    private string BoardStyle => $"--selection-color:{_selectionColor};--cycle-duration:{_cycleDurationSeconds}s;";
+    private string BoardStyle => $"--selection-color:{_selectionColor};--cycle-duration:{_cycleDurationSeconds}s;{Skin.BoardBackgroundStyle}";
 
     private string CellStyle(int symbol)
     {
