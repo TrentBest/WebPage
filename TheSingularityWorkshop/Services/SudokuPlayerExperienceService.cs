@@ -58,8 +58,10 @@ public sealed class SudokuPlayerExperienceService
     private SudokuThemeCatalog _themeCatalog = null!;
     private SudokuLocaleCatalog _localeCatalog = null!;
 #if WORKSHOP_USE_SUDOKU_FSM_API
-    // Reserved for the Observatory Sudoku semantic cycle; kept outside adapter test IDs.
-    private static int _nextSemanticFsmId = 981_000;
+    // Keep the dense integer-backed runtime registry compact; reserve a low, probed host range.
+    // The FSM ID is checked against the live runtime before registration; processing group IDs
+    // occupy a separate high namespace so this cycle is ticked independently.
+    private static int _nextSemanticFsmId = 10_000;
     private SudokuSemanticGroupFsm? _semanticCycle;
     private IReadOnlyList<int> _activeSemanticCells = Array.Empty<int>();
     public IReadOnlyList<int> ActiveSemanticCells => _activeSemanticCells;
