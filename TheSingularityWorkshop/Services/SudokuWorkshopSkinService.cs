@@ -1,4 +1,4 @@
-#if WORKSHOP_USE_REPOSITORY_SOURCES
+#if WORKSHOP_USE_VISUALIZE_SOURCE || WORKSHOP_USE_REPOSITORY_SOURCES
 using TheSingularityWorkshop.Visualize;
 #endif
 
@@ -10,7 +10,7 @@ namespace TheSingularityWorkshop.Services;
 /// </summary>
 public sealed class SudokuWorkshopSkinService
 {
-#if WORKSHOP_USE_REPOSITORY_SOURCES
+#if WORKSHOP_USE_VISUALIZE_SOURCE || WORKSHOP_USE_REPOSITORY_SOURCES
     /// <summary>Gets the Visualize-authored SVG as a CSS background for the live interactive board.</summary>
     public string BoardBackgroundStyle { get; } = CreateBoardBackgroundStyle();
 
