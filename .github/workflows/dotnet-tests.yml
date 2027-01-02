@@ -106,9 +106,9 @@ jobs:
       - name: Restore and build WebPage browser host
         run: |
           dotnet restore TheSingularityWorkshop/TheSingularityWorkshop.csproj -p:WorkshopUseExperiencesSources=true -p:WorkshopUseVisualizeSource=true -p:WorkshopUseSudokuFsmApi=true -p:WorkshopUseGuiSource=true -p:WorkshopSourceRoot=$GITHUB_WORKSPACE/
-          dotnet build TheSingularityWorkshop/TheSingularityWorkshop.csproj --configuration Release --no-restore -p:WorkshopUseExperiencesSources=true -p:WorkshopUseVisualizeSource=true -p:WorkshopUseSudokuFsmApi=true -p:WorkshopSourceRoot=$GITHUB_WORKSPACE/
+          dotnet build TheSingularityWorkshop/TheSingularityWorkshop.csproj --configuration Release --no-restore -p:WorkshopUseExperiencesSources=true -p:WorkshopUseVisualizeSource=true -p:WorkshopUseSudokuFsmApi=true -p:WorkshopUseGuiSource=true -p:WorkshopSourceRoot=$GITHUB_WORKSPACE/ -p:WorkshopSourceRoot=$GITHUB_WORKSPACE/
 
-      # Playwright exercises the static Holiday Sudoku page and the C# Domain Lab route,
+      # Playwright exercises the Workshop-native C# Sudoku player and the C# Domain Lab route,
       # including non-mutating deduction preview, one-step history/reset, and base-path links.
       # It does not claim the primary JavaScript board shares the C# player-entry session.
       - name: Smoke-test WebPage host and browser journey
@@ -117,7 +117,7 @@ jobs:
         shell: bash
         run: |
           set -euo pipefail
-          ASPNETCORE_ENVIRONMENT=Development dotnet run --project TheSingularityWorkshop/TheSingularityWorkshop.csproj --configuration Release -p:WorkshopUseExperiencesSources=true -p:WorkshopUseVisualizeSource=true -p:WorkshopUseSudokuFsmApi=true --urls -p:WorkshopSourceRoot=$GITHUB_WORKSPACE/ http://127.0.0.1:5260 > /tmp/webpage-host.log 2>&1 &
+          ASPNETCORE_ENVIRONMENT=Development dotnet run --project TheSingularityWorkshop/TheSingularityWorkshop.csproj --configuration Release -p:WorkshopUseExperiencesSources=true -p:WorkshopUseVisualizeSource=true -p:WorkshopUseSudokuFsmApi=true -p:WorkshopUseGuiSource=true -p:WorkshopSourceRoot=$GITHUB_WORKSPACE/ --urls http://127.0.0.1:5260 > /tmp/webpage-host.log 2>&1 &
           host_pid=$!
           cleanup() {
             local status=$?
