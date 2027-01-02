@@ -112,6 +112,11 @@ try {
   }
 
 
+  const expectFsmApi = process.env.SUDOKU_EXPECT_FSM_API === "true";
+  const activeCycleClass = expectFsmApi ? "fsm-symbol-active" : "symbol-cycle";
+  const activeCycleCells = page.locator(`#sudoku-player-board .player-cell.${activeCycleClass}`);
+  await activeCycleCells.first().waitFor({ state: "visible", timeout: expectFsmApi ? 10000 : 2500 });
+
   const cyclePreview = page.locator("#sudoku-symbol-cycle-preview");
   await cyclePreview.waitFor({ state: "visible" });
   const cyclePreviewUrl = new URL(await cyclePreview.getAttribute("src"), root);
@@ -130,10 +135,6 @@ try {
   await page.locator(".player-settings-panel input[type='range']").evaluate(el => { el.value = "12"; el.dispatchEvent(new Event("change", { bubbles: true })); });
   await page.locator(".player-settings-panel input[type='color']").last().evaluate(el => { el.value = "#ffcf5c"; el.dispatchEvent(new Event("change", { bubbles: true })); });
   await page.locator(".player-settings summary").click();
-  const expectFsmApi = process.env.SUDOKU_EXPECT_FSM_API === "true";
-  const activeCycleClass = expectFsmApi ? "fsm-symbol-active" : "symbol-cycle";
-  const activeCycleCells = page.locator(`#sudoku-player-board .player-cell.${activeCycleClass}`);
-  await activeCycleCells.first().waitFor({ state: "visible", timeout: expectFsmApi ? 10000 : 2500 });
   if (await activeCycleCells.count() === 0) {
     throw new Error(`The expected ${activeCycleClass} symbol group was not projected into the live board.`);
   }
