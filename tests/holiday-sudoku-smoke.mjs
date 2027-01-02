@@ -99,7 +99,10 @@ try {
   await page.locator(".player-settings-panel input[type='range']").evaluate(el => { el.value = "12"; el.dispatchEvent(new Event("change", { bubbles: true })); });
   await page.locator(".player-settings-panel input[type='color']").last().evaluate(el => { el.value = "#ffcf5c"; el.dispatchEvent(new Event("change", { bubbles: true })); });
   await page.locator(".player-settings summary").click();
+  await page.emulateMedia({ reducedMotion: "no-preference" });
+  await page.waitForTimeout(150);
   await page.screenshot({ path: `${screenshotDir}/sudoku-player-christmas.png`, fullPage: true });
+  await page.emulateMedia({ reducedMotion: "reduce" });
 
   const playerFilled = async () =>
     Number.parseInt((await page.locator(".player-board-meta span").first().innerText()).split("/")[0], 10);
