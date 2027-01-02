@@ -333,7 +333,7 @@
         SelectCell(row, column);
     }
 
-    private string CellClass(int row, int column, bool isGiven, bool isConflict)
+    private string CellClass(int row, int column, int value, bool isGiven, bool isConflict)
     {
         var classes = new List<string> { "player-cell" };
         var index = row * 9 + column;

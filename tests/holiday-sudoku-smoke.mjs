@@ -96,8 +96,8 @@ try {
     throw new Error("Turning off symbol border pulse did not remove cycle effects.");
   }
   await pulseToggle.check();
-  await page.locator(".player-settings-panel input[type='range']").fill("12");
-  await page.locator(".player-settings-panel input[type='color']").last().fill("#ffcf5c");
+  await page.locator(".player-settings-panel input[type='range']").evaluate(el => { el.value = "12"; el.dispatchEvent(new Event("change", { bubbles: true })); });
+  await page.locator(".player-settings-panel input[type='color']").last().evaluate(el => { el.value = "#ffcf5c"; el.dispatchEvent(new Event("change", { bubbles: true })); });
   await page.locator(".player-settings summary").click();
   await page.screenshot({ path: `${screenshotDir}/sudoku-player-christmas.png`, fullPage: true });
 
@@ -115,13 +115,13 @@ try {
   if (await playerFilled() !== initialPlayerFilled) {
     throw new Error("Reset did not restore the domain-backed player board.");
   }
-  await page.locator(".player-settings-panel button").filter({ hasText: "Pencil marks: OFF" }).click();
+  await page.locator(".player-settings-panel button").filter({ hasText: "Pencil marks: Off" }).click();
   await page.locator("#sudoku-player-board .player-cell:not(.given)[data-value='0']").first().click();
   await page.locator(".player-keypad .player-key").first().click();
   if (await page.locator("#sudoku-player-board .player-pencil-marks").count() === 0) {
     throw new Error("A player pencil mark was not projected from the Experiences domain.");
   }
-  await page.locator(".player-actions button").filter({ hasText: "Reset puzzle" }).click();
+  await page.locator(".player-settings-panel button").filter({ hasText: "Reset puzzle" }).click();
   if (pageErrors.length) {
     throw new Error(`Browser runtime errors: ${pageErrors.join("; ")}`);
   }
