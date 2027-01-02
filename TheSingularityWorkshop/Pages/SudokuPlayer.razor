@@ -4,6 +4,7 @@
 @inject SudokuPlayerExperienceService Player
 @inject SudokuWorkshopSkinService Skin
 @using Microsoft.AspNetCore.Components.Web
+@using TheSingularityWorkshop.Workshop.Gui
 
 <PageTitle>Sudoku</PageTitle>
 
@@ -24,8 +25,7 @@
                     <span>Seed</span>
                     <input id="sudoku-puzzle-seed" type="number" @bind="_seedInput" @bind:event="oninput" />
                 </label>
-                <button type="button" class="player-button" @onclick="LoadSeed">Load</button>
-                <button type="button" class="player-button primary" @onclick="NewPuzzle">New game</button>
+                @_guiActionBar
                 <button type="button" class="player-button" @onclick="ClearSelected" disabled="@(_selectedIndex < 0)">Clear</button>
                 <details class="player-settings">
                     <summary>Settings</summary>
@@ -50,10 +50,7 @@
                         </label>
                         <button type="button" class="player-button" @onclick="Reset">Reset puzzle</button>
                                                 <button type="button" class="player-button" @onclick="ToggleNotes" aria-pressed="@_notesMode">Pencil marks: @(_notesMode ? "On" : "Off")</button>
-                        <label class="player-setting-toggle">
-                            <input type="checkbox" checked="@_highlightEnabled" @onchange="ChangeHighlightEnabled" />
-                            Symbol border pulse
-                        </label>
+                        @_guiPulseControl
                         <label>
                             Cycle speed
                             <input type="range" min="6" max="18" step="1" value="@_cycleDurationSeconds" @onchange="ChangeCycleSpeed" />
@@ -151,6 +148,8 @@
     private string _selectedCategoryId = string.Empty;
     private string _selectedThemeId = string.Empty;
     private string _status = "Ready.";
+    private RenderFragment? _guiActionBar;
+    private RenderFragment? _guiPulseControl;
 #if WORKSHOP_USE_SUDOKU_FSM_API
     private readonly HashSet<int> _activeCycleCells = [];
     private CancellationTokenSource? _cycleCancellation;
@@ -167,11 +166,48 @@
         _selectedIndex = _state.IsAvailable
             ? Enumerable.Range(0, 81).FirstOrDefault(index => _state.Givens[index] == 0, -1)
             : -1;
+        BuildGuiFragments();
 #if WORKSHOP_USE_SUDOKU_FSM_API
         Player.ConfigureSemanticCycle(TimeSpan.FromSeconds(_cycleDurationSeconds));
         _cycleCancellation = new CancellationTokenSource();
         _cycleTask = RunSemanticCycleAsync(_cycleCancellation.Token);
 #endif
+    }
+
+    private void BuildGuiFragments()
+    {
+        var actions = GuiBuilder.Create("Panel", "sudoku-gui-actions")
+            .Property("class", "sudoku-gui-actions")
+            .Child(GuiBuilders.Button("sudoku-load-seed", "Load")
+                .Property("class", "player-button")
+                .WithOnClick("sudoku.load-seed"))
+            .Child(GuiBuilders.Button("sudoku-new-game", "New game")
+                .Property("class", "player-button primary")
+                .WithOnClick("sudoku.new-game"))
+            .Build();
+        _guiActionBar = BlazorGuiRenderer.Render(actions, commandId =>
+            _ = InvokeAsync(() =>
+            {
+                if (commandId == "sudoku.load-seed") LoadSeed();
+                else if (commandId == "sudoku.new-game") NewPuzzle();
+                StateHasChanged();
+            }));
+
+        var pulse = GuiBuilder.Create("Panel", "sudoku-gui-pulse-control")
+            .Property("class", "sudoku-gui-pulse-control")
+            .Child("Text", "sudoku-gui-pulse-label", label => label.Text("Symbol border pulse"))
+            .Child(GuiBuilders.Toggle("sudoku-gui-pulse-toggle",
+                new ToggleDefinition(_highlightEnabled, "sudoku.pulse.changed"))
+                .Property("class", "player-gui-toggle"))
+            .Build();
+        _guiPulseControl = BlazorGuiRenderer.RenderWithValueDispatcher(pulse, this, DispatchGuiValue);
+    }
+
+    private void DispatchGuiValue(string commandId, string? value)
+    {
+        if (commandId != "sudoku.pulse.changed" || !bool.TryParse(value, out var enabled)) return;
+        _highlightEnabled = enabled;
+        BuildGuiFragments();
     }
 
     private IEnumerable<SudokuThemeOption> AvailableThemes
