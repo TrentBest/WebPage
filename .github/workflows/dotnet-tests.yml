@@ -369,7 +369,7 @@ jobs:
 
       - name: Test Experiences Sudoku numeral catalogue
         working-directory: ExperiencesSource
-        run: dotnet test tests/LogicPuzzles.Tests/LogicPuzzles.Tests.csproj --configuration Release
+        run: dotnet test tests/LogicPuzzles.Tests/TheSingularityWorkshop.Experiences.LogicPuzzles.Tests.csproj --configuration Release
 
       - name: Test Experiences Sudoku FSM_API adapter
         working-directory: ExperiencesSource
