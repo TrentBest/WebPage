@@ -21,6 +21,8 @@ public sealed record SudokuThemeOption(
     string? Accent,
     IReadOnlyList<string> Symbols);
 
+public sealed record SudokuLocaleOption(string Id, string NativeName);
+
 public sealed record SudokuPlayerExperienceSnapshot(
     bool IsAvailable,
     IReadOnlyList<int> Givens,
@@ -65,7 +67,8 @@ public sealed class SudokuPlayerExperienceService
 
     public IReadOnlyList<SudokuThemeCategoryOption> ThemeCategories { get; private set; } =
         Array.Empty<SudokuThemeCategoryOption>();
-    public IReadOnlyList<SudokuLocaleDefinition> Locales => _localeCatalog.Locales;
+    public IReadOnlyList<SudokuLocaleOption> Locales => _localeCatalog.Locales
+        .Select(locale => new SudokuLocaleOption(locale.Id, locale.NativeName)).ToArray();
     public string Translate(string localeId, string key) => _localeCatalog.Translate(localeId, key);
     public IReadOnlyDictionary<string, SudokuThemeOption> Themes { get; private set; } =
         new Dictionary<string, SudokuThemeOption>();
@@ -233,7 +236,7 @@ public sealed class SudokuPlayerExperienceService
 #else
     public IReadOnlyList<SudokuThemeCategoryOption> ThemeCategories => Array.Empty<SudokuThemeCategoryOption>();
     public IReadOnlyDictionary<string, SudokuThemeOption> Themes => new Dictionary<string, SudokuThemeOption>();
-    public IReadOnlyList<SudokuLocaleDefinition> Locales => Array.Empty<SudokuLocaleDefinition>();
+    public IReadOnlyList<SudokuLocaleOption> Locales => Array.Empty<SudokuLocaleOption>();
     public string Translate(string localeId, string key) => key;
     public SudokuPlayerExperienceService() { }
     public SudokuPlayerExperienceSnapshot Snapshot() => SudokuPlayerExperienceSnapshot.Unavailable;
