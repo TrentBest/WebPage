@@ -722,7 +722,7 @@ public sealed class IncrementalVersionTests
         Assert.Contains("ChangeCycleSpeed", page);
         Assert.Contains("ChangeSelectionColor", page);
         Assert.Contains("sudoku-symbol-border-pulse", style);
-        Assert.Contains("sudoku-symbol-cycle", svg);
+        Assert.Contains("class=\"symbol-cycle\"", svg);
         Assert.Contains("data-symbol", page);
         Assert.Contains("github.event_name == 'workflow_dispatch' && inputs.deploy == true", workflow);
         Assert.DoesNotContain("github.event_name == 'push' ||", workflow);
