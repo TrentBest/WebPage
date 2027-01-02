@@ -9,6 +9,10 @@
     <BlazorEnableCompression>false</BlazorEnableCompression>
   </PropertyGroup>
 
+  <PropertyGroup Condition="'$(WorkshopSourceRoot)' == ''">
+    <WorkshopSourceRoot>$(MSBuildThisFileDirectory)..\..\</WorkshopSourceRoot>
+  </PropertyGroup>
+
   <PropertyGroup Condition="'$(WorkshopUseExperiencesSources)' == 'true'">
     <DefineConstants>$(DefineConstants);WORKSHOP_USE_EXPERIENCES_SOURCES</DefineConstants>
   </PropertyGroup>
@@ -51,13 +55,13 @@
     <ProjectReference Include="..\..\TheSingularityWorkshop.GrammarAi\TheSingularityWorkshop.GrammarAi.csproj" Condition="'$(WorkshopUseRepositorySources)' == 'true'" />
     <ProjectReference Include="..\..\TheSingularityWorkshop.Economy\TheSingularityWorkshop.Economy.csproj" Condition="'$(WorkshopUseRepositorySources)' == 'true'" AdditionalProperties="TargetFramework=net10.0" />
     <ProjectReference Include="..\..\TheSingularityWorkshop.Renderer\TheSingularityWorkshop.Renderer.csproj" Condition="'$(WorkshopUseRepositorySources)' == 'true'" />
-    <ProjectReference Include="..\..\TheSingularityWorkshop.Visualize\TheSingularityWorkshop.Visualize.csproj" Condition="'$(WorkshopUseRepositorySources)' == 'true'" />
+    <ProjectReference Include="$(WorkshopSourceRoot)TheSingularityWorkshop.Visualize\TheSingularityWorkshop.Visualize.csproj" Condition="'$(WorkshopUseRepositorySources)' == 'true'" />
     <ProjectReference Include="..\..\TheSingularityWorkshop.Visualize\integrations\RendererAdapter\TheSingularityWorkshop.Renderer.VisualizeAdapter.csproj" Condition="'$(WorkshopUseRepositorySources)' == 'true'" AdditionalProperties="WorkshopUseRepositorySources=true;WorkshopSourceRoot=$(WorkshopSourceRoot)" />
     <ProjectReference Include="..\..\TheSingularityWorkshop.Visualize\integrations\GuiSvg\TheSingularityWorkshop.Visualize.GUI.SVG.csproj" Condition="'$(WorkshopUseRepositorySources)' == 'true'" AdditionalProperties="WorkshopUseRepositorySources=true;WorkshopSourceRoot=$(WorkshopSourceRoot)" />
     <ProjectReference Include="$(MSBuildThisFileDirectory)..\ExperiencesSource\src\LogicPuzzles\TheSingularityWorkshop.Experiences.LogicPuzzles.csproj" Condition="'$(WorkshopUseExperiencesSources)' == 'true'" />
-    <ProjectReference Include="$(MSBuildThisFileDirectory)..\..\ExperiencesSource\src\LogicPuzzles.FsmApi\TheSingularityWorkshop.Experiences.LogicPuzzles.FsmApi.csproj"
+    <ProjectReference Include="$(MSBuildThisFileDirectory)..\ExperiencesSource\src\LogicPuzzles.FsmApi\TheSingularityWorkshop.Experiences.LogicPuzzles.FsmApi.csproj"
                       Condition="'$(WorkshopUseSudokuFsmApi)' == 'true'"
-                      AdditionalProperties="WorkshopUseFsmApiRepositorySource=true;WorkshopSourceRoot=$(MSBuildThisFileDirectory)..\..\" />
+                      AdditionalProperties="WorkshopUseFsmApiRepositorySource=true;WorkshopSourceRoot=$(WorkshopSourceRoot)" />
     <ProjectReference Include="..\..\TheSingularityWorkshop.Visualize\TheSingularityWorkshop.Visualize.csproj" Condition="'$(WorkshopUseVisualizeSource)' == 'true'" AdditionalProperties="WorkshopUseRepositorySources=true;WorkshopSourceRoot=$(MSBuildThisFileDirectory)..\..\" />
     <ProjectReference Include="..\SingularityHub\SingularityHub.csproj" />
   </ItemGroup>
