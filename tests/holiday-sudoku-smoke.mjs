@@ -154,6 +154,7 @@ try {
   if (await playerFilled() !== initialPlayerFilled + 1) {
     throw new Error("A legal candidate did not update the authoritative C# player board.");
   }
+  await page.locator(".player-settings summary").click();
   await page.locator(".player-settings-panel button").filter({ hasText: "Reset puzzle" }).click();
   if (await playerFilled() !== initialPlayerFilled) {
     throw new Error("Reset did not restore the domain-backed player board.");
