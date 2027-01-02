@@ -355,10 +355,11 @@ jobs:
           path: TheSingularityWorkshop.Visualize
 
       - name: Stage Experiences Observatory for full-source Sudoku proof
+        working-directory: WebPage
         shell: bash
         run: |
           set -euo pipefail
-          source_sha="$(bash WebPage/scripts/stage-experiences-site.sh)"
+          source_sha="$(EXPERIENCES_SOURCE_DIR=../ExperiencesSource bash scripts/stage-experiences-site.sh)"
           echo "Staged Experiences source $source_sha"
 
       - name: Setup .NET
