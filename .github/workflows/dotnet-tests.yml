@@ -67,14 +67,6 @@ jobs:
           source_sha="$(bash scripts/stage-experiences-site.sh)"
           echo "Staged Experiences source $source_sha"
 
-      - name: Stage Experiences Observatory for full-source Sudoku proof
-        working-directory: WebPage
-        shell: bash
-        run: |
-          set -euo pipefail
-          source_sha="$(bash scripts/stage-experiences-site.sh)"
-          echo "Staged Experiences source $source_sha"
-
       - name: Setup .NET
         uses: actions/setup-dotnet@v5
         with:
@@ -265,6 +257,9 @@ jobs:
         uses: actions/checkout@v5
         with:
           path: WebPage
+          # On pull requests, validate the proposed WebPage code against sibling development sources.
+          # On a development push or manual run, validate the current development branch.
+          ref: ${{ github.event.pull_request.head.sha || 'development' }}
 
       - name: Checkout Experiences Observatory development
         uses: actions/checkout@v5
@@ -273,9 +268,6 @@ jobs:
           ref: development
           path: ExperiencesSource
           persist-credentials: false
-          # On pull requests, validate the proposed WebPage code against sibling development sources.
-          # On a development push or manual run, validate the current development branch.
-          ref: ${{ github.event.pull_request.head.sha || 'development' }}
       - name: Checkout FSM_API development
         uses: actions/checkout@v5
         with:
@@ -361,6 +353,15 @@ jobs:
           repository: TrentBest/TheSingularityWorkshop.Visualize
           ref: development
           path: TheSingularityWorkshop.Visualize
+
+      - name: Stage Experiences Observatory for full-source Sudoku proof
+        working-directory: WebPage
+        shell: bash
+        run: |
+          set -euo pipefail
+          source_sha="$(bash scripts/stage-experiences-site.sh)"
+          echo "Staged Experiences source $source_sha"
+
       - name: Setup .NET
         uses: actions/setup-dotnet@v5
         with:
