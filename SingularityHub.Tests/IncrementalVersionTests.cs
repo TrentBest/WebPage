@@ -718,7 +718,10 @@ public sealed class IncrementalVersionTests
         var workflow = File.ReadAllText(Path.Combine(root, ".github", "workflows", "pages.yml"));
 
         Assert.Contains("SymbolHighlightColors", page);
-        Assert.Contains("Symbol border pulse", page);
+        Assert.Contains("Text(\"symbolPulse\")", page);
+        Assert.Contains("sudoku-gui-pulse-toggle", page);
+        Assert.Contains("WithControl(new ToggleDefinition", page);
+        Assert.Contains("RenderWithValueDispatcher", page);
         Assert.Contains("ChangeCycleSpeed", page);
         Assert.Contains("ChangeSelectionColor", page);
         Assert.Contains("sudoku-symbol-border-pulse", style);
