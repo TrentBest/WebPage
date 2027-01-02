@@ -44,7 +44,7 @@
     <PackageReference Include="TheSingularityWorkshop.ProtocolAi" Version="0.1.0-alpha.2" Condition="'$(WorkshopUseRepositorySources)' != 'true'" />
     <PackageReference Include="TheSingularityWorkshop.GrammarAi" Version="0.1.0-alpha.2" Condition="'$(WorkshopUseRepositorySources)' != 'true'" />
 
-    <ProjectReference Include="..\..\FSM_API\FSM_API.csproj" Condition="'$(WorkshopUseRepositorySources)' == 'true'" />
+    <ProjectReference Include="..\..\FSM_API\FSM_API\FSM_API.csproj" Condition="'$(WorkshopUseRepositorySources)' == 'true'" />
     <ProjectReference Include="..\..\TheSingularityWorkshop.SingularityLaboratories\src\SingularityLaboratories\SingularityLaboratories.csproj" Condition="'$(WorkshopUseRepositorySources)' == 'true'" />
     <ProjectReference Include="..\..\TheSingularityWorkshop.MicroBundleDomain\TheSingularityWorkshop.MicroBundleDomain.csproj" Condition="'$(WorkshopUseRepositorySources)' == 'true'" />
     <ProjectReference Include="..\..\TheSingularityWorkshop.Physics\TheSingularityWorkshop.Physics.csproj" Condition="'$(WorkshopUseRepositorySources)' == 'true'" />
@@ -96,7 +96,7 @@
   </Target>
 
   <Target Name="ValidateWorkshopRepositorySources" BeforeTargets="PrepareForBuild" Condition="'$(WorkshopUseRepositorySources)' == 'true'">
-    <Error Condition="!Exists('..\..\FSM_API\FSM_API.csproj')" Text="Workshop source mode requires sibling repository FSM_API on development." />
+    <Error Condition="!Exists('..\..\FSM_API\FSM_API\FSM_API.csproj')" Text="Workshop source mode requires sibling repository FSM_API on development." />
     <Error Condition="!Exists('..\..\TheSingularityWorkshop.SingularityLaboratories\src\SingularityLaboratories\SingularityLaboratories.csproj')" Text="Workshop source mode requires sibling repository TheSingularityWorkshop.SingularityLaboratories on development." />
     <Error Condition="!Exists('..\..\TheSingularityWorkshop.MicroBundleDomain\TheSingularityWorkshop.MicroBundleDomain.csproj')" Text="Workshop source mode requires sibling repository TheSingularityWorkshop.MicroBundleDomain on development." />
     <Error Condition="!Exists('..\..\TheSingularityWorkshop.Physics\TheSingularityWorkshop.Physics.csproj')" Text="Workshop source mode requires sibling repository TheSingularityWorkshop.Physics on development." />
