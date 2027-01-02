@@ -1,4 +1,6 @@
 @page "/experiences/observatory/sudoku/play"
+@implements IAsyncDisposable
+@using System.Diagnostics
 @inject SudokuPlayerExperienceService Player
 @inject SudokuWorkshopSkinService Skin
 @using Microsoft.AspNetCore.Components.Web
@@ -149,6 +151,11 @@
     private string _selectedCategoryId = string.Empty;
     private string _selectedThemeId = string.Empty;
     private string _status = "Ready.";
+#if WORKSHOP_USE_SUDOKU_FSM_API
+    private readonly HashSet<int> _activeCycleCells = [];
+    private CancellationTokenSource? _cycleCancellation;
+    private Task? _cycleTask;
+#endif
 
     protected override void OnInitialized()
     {
@@ -160,6 +167,11 @@
         _selectedIndex = _state.IsAvailable
             ? Enumerable.Range(0, 81).FirstOrDefault(index => _state.Givens[index] == 0, -1)
             : -1;
+#if WORKSHOP_USE_SUDOKU_FSM_API
+        Player.ConfigureSemanticCycle(TimeSpan.FromSeconds(_cycleDurationSeconds));
+        _cycleCancellation = new CancellationTokenSource();
+        _cycleTask = RunSemanticCycleAsync(_cycleCancellation.Token);
+#endif
     }
 
     private IEnumerable<SudokuThemeOption> AvailableThemes
@@ -220,7 +232,13 @@
     private void ChangeCycleSpeed(ChangeEventArgs args)
     {
         if (int.TryParse(args.Value?.ToString(), out var seconds))
+        {
             _cycleDurationSeconds = Math.Clamp(seconds, 6, 18);
+#if WORKSHOP_USE_SUDOKU_FSM_API
+            Player.ConfigureSemanticCycle(TimeSpan.FromSeconds(_cycleDurationSeconds));
+            _activeCycleCells.Clear();
+#endif
+        }
     }
 
     private void ChangeHighlightColor(ChangeEventArgs args)
@@ -341,11 +359,53 @@
         if (isGiven) classes.Add("given");
         if (index == _selectedIndex) classes.Add("selected");
         if (isConflict) classes.Add("conflict");
+#if WORKSHOP_USE_SUDOKU_FSM_API
+        if (_highlightEnabled && _activeCycleCells.Contains(index)) classes.Add("fsm-symbol-active");
+#else
         if (_highlightEnabled && value is >= 1 and <= 9) classes.Add("symbol-cycle");
+#endif
         if (column is 2 or 5) classes.Add("box-right");
         if (row is 2 or 5) classes.Add("box-bottom");
         return string.Join(" ", classes);
     }
+
+#if WORKSHOP_USE_SUDOKU_FSM_API
+    private async Task RunSemanticCycleAsync(CancellationToken cancellationToken)
+    {
+        using var timer = new PeriodicTimer(TimeSpan.FromMilliseconds(50));
+        var previousTimestamp = Stopwatch.GetTimestamp();
+        try
+        {
+            while (await timer.WaitForNextTickAsync(cancellationToken))
+            {
+                var now = Stopwatch.GetTimestamp();
+                var elapsed = Stopwatch.GetElapsedTime(previousTimestamp, now);
+                previousTimestamp = now;
+                var cells = Player.AdvanceSemanticCycle(elapsed);
+                if (_activeCycleCells.SetEquals(cells)) continue;
+                _activeCycleCells.Clear();
+                _activeCycleCells.UnionWith(cells);
+                await InvokeAsync(StateHasChanged);
+            }
+        }
+        catch (OperationCanceledException) when (cancellationToken.IsCancellationRequested)
+        {
+        }
+    }
+
+    public async ValueTask DisposeAsync()
+    {
+        if (_cycleCancellation is null) return;
+        await _cycleCancellation.CancelAsync();
+        if (_cycleTask is not null)
+        {
+            try { await _cycleTask; }
+            catch (OperationCanceledException) { }
+        }
+        _cycleCancellation.Dispose();
+        _cycleCancellation = null;
+    }
+#endif
 
     private string CellLabel(int row, int column, int value, bool isGiven, IReadOnlyList<int> marks, bool conflict)
     {
