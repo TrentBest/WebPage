@@ -160,6 +160,15 @@ jobs:
             exit 1
           fi
 
+      - name: Upload current Sudoku player screenshot
+        if: always()
+        uses: actions/upload-artifact@v6
+        with:
+          name: sudoku-player-visual-proof
+          path: TestResults/Browser/sudoku-player-christmas.png
+          if-no-files-found: warn
+          retention-days: 14
+
       # Keep unit/build validation running when the independent browser journey fails;
       # the workflow still reports the browser smoke failure as a failed run.
       - name: Build

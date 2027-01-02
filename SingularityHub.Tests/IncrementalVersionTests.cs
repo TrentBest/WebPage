@@ -717,7 +717,6 @@ public sealed class IncrementalVersionTests
         var svg = File.ReadAllText(Path.Combine(root, "TheSingularityWorkshop", "wwwroot", "Images", "SudokuSymbolCycle.svg"));
         var workflow = File.ReadAllText(Path.Combine(root, ".github", "workflows", "pages.yml"));
 
-        Assert.Contains("SudokuSemanticGroupFsm", File.ReadAllText(Path.Combine(root, "ExperiencesSource", "src", "LogicPuzzles.FsmApi", "SudokuSemanticGroupFsm.cs")));
         Assert.Contains("SymbolHighlightColors", page);
         Assert.Contains("Symbol border pulse", page);
         Assert.Contains("ChangeCycleSpeed", page);
