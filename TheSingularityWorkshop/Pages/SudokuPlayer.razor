@@ -19,7 +19,7 @@
     else
     {
         <header class="player-toolbar">
-            <a class="player-brand" href="../" aria-label="Return to Experiences">Sudoku</a>
+            <a class="player-brand" href="../" aria-label="@Text("returnToExperiences")">Sudoku</a>
             <div class="player-toolbar-actions">
                 <label class="player-seed">
                     <span>@Text("seed")</span>
@@ -50,12 +50,12 @@
                         </label>
                         @_guiLocaleControl
                         <button type="button" class="player-button" @onclick="Reset">@Text("resetPuzzle")</button>
-                                                <button type="button" class="player-button" @onclick="ToggleNotes" aria-pressed="@_notesMode">@Text("pencilMarks"): @(_notesMode ? Text("on") : Text("off"))</button>
+                        <button type="button" class="player-button" @onclick="ToggleNotes" aria-pressed="@_notesMode">@Text("pencilMarks"): @(_notesMode ? Text("on") : Text("off"))</button>
                         @_guiPulseControl
                         <label>
                             @Text("cycleSpeed")
                             <input type="range" min="6" max="18" step="1" value="@_cycleDurationSeconds" @onchange="ChangeCycleSpeed" />
-                            <span>@_cycleDurationSeconds s per full cycle</span>
+                            <span>@_cycleDurationSeconds @Text("secondsPerFullCycle")</span>
                         </label>
                         <label class="player-setting-toggle">
                             <input type="checkbox" checked="@_customHighlightEnabled" @onchange="ChangeCustomHighlightEnabled" />
@@ -70,19 +70,19 @@
                             <input type="color" value="@_selectionColor" @onchange="ChangeSelectionColor" />
                         </label>
                         <div class="player-cycle-preview">
-                            <img id="sudoku-symbol-cycle-preview" src="Images/SudokuSymbolCycle.svg" alt="Nine symbol groups cycling through their matching cell-border colors" />
+                            <img id="sudoku-symbol-cycle-preview" src="Images/SudokuSymbolCycle.svg" alt="@Text("symbolCyclePreview")" />
                         </div>
                     </div>
                 </details>
             </div>
         </header>
 
-        <section class="player-game" aria-label="Sudoku game">
+        <section class="player-game" aria-label="@Text("sudokuGame")">
             <div class="player-board-meta">
                 <span>@_state.FilledCount / 81</span>
                 <span>@(_state.IsComplete ? Text("complete") : string.Format(Text("remaining"), _state.RemainingCount))</span>
             </div>
-            <div id="sudoku-player-board" class="player-board" role="grid" aria-label="Nine by nine Sudoku board" style="@BoardStyle">
+            <div id="sudoku-player-board" class="player-board" role="grid" aria-label="@Text("sudokuBoard")" style="@BoardStyle">
                 @for (var row = 0; row < 9; row++)
                 {
                     @for (var column = 0; column < 9; column++)
@@ -126,7 +126,7 @@
                 @for (var symbol = 1; symbol <= 9; symbol++)
                 {
                     var selectedSymbol = symbol;
-                    <button type="button" class="player-key" @onclick="() => EnterSymbol(selectedSymbol)" aria-label="Enter symbol @selectedSymbol">@SymbolFor(selectedSymbol)</button>
+                    <button type="button" class="player-key" @onclick="() => EnterSymbol(selectedSymbol)" aria-label="@($"{Text("enterSymbol")} {selectedSymbol}")">@SymbolFor(selectedSymbol)</button>
                 }
             </div>
             <p id="sudoku-player-status" class="player-status" role="status" aria-live="polite">@_status</p>
@@ -166,6 +166,7 @@
         _selectedCategoryId = Player.ThemeCategories.FirstOrDefault()?.Id ?? string.Empty;
         _selectedThemeId = AvailableThemes.FirstOrDefault()?.Id ?? string.Empty;
         _seedInput = _currentSeed;
+        _status = Text("ready");
         _selectedIndex = _state.IsAvailable
             ? Enumerable.Range(0, 81).FirstOrDefault(index => _state.Givens[index] == 0, -1)
             : -1;
